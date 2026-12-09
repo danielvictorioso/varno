@@ -27,14 +27,14 @@ Scope: full schema, auth, the buy loop end to end (catalog, product page with 3D
 ### Backend tickets (`[BE]`, Wave 1)
 
 - [x] BE-1.1: Solution layout (`Store.Api`, `Store.Tests`), EF Core model for every table in 6.1 with snake_case naming, `Init` migration, seed (categories, 14 products, variants, still image URLs, dev users).
-- [ ] BE-1.2: ProblemDetails catalog (6.2), CSRF header guard, rate limiting, health endpoint, JSON logging with traceId.
-- [ ] BE-1.3: Identity auth with cookie session: register, login, logout, me; lockout; roles seeded.
-- [ ] BE-1.4: Catalog endpoints: categories, products list (category filter, cursor), product detail.
-- [ ] BE-1.5: Cart endpoints with guest cookie, limits, availability, merge on login/register.
-- [ ] BE-1.6: Idempotency middleware (`idempotency_keys`), checkout with re-pricing and conditional stock reservation, `IPaymentGateway` with Stripe and Fake implementations, payments config endpoint.
-- [ ] BE-1.7: Stripe webhook (signature, dedupe, paid transition), fake payment endpoint, reservation sweeper hosted service, idempotency key sweeper.
-- [ ] BE-1.8: Orders list and detail (owner or access token).
-- [ ] BE-1.9: Integration tests (Testcontainers) for every endpoint above, including concurrent checkout on a stock-1 variant (exactly one wins) and idempotent replay.
+- [x] BE-1.2: ProblemDetails catalog (6.2), CSRF header guard, rate limiting, health endpoint, JSON logging with traceId.
+- [x] BE-1.3: Identity auth with cookie session: register, login, logout, me; lockout; roles seeded.
+- [x] BE-1.4: Catalog endpoints: categories, products list (category filter, cursor), product detail.
+- [x] BE-1.5: Cart endpoints with guest cookie, limits, availability, merge on login/register.
+- [x] BE-1.6: Idempotency middleware (`idempotency_keys`), checkout with re-pricing and conditional stock reservation, `IPaymentGateway` with Stripe and Fake implementations, payments config endpoint.
+- [x] BE-1.7: Stripe webhook (signature, dedupe, paid transition), fake payment endpoint, reservation sweeper hosted service, idempotency key sweeper.
+- [x] BE-1.8: Orders list and detail (owner or access token).
+- [x] BE-1.9: Integration tests (Testcontainers) for every endpoint above, including concurrent checkout on a stock-1 variant (exactly one wins) and idempotent replay.
 
 ### Frontend tickets (`[FE]`, Wave 1)
 
