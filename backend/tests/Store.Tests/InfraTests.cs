@@ -143,3 +143,50 @@ public sealed class ForwardedHeaderTests(UntrustedPeerFactory f) : IClassFixture
         limited.AssertProblem(HttpStatusCode.TooManyRequests, "rate_limited");
     }
 }
+
+/// <summary>The peer is a trusted proxy (configured network), so its X-Forwarded-For is honoured.</summary>
+public sealed class TrustedPeerFactory : ApiFactory
+{
+    protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("RateLimits:AuthPerMinute", "3");
+        builder.UseSetting("ForwardedHeaders:KnownNetworks:0", "198.51.100.7/32");
+        builder.ConfigureServices(services => services.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(new PeerFilter()));
+    }
+
+    private sealed class PeerFilter : Microsoft.AspNetCore.Hosting.IStartupFilter
+    {
+        public Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> Configure(Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> next) => app =>
+        {
+            app.Use(async (HttpContext ctx, Func<Task> nxt) =>
+            {
+                ctx.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("198.51.100.7");
+                await nxt();
+            });
+            next(app);
+        };
+    }
+}
+
+public sealed class TrustedProxyForwardedHeaderTests(TrustedPeerFactory f) : IClassFixture<TrustedPeerFactory>
+{
+    [Fact]
+    public async Task Forwarded_for_from_a_trusted_proxy_selects_the_partition()
+    {
+        var client = new Client(f);
+        for (var i = 0; i < 4; i++)
+        {
+            var other = new Dictionary<string, string> { ["X-Forwarded-For"] = $"203.0.113.{i + 1}" };
+            (await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "trusted@test.local", password = "wrong-password-1" }, headers: other)).AssertStatus(HttpStatusCode.Unauthorized);
+        }
+
+        var same = new Dictionary<string, string> { ["X-Forwarded-For"] = "203.0.113.50" };
+        for (var i = 0; i < 3; i++)
+        {
+            (await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "trusted@test.local", password = "wrong-password-1" }, headers: same)).AssertStatus(HttpStatusCode.Unauthorized);
+        }
+
+        (await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "trusted@test.local", password = "wrong-password-1" }, headers: same)).AssertProblem(HttpStatusCode.TooManyRequests, "rate_limited");
+    }
+}

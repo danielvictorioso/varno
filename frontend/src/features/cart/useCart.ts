@@ -32,23 +32,31 @@ export function useCartActions() {
     toast.show(msg, "error");
   };
 
+  const settle = (_d: unknown, err: unknown) => (err ? qc.invalidateQueries({ queryKey: CART_KEY }) : undefined);
+
   const add = useMutation({
+    networkMode: "always",
     mutationFn: (v: { variantId: string; quantity: number }) => api<Cart>("/cart/items", { method: "POST", body: v }),
     onSuccess: (cart) => qc.setQueryData(CART_KEY, cart),
+    onSettled: settle,
   });
 
   const setQuantity = useMutation({
+    networkMode: "always",
     mutationFn: (v: { lineId: string; quantity: number }) =>
       api<Cart>(`/cart/items/${v.lineId}`, { method: "PATCH", body: { quantity: v.quantity } }),
     onMutate: (v) => optimistic((c) => withQuantity(c, v.lineId, v.quantity))(),
     onError: rollback,
+    onSettled: settle,
     onSuccess: (cart) => qc.setQueryData(CART_KEY, cart),
   });
 
   const remove = useMutation({
+    networkMode: "always",
     mutationFn: (v: { lineId: string }) => api<Cart>(`/cart/items/${v.lineId}`, { method: "DELETE" }),
     onMutate: (v) => optimistic((c) => withoutLine(c, v.lineId))(),
     onError: rollback,
+    onSettled: settle,
     onSuccess: (cart) => qc.setQueryData(CART_KEY, cart),
   });
 

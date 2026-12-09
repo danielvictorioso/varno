@@ -123,6 +123,15 @@ function FakePayment({ order, onPaid, onExpired }: { order: CheckoutResponse; on
   );
 }
 
+const keepFieldVisible = (e: React.FocusEvent<HTMLFormElement>) => {
+  const el = e.target;
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) return;
+  if (el instanceof HTMLInputElement && (el.type === "radio" || el.type === "checkbox")) return;
+  if (!window.matchMedia("(max-width: 767px)").matches) return;
+  // Wait for the soft keyboard to settle, then centre the field above it.
+  window.setTimeout(() => el.scrollIntoView({ block: "center", behavior: "auto" }), 250);
+};
+
 export function CheckoutPage() {
   useDocumentTitle("Checkout");
   const navigate = useNavigate();
@@ -287,7 +296,7 @@ export function CheckoutPage() {
               </p>
             </section>
           ) : (
-            <form ref={formRef} className="form" onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
+            <form ref={formRef} className="form" onFocus={keepFieldVisible} onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
               {banner ? (
                 <p className="banner banner--error" role="alert" tabIndex={-1} ref={bannerRef}>
                   {banner}

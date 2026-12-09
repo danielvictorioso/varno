@@ -16,6 +16,7 @@ import { ApiError } from "@/api/errors";
 
 const client = new QueryClient({
   defaultOptions: {
+    mutations: { networkMode: "always" },
     queries: {
       staleTime: 30_000,
       refetchOnWindowFocus: false,

@@ -48,7 +48,12 @@ export function CartUiProvider({ children }: { children: ReactNode }) {
               scale: [1, 1, 0.2],
               opacity: [1, 1, 0],
             }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], times: [0, 0.4, 1] }}
+            transition={{
+              duration: 0.7,
+              ease: [0.22, 1, 0.36, 1],
+              times: [0, 0.4, 1],
+              opacity: { duration: 0.7, ease: "linear", times: [0, 0.8, 1] },
+            }}
             onAnimationComplete={() => setFlights((l) => l.filter((x) => x.id !== f.id))}
           />
         ))}
