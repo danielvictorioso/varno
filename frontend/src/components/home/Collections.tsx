@@ -65,7 +65,7 @@ function Row({ row }: { row: (typeof ROWS)[number] }) {
           </div>
         </>
       ) : (
-        <Rail label={row.title} itemKey={q.isPending ? "pending" : items.length} head={head}>
+        <Rail label={row.title} head={head}>
           {q.isPending
             ? Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)
             : items.map((p, i) => <ProductCardView key={p.id} product={p} index={i} />)}
