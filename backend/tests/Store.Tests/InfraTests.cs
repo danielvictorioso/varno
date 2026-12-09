@@ -82,6 +82,21 @@ public sealed class RateLimitTests(LimitedApiFactory f) : IClassFixture<LimitedA
     }
 
     [Fact]
+    public async Task Spoofed_forwarded_for_from_an_untrusted_peer_does_not_change_the_partition()
+    {
+        var client = new Client(f);
+        for (var i = 0; i < 3; i++)
+        {
+            var spoof = new Dictionary<string, string> { ["X-Forwarded-For"] = $"203.0.113.{i + 1}" };
+            (await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "spoof@test.local", password = "wrong-password-1" }, headers: spoof)).AssertStatus(HttpStatusCode.Unauthorized);
+        }
+
+        var next = new Dictionary<string, string> { ["X-Forwarded-For"] = "203.0.113.99" };
+        var limited = await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "spoof@test.local", password = "wrong-password-1" }, headers: next);
+        limited.AssertProblem(HttpStatusCode.TooManyRequests, "rate_limited");
+    }
+
+    [Fact]
     public async Task Cart_mutations_are_limited_but_reads_are_not()
     {
         var client = new Client(f);

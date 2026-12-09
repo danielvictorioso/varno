@@ -32,11 +32,19 @@ builder.Services.AddDbContext<StoreDbContext>((sp, options) =>
     DbContextConfiguration.Configure(options, connection);
 });
 
+// X-Forwarded-* is honoured only from the configured reverse-proxy networks (the nginx container in compose).
+// With nothing configured no peer is trusted, so a client can never choose its own rate-limit partition.
+var trustedNetworks = builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [];
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.ForwardLimit = 1;
     o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
+    foreach (var network in trustedNetworks.Where(n => !string.IsNullOrWhiteSpace(n)))
+    {
+        o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network.Trim()));
+    }
 });
 
 builder.Services

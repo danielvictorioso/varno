@@ -1,11 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { lazy, Suspense, useCallback, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { useMe } from "@/api/hooks";
 import type { CheckoutResponse, Order, ShippingMethod } from "@/api/types";
 import { Button } from "@/components/primitives/Button";
+import { Icon } from "@/components/primitives/Icon";
 import { Input, Select } from "@/components/primitives/Field";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { SweepLoader } from "@/components/primitives/SweepLoader";
@@ -32,9 +33,16 @@ const EMPTY: Form = { email: "", fullName: "", line1: "", line2: "", city: "", r
 function Summary({ shipping, total }: { shipping: number; total: number }) {
   const cart = useCart();
   const c = cart.data;
+  const [open, setOpen] = useState(false);
   return (
-    <aside className="summary" aria-label="Order summary">
+    <aside className={`summary summary--collapsible${open ? " summary--open" : ""}`} aria-label="Order summary">
+      <button type="button" className="summary__toggle" aria-expanded={open} aria-controls="summary-body" onClick={() => setOpen((o) => !o)}>
+        <span>{open ? "Hide order summary" : "Show order summary"}</span>
+        <span className="tabular">{formatMoney(total)}</span>
+        <Icon name="down" size={20} className="summary__chev" />
+      </button>
       <h2 className="summary__title">Summary</h2>
+      <div id="summary-body" className="summary__body">
       {c ? (
         <ul className="mini-lines">
           {c.lines.map((l) => (
@@ -70,6 +78,7 @@ function Summary({ shipping, total }: { shipping: number; total: number }) {
         </div>
       </dl>
       <p className="summary__note">Prices include tax.</p>
+      </div>
     </aside>
   );
 }
@@ -126,6 +135,24 @@ export function CheckoutPage() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const bannerRef = useRef<HTMLParagraphElement>(null);
+  const payHeading = useRef<HTMLHeadingElement>(null);
+  const hasOrder = order !== null;
+
+  useEffect(() => {
+    if (!error) return;
+    const target = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? bannerRef.current;
+    if (!target) return;
+    target.scrollIntoView({ block: "center" });
+    target.focus({ preventScroll: true });
+  }, [error]);
+
+  useEffect(() => {
+    if (!hasOrder) return;
+    window.scrollTo({ top: 0 });
+    payHeading.current?.focus({ preventScroll: true });
+  }, [hasOrder]);
 
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const prefill = me.data?.email;
@@ -205,7 +232,7 @@ export function CheckoutPage() {
     if (!error || error.errors.length > 0 && error.code === "validation_failed") return null;
     if (error.code === "price_changed") return "Some prices changed. We've updated your cart; review the totals and place the order again.";
     if (error.code === "out_of_stock") {
-      const names = error.errors.map((x) => c.lines.find((l) => l.variantId === x.variantId || l.variantId === x.field)?.productName).filter(Boolean);
+      const names = error.errors.map((x) => c.lines.find((l) => l.variantId === x.variantId || l.variantId === x.field)).filter((l) => !!l).map((l) => `${l.productName} (${l.variantName})`);
       return `Some items are no longer available in that quantity${names.length ? `: ${names.join(", ")}` : ""}. Adjust your cart and try again.`;
     }
     return error.detail ?? error.title;
@@ -222,7 +249,10 @@ export function CheckoutPage() {
             onClick={() => {
               setExpired(false);
               setOrder(null);
+              setError(null);
+              setForm(EMPTY);
               void qc.invalidateQueries({ queryKey: CART_KEY });
+              navigate("/cart", { replace: true });
             }}
           >
             Start again
@@ -240,7 +270,7 @@ export function CheckoutPage() {
           {order ? (
             <section aria-labelledby="pay-h">
               <ReservationTimer expiresAt={order.reservationExpiresAt} onExpire={onExpire} />
-              <h2 id="pay-h" className="pdp__h2">
+              <h2 id="pay-h" className="pdp__h2" ref={payHeading} tabIndex={-1}>
                 Payment
               </h2>
               {order.provider === "fake" ? (
@@ -257,9 +287,9 @@ export function CheckoutPage() {
               </p>
             </section>
           ) : (
-            <form className="form" onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
+            <form ref={formRef} className="form" onSubmit={(e) => void submit(e)} noValidate aria-busy={busy}>
               {banner ? (
-                <p className="banner banner--error" role="alert">
+                <p className="banner banner--error" role="alert" tabIndex={-1} ref={bannerRef}>
                   {banner}
                 </p>
               ) : null}

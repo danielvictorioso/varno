@@ -1,16 +1,33 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { ModelParams, VariantOptions } from "@/api/types";
 import { buildModel, disposeModel } from "@/three/buildModel";
+import type { BuiltModel } from "@/three/types";
 import { Controls } from "@/three/Controls";
 import { GroundShadow, Studio } from "@/three/env";
 
 type Common = { model: ModelParams; options: VariantOptions };
 
-function Model({ model, options, fixedTime, animate }: Common & { fixedTime?: Date; animate: boolean }) {
-  const built = useMemo(() => buildModel(model, options), [model, options]);
-  useEffect(() => () => disposeModel(built.group), [built]);
+function useBuilt(model: ModelParams, options: VariantOptions): BuiltModel | null {
+  const [built, setBuilt] = useState<BuiltModel | null>(null);
+  useEffect(() => {
+    let live = true;
+    let mine: BuiltModel | null = null;
+    void buildModel(model, options).then((b) => {
+      if (!live) return disposeModel(b.group);
+      mine = b;
+      setBuilt(b);
+    });
+    return () => {
+      live = false;
+      if (mine) disposeModel(mine.group);
+    };
+  }, [model, options]);
+  return built;
+}
+
+function Model({ built, fixedTime, animate }: { built: BuiltModel; fixedTime?: Date; animate: boolean }) {
   useFrame(() => {
     if (built.setTime) built.setTime(fixedTime ?? new Date());
   });
@@ -50,6 +67,7 @@ export function StageScene({
   onReady: () => void;
 }) {
   const animate = visible && !reducedMotion;
+  const built = useBuilt(model, options);
   return (
     <Canvas
       dpr={[1, 2]}
@@ -62,10 +80,10 @@ export function StageScene({
       }}
     >
       <Studio />
-      <Model model={model} options={options} animate={animate} />
+      {built ? <Model built={built} animate={animate} /> : null}
       <GroundShadow y={-5.2} size={9} opacity={0.4} />
       <Controls container={container} autoRotate={animate && !interacted} onInteract={onInteract} />
-      <Ready onReady={onReady} />
+      {built ? <Ready onReady={onReady} /> : null}
     </Canvas>
   );
 }
@@ -90,6 +108,7 @@ function gradientTexture(): THREE.CanvasTexture {
 /** Fixed-camera studio still on the --surface-sunk sweep, used by the renders script. */
 export function StillScene({ model, options, onReady }: Common & { onReady: () => void }) {
   const bg = useMemo(() => gradientTexture(), []);
+  const built = useBuilt(model, options);
   useEffect(() => () => bg.dispose(), [bg]);
   const time = useMemo(() => new Date(2000, 0, 1, 10, 9, 36), []);
   return (
@@ -104,9 +123,9 @@ export function StillScene({ model, options, onReady }: Common & { onReady: () =
       }}
     >
       <Studio />
-      <Model model={model} options={options} animate={false} fixedTime={time} />
+      {built ? <Model built={built} animate={false} fixedTime={time} /> : null}
       <GroundShadow y={-5.4} size={9} opacity={0.3} />
-      <Ready onReady={onReady} />
+      {built ? <Ready onReady={onReady} /> : null}
     </Canvas>
   );
 }

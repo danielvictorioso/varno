@@ -53,7 +53,7 @@
   color: var(--surface);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #263043;
+  background: var(--stage);
 }
 .btn--secondary {
   border-color: var(--ink);
@@ -84,7 +84,7 @@
   font-size: var(--text-small);
 }
 .btn--primary .sweep__svg circle:first-child {
-  stroke: rgba(255, 255, 255, 0.24);
+  stroke: color-mix(in srgb, var(--surface) 24%, transparent);
 }
 a.btn {
   text-decoration: none;
@@ -249,7 +249,7 @@ a.btn {
 .skeleton {
   display: block;
   min-height: 1em;
-  background: linear-gradient(90deg, var(--surface-sunk) 0%, #f0f1ef 50%, var(--surface-sunk) 100%);
+  background: linear-gradient(90deg, var(--surface-sunk) 0%, var(--surface) 50%, var(--surface-sunk) 100%);
   background-size: 200% 100%;
   border-radius: var(--radius-control);
   animation: skeleton 1.4s ease-in-out infinite;
@@ -314,6 +314,19 @@ a.btn {
 }
 .toast--info svg {
   color: var(--info);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+  .toast {
+    animation: toast-fade 100ms linear;
+  }
+}
+@keyframes toast-fade {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes toast-in {
   from {
