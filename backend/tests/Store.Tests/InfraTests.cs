@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 
 namespace Store.Tests;
@@ -82,21 +83,6 @@ public sealed class RateLimitTests(LimitedApiFactory f) : IClassFixture<LimitedA
     }
 
     [Fact]
-    public async Task Spoofed_forwarded_for_from_an_untrusted_peer_does_not_change_the_partition()
-    {
-        var client = new Client(f);
-        for (var i = 0; i < 3; i++)
-        {
-            var spoof = new Dictionary<string, string> { ["X-Forwarded-For"] = $"203.0.113.{i + 1}" };
-            (await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "spoof@test.local", password = "wrong-password-1" }, headers: spoof)).AssertStatus(HttpStatusCode.Unauthorized);
-        }
-
-        var next = new Dictionary<string, string> { ["X-Forwarded-For"] = "203.0.113.99" };
-        var limited = await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "spoof@test.local", password = "wrong-password-1" }, headers: next);
-        limited.AssertProblem(HttpStatusCode.TooManyRequests, "rate_limited");
-    }
-
-    [Fact]
     public async Task Cart_mutations_are_limited_but_reads_are_not()
     {
         var client = new Client(f);
@@ -111,5 +97,47 @@ public sealed class RateLimitTests(LimitedApiFactory f) : IClassFixture<LimitedA
         {
             (await client.Get("/api/v1/cart")).AssertStatus(HttpStatusCode.OK);
         }
+    }
+}
+
+/// <summary>Every request arrives from a public address that is not a trusted proxy.</summary>
+public sealed class UntrustedPeerFactory : ApiFactory
+{
+    protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("RateLimits:AuthPerMinute", "3");
+        builder.ConfigureServices(services => services.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(new PeerFilter()));
+    }
+
+    private sealed class PeerFilter : Microsoft.AspNetCore.Hosting.IStartupFilter
+    {
+        public Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> Configure(Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> next) => app =>
+        {
+            app.Use(async (HttpContext ctx, Func<Task> nxt) =>
+            {
+                ctx.Connection.RemoteIpAddress = System.Net.IPAddress.Parse("198.51.100.7");
+                await nxt();
+            });
+            next(app);
+        };
+    }
+}
+
+public sealed class ForwardedHeaderTests(UntrustedPeerFactory f) : IClassFixture<UntrustedPeerFactory>
+{
+    [Fact]
+    public async Task Spoofed_forwarded_for_from_an_untrusted_peer_does_not_change_the_partition()
+    {
+        var client = new Client(f);
+        for (var i = 0; i < 3; i++)
+        {
+            var spoof = new Dictionary<string, string> { ["X-Forwarded-For"] = $"203.0.113.{i + 1}" };
+            (await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "spoof@test.local", password = "wrong-password-1" }, headers: spoof)).AssertStatus(HttpStatusCode.Unauthorized);
+        }
+
+        var next = new Dictionary<string, string> { ["X-Forwarded-For"] = "203.0.113.99" };
+        var limited = await client.Send(HttpMethod.Post, "/api/v1/auth/login", new { email = "spoof@test.local", password = "wrong-password-1" }, headers: next);
+        limited.AssertProblem(HttpStatusCode.TooManyRequests, "rate_limited");
     }
 }

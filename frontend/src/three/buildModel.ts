@@ -1,18 +1,17 @@
 import * as THREE from "three";
 import type { ModelParams, VariantOptions } from "@/api/types";
-import { buildWatch } from "@/three/generators/watch";
 import type { BuiltModel } from "@/three/types";
 
 const FIT: Record<string, number> = { watch: 1, strap: 0.95, case: 1.9, leather: 2.3 };
 
 type Options = VariantOptions & Record<string, string | undefined>;
 
-/** Watch generator ships with the scene; strap, case and leather are separate lazy chunks. */
+/** Every generator is its own lazy chunk so the scene core stays under the 3D budget. */
 export async function buildModel(model: ModelParams, options: Options): Promise<BuiltModel> {
   let built: BuiltModel;
   switch (model.type) {
     case "watch":
-      built = buildWatch(model, options);
+      built = (await import("@/three/generators/watch")).buildWatch(model, options);
       break;
     case "strap":
       built = (await import("@/three/generators/strap")).buildStrap(model, options);

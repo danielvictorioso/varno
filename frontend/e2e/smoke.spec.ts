@@ -13,15 +13,15 @@ test("buy loop: browse, add to cart, register, checkout with a decline then a pa
   await expect(page.getByRole("heading", { level: 1, name: "Harbor 39" })).toBeVisible();
 
   // Switch a variant and see the price and swatch state follow.
-  await page.getByRole("radio", { name: "Black Pvd" }).first().click();
+  await page.getByRole("radio", { name: "Black PVD" }).first().click();
   await expect(page.locator(".pdp__price")).toContainText("$960");
 
   await page.locator(".pdp__cta").getByRole("button", { name: "Add to cart" }).click();
   await expect(page.getByRole("button", { name: /Cart, 1 item/ })).toBeVisible();
 
-  // Open the drawer and go to checkout as a guest-turned-customer.
-  await page.getByRole("button", { name: /Cart, 1 item/ }).click();
+  // Adding opens the cart drawer on its own, with the new line in it.
   await expect(page.getByRole("dialog", { name: "Your cart" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Your cart" }).getByText("Harbor 39")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
