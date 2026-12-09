@@ -65,9 +65,9 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 
 ### User flows to verify (QA, desktop 1280px + mobile 360px)
 
-- [ ] UF-06: Search, filter, sort, URL state, empty results.
-- [ ] UF-07: Verified-buyer review, non-buyer refused, second review refused, aggregates update.
-- [ ] UF-08: Admin summary, product create/edit, stock edit, order status moves, review moderation; non-admin refused.
+- [x] UF-06: Search, filter, sort, URL state, empty results.
+- [x] UF-07: Verified-buyer review, non-buyer refused, second review refused, aggregates update.
+- [x] UF-08: Admin summary, product create/edit, stock edit, order status moves, review moderation; non-admin refused.
 
 ### Backend tickets (`[BE]`, Wave 1)
 
@@ -82,16 +82,16 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 - [x] FE-2.2: Reviews section: summary with distribution, list, write form with eligibility states.
 - [x] FE-2.3: Admin: layout with sidebar, summary with revenue chart and low stock, products table and editor (variants, images, model params with live 3D preview), orders table and detail with status actions, reviews moderation.
 - [x] FE-2.4: Home 3D hero (exploded watch assembles on scroll with GSAP ScrollTrigger + R3F), curated collections.
-- [ ] FE-2.5: Full motion and craft polish pass against 7.3, reduced-motion audit, accessibility pass, performance budgets.
+- [x] FE-2.5: Full motion and craft polish pass against 7.3, reduced-motion audit, accessibility pass, performance budgets.
 - [x] FE-2.6: Sprint 1 P2 carry-over (docs/qa/sprint-1-wave2-rerun.md): leather roll still render (real rolled leather with tie and flap), bracelet links less tread-like, NATO keepers with stitching, product grid with fewer items than columns fills the row, offline add-to-cart under real offline, stage sweep loader visible on slow 3G, 360 keyboard check of the checkout fields, checkout validation copy and card field grouping, confirmation country name everywhere, live 3D at 60 fps and < 150 draw calls measured.
 
 ### Launch copy (`[GTM]`, Wave 1)
 
-- [ ] GM-2.1: `README.md`, `marketing/launch-announcement.md`, `marketing/launch-video/SCRIPT.md`.
+- [x] GM-2.1: `README.md`, `marketing/launch-announcement.md`, `marketing/launch-video/SCRIPT.md`.
 
 ### Sprint audit (`[QA]`, Wave 2)
 
-- [ ] AW-2.1: Sprint Audit Mode - visual/UX craft and security/architecture/edge cases; every P0/P1 fixed before release.
+- [x] AW-2.1: Sprint Audit Mode - visual/UX craft and security/architecture/edge cases; every P0/P1 fixed before release.
 
 ### Launch video (`studio-media`, after Wave 2 passes)
 
