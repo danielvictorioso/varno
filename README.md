@@ -74,6 +74,14 @@ docker compose up -d --build
 - .NET is not needed on the host.
 - Backend build and test run in `mcr.microsoft.com/dotnet/sdk:10.0`, and the commands are in `.claude/studio.json`.
 
+## Store admin
+
+Staff and admins run the store at http://localhost:8088/admin, reachable from the **Store admin** link in the account menu once signed in with a `staff` or `admin` account.
+The first admin and staff accounts are seeded from `SEED__ADMIN*` and `SEED__STAFF*` in `.env` (local defaults live in `docker-compose.yml`; never commit real values).
+Admins grant access from **Settings > Team** or with `docker compose exec api dotnet Store.Api.dll users set-role --email <email> --role staff`.
+Transactional email is caught by Mailpit at http://localhost:8025.
+The full guide, with the role model and a screen tour, is in [docs/ADMIN.md](docs/ADMIN.md).
+
 ## Architecture
 
 - Backend: ASP.NET Core 10 Minimal APIs.
