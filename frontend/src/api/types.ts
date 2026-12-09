@@ -23,7 +23,7 @@ export type ProductCard = {
   category: Category;
   fromPriceCents: Money;
   compareAtCents: Money | null;
-  image: Image;
+  image: Image | null;
   ratingAvg: number;
   ratingCount: number;
   inStock: boolean;
@@ -41,7 +41,7 @@ export type CartLine = {
   productSlug: string;
   productName: string;
   variantName: string;
-  image: Image;
+  image: Image | null;
   unitPriceCents: Money;
   currentPriceCents: Money;
   quantity: number;
@@ -66,7 +66,7 @@ export type OrderItem = {
   productName: string;
   variantName: string;
   sku: string;
-  image: Image;
+  image: Image | null;
   unitPriceCents: Money;
   quantity: number;
   lineTotalCents: Money;

@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -51,7 +52,7 @@ function AddButton({ variant, product, onTick }: { variant: Variant; product: Pr
       {
         onSuccess: () => {
           setTick(true);
-          flyToCart(img.url, rect);
+          if (img) flyToCart(img.url, rect);
           onTick?.();
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           window.setTimeout(openDrawer, reduce ? 0 : 640);
@@ -136,14 +137,14 @@ function Loaded({ product }: { product: ProductDetail }) {
       <div className="pdp__grid">
         <div className="pdp__stage">
           <motion.div layoutId={`media-${product.slug}`} className="pdp__stagewrap" transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
-            <ProductStage model={product.model} options={variant.options} still={still} name={product.name} onFallback={onFallback} />
+            <ProductStage model={product.model} options={variant.options} still={still} kind={product.kind} name={product.name} onFallback={onFallback} />
           </motion.div>
           {product.images.length > 1 ? (
             <ul className="thumbs" aria-label="Variant images">
               {product.images.map((img) => (
                 <li key={img.url}>
                   <button type="button" className={`thumb${img.variantId === variant.id ? " thumb--on" : ""}`} aria-label={`Show ${img.alt}`} aria-pressed={img.variantId === variant.id} onClick={() => img.variantId && setVariantId(img.variantId)}>
-                    <img src={img.url} alt="" width={64} height={80} loading="lazy" />
+                    <ProductImage src={img.url} alt="" kind={product.kind} width={64} height={80} loading="lazy" />
                   </button>
                 </li>
               ))}

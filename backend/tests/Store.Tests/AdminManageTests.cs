@@ -72,6 +72,15 @@ public sealed class AdminProductTests(ApiFactory f)
     }
 
     [Fact]
+    public async Task Case_size_is_rejected_on_a_non_watch_product()
+    {
+        var admin = await f.Admin();
+        var reply = await admin.Post("/api/v1/admin/products", Sprint2Kit.ProductBody(await f.CategoryId(), Sprint2Kit.NewSlug(), kind: "strap"));
+        reply.AssertProblem(HttpStatusCode.BadRequest, "validation_failed");
+        Assert.Contains("specs.caseSizeMm", reply["errors"].EnumerateArray().Select(e => e.GetProperty("field").GetString()));
+    }
+
+    [Fact]
     public async Task Invalid_bodies_list_every_failing_field()
     {
         var admin = await f.Admin();

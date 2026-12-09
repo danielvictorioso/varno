@@ -59,3 +59,15 @@ export function truncateWords(text: string, max = 32): string {
   const at = cut.lastIndexOf(" ");
   return `${(at > max * 0.4 ? cut.slice(0, at) : cut).trimEnd()}…`;
 }
+
+/** Shouty all-caps names read as noise; title-case them for display only. */
+export function displayCase(name: string): string {
+  const letters = name.replace(/[^\p{L}]/gu, "");
+  if (letters.length < 2 || letters !== letters.toUpperCase() || letters === letters.toLowerCase()) return name;
+  return name.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
+}
+
+/** First word of the display name, for greetings. */
+export function firstName(name: string): string {
+  return displayCase(name.trim().split(/\s+/)[0] ?? "");
+}

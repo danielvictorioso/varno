@@ -270,7 +270,7 @@ public sealed class CartService(StoreDbContext db, IHttpContextAccessor accessor
 
         var lines = items.Select(i => new CartLineDto(
             i.Id, i.VariantId, i.ProductSlug, i.ProductName, i.VariantName,
-            i.Image is null ? new ImageDto(string.Empty, i.ProductName, null) : new ImageDto(i.Image.Url, i.Image.Alt, i.Image.VariantId),
+            i.Image is null ? null : new ImageDto(i.Image.Url, i.Image.Alt, i.Image.VariantId),
             i.UnitPriceCents, i.Current, i.Quantity, Math.Max(0, i.Available), i.UnitPriceCents * i.Quantity)).ToList();
         return new CartDto(cart.Id, lines, lines.Sum(l => l.Quantity), lines.Sum(l => l.LineTotalCents), FreeShippingThresholdCents);
     }

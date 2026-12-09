@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { Link } from "react-router";
 import { useProducts } from "@/api/hooks";
 import { Button } from "@/components/primitives/Button";
@@ -66,7 +67,7 @@ export function EmptyCart({ onNavigate }: { onNavigate?: () => void }) {
           {items.map((p) => (
             <li key={p.id}>
               <Link to={`/p/${p.slug}`} onClick={onNavigate} className="mini">
-                <img src={p.image.url} alt={p.image.alt} width={48} height={60} />
+                <ProductImage src={p.image?.url} alt={p.image?.alt ?? p.name} kind={p.kind} name={p.name} width={48} height={60} />
                 <span className="clamp-2" title={p.name}>
                   {p.name}
                 </span>

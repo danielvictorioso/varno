@@ -32,7 +32,7 @@ public sealed class SearchTests(ApiFactory f) : IClassFixture<ApiFactory>, IAsyn
         var rows = await db.Products.AsNoTracking().Where(p => p.Status == "active")
             .Select(p => new
             {
-                p.Id, p.Slug, p.Specs, p.RatingAvg, p.RatingCount,
+                p.Id, p.Slug, p.Kind, p.Specs, p.RatingAvg, p.RatingCount,
                 Min = p.Variants.Where(v => v.IsActive).Min(v => (int?)v.PriceCents),
                 Stock = p.Variants.Any(v => v.IsActive && v.StockOnHand - v.StockReserved > 0),
             }).ToListAsync();
@@ -40,7 +40,7 @@ public sealed class SearchTests(ApiFactory f) : IClassFixture<ApiFactory>, IAsyn
         {
             var specs = JsonDocument.Parse(r.Specs).RootElement;
             var material = specs.TryGetProperty("material", out var m) ? m.GetString() : null;
-            int? size = specs.TryGetProperty("caseSizeMm", out var c) ? c.GetInt32() : null;
+            int? size = r.Kind == "watch" && specs.TryGetProperty("caseSizeMm", out var c) ? c.GetInt32() : null;
             return new Seed(r.Id, r.Slug, material, size, r.Min ?? 0, r.Stock, r.RatingAvg, r.RatingCount);
         }).ToList();
     });
@@ -90,6 +90,22 @@ public sealed class SearchTests(ApiFactory f) : IClassFixture<ApiFactory>, IAsyn
         var newest = (await client.Get("/api/v1/products?sort=newest&limit=48")).Items()
             .Select(i => i.GetProperty("id").GetString()!).ToList();
         Assert.Equal(all.Count, newest.Count);
+    }
+
+    [Fact]
+    public async Task A_non_watch_product_with_a_case_size_never_yields_a_case_size_facet()
+    {
+        await f.Db(async db =>
+        {
+            var strap = await db.Products.FirstAsync(p => p.Kind == "strap");
+            var specs = JsonSerializer.Deserialize<Dictionary<string, object?>>(strap.Specs) ?? [];
+            specs["caseSizeMm"] = 99;
+            strap.Specs = JsonSerializer.Serialize(specs);
+            await db.SaveChangesAsync();
+        });
+        var reply = await new Client(f).Get("/api/v1/products?limit=1");
+        reply.AssertStatus(HttpStatusCode.OK);
+        Assert.DoesNotContain("99", Facet(reply["facets"].GetProperty("caseSizes")).Select(x => x.Item1));
     }
 
     [Fact]

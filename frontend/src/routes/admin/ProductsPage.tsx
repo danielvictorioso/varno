@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { Link } from "react-router";
 import { useAdminProducts, type AdminProductRow } from "@/api/admin";
 import { GuardedLink } from "@/components/admin/guard";
@@ -20,7 +21,7 @@ function Row({ p }: { p: AdminProductRow }) {
   return (
     <tr>
       <td className="adm-thumb-col">
-        <img className="adm-thumb" src={p.image.url} alt="" width={40} height={50} loading="lazy" />
+        <ProductImage className="adm-thumb" src={p.image?.url} alt="" kind={p.kind} width={40} height={50} loading="lazy" />
       </td>
       <th scope="row" className="adm-cell-strong">
         <Link to={`/admin/products/${p.id}`} className="adm-link">

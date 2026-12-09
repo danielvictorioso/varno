@@ -37,7 +37,7 @@ public sealed class CatalogService(StoreDbContext db) : ICatalogService
         return new ProductDetailDto(
             p.Id, p.Slug, p.Name, p.Tagline, p.Kind, new CategoryDto(p.Category.Id, p.Category.Slug, p.Category.Name),
             cheapest?.PriceCents ?? 0, cheapest?.CompareAtCents,
-            images.FirstOrDefault() ?? new ImageDto(string.Empty, p.Name, null), p.RatingAvg, p.RatingCount,
+            images.FirstOrDefault(), p.RatingAvg, p.RatingCount,
             variants.Any(v => v.Available > 0),
             p.Description, JsonDocs.Parse(p.Specs), JsonDocs.Parse(p.Model), variants, images);
     }

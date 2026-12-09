@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Store.Api.Features.Orders;
 
 public sealed record OrderItemDto(
-    string ProductSlug, string ProductName, string VariantName, string Sku, ImageDto Image,
+    string ProductSlug, string ProductName, string VariantName, string Sku, ImageDto? Image,
     int UnitPriceCents, int Quantity, int LineTotalCents);
 
 public sealed record OrderEventDto(string Status, string? Note, DateTimeOffset CreatedAt);
