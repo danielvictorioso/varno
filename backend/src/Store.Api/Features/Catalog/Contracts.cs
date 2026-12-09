@@ -14,6 +14,8 @@ public sealed record ProductDetailDto(
     int FromPriceCents, int? CompareAtCents, ImageDto? Image, decimal RatingAvg, int RatingCount, bool InStock,
     string Description, JsonElement Specs, JsonElement Model, IReadOnlyList<VariantDto> Variants, IReadOnlyList<ImageDto> Images);
 
+public sealed record RelatedProductsDto(IReadOnlyList<ProductCardDto> SameCategory, IReadOnlyList<ProductCardDto> Fits);
+
 public sealed record FacetValue<T>(T Value, int Count);
 
 public sealed record PriceRange(int Min, int Max);
