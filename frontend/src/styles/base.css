@@ -37,6 +37,10 @@ button {
   font-weight: 500;
 }
 
+a {
+  color: inherit;
+}
+
 img,
 svg,
 canvas,

@@ -66,8 +66,8 @@ function hand(style: string, len: number, w: number, mat: THREE.Material, depth:
   const geo = new THREE.ExtrudeGeometry(handShape(style, len, w), { depth, bevelEnabled: false });
   g.add(new THREE.Mesh(geo, mat));
   if (style === "mercedes") {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(w * 1.1, w * 2.2, 32), mat);
-    ring.position.set(0, len * 0.66, depth + 0.001);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(w * 1.0, w * 1.8, 32), mat);
+    ring.position.set(0, len * 0.7, depth + 0.001);
     g.add(ring);
   }
   return g;
@@ -246,17 +246,16 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   const segLen = bracelet ? 0.42 : 0.55;
   const segs = bracelet ? 6 : 5;
   const thick = bracelet ? 0.16 : options.strap === "rubber" ? 0.18 : 0.12;
-  const segGeo = new THREE.BoxGeometry(lugW, bracelet ? segLen - 0.05 : segLen + 0.01, thick);
+  const segGeo = new THREE.BoxGeometry(lugW, bracelet ? segLen - 0.04 : segLen + 0.07, thick);
   for (const dir of [1, -1]) {
-    const p = new THREE.Vector3(0, dir * (R + 0.55), -0.08);
+    const p = new THREE.Vector3(0, dir * (R * 0.92 + 0.15), -0.1);
     let angle = 0;
     for (let i = 0; i < segs; i++) {
       const m = new THREE.Mesh(segGeo, strapMat);
-      angle += 0.17;
+      angle += 0.1;
       const d = new THREE.Vector3(0, dir * Math.cos(angle), -Math.sin(angle));
       p.addScaledVector(d, segLen / 2);
       m.position.copy(p);
-      m.rotation.x = dir * -angle * -1 * (dir === 1 ? -1 : 1) * -1;
       m.rotation.x = dir === 1 ? -angle : angle;
       const taper = 1 - (i / segs) * 0.18;
       m.scale.x = taper;

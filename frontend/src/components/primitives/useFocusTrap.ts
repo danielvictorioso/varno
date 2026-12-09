@@ -26,8 +26,8 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
         e.preventDefault();
         return;
       }
-      const a = items[0];
-      const z = items[items.length - 1];
+      const a = items[0] as HTMLElement;
+      const z = items[items.length - 1] as HTMLElement;
       if (e.shiftKey && document.activeElement === a) {
         e.preventDefault();
         z.focus();

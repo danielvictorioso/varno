@@ -24,7 +24,7 @@ export function CartPage() {
             Try again
           </Button>
         </div>
-      ) : data.lines.length === 0 ? (
+      ) : !data || data.lines.length === 0 ? (
         <EmptyCart />
       ) : (
         <div className="split">

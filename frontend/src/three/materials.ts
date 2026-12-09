@@ -11,7 +11,7 @@ const METAL: Record<string, { color: string; roughness: number }> = {
 };
 
 export function metal(finish: Finish | undefined): THREE.MeshPhysicalMaterial {
-  const p = METAL[finish ?? "steel"] ?? METAL.steel;
+  const p = METAL[finish ?? "steel"] ?? { color: "#cfd3d8", roughness: 0.28 };
   return new THREE.MeshPhysicalMaterial({ color: p.color, metalness: 1, roughness: p.roughness, clearcoat: 0.2, clearcoatRoughness: 0.4 });
 }
 

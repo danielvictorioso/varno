@@ -32,14 +32,28 @@ export function usePaymentsConfig() {
   return useQuery({ queryKey: ["payments-config"], queryFn: () => api<PaymentsConfig>("/payments/config"), staleTime: Infinity });
 }
 
+const SESSION_FLAG = "varno.session";
+/** The session cookie is httpOnly, so remember locally that a sign-in happened and skip the 401 probe for guests. */
+function hasSession(): boolean {
+  return localStorage.getItem(SESSION_FLAG) === "1";
+}
+function markSession(on: boolean) {
+  if (on) localStorage.setItem(SESSION_FLAG, "1");
+  else localStorage.removeItem(SESSION_FLAG);
+}
+
 export function useMe() {
   return useQuery({
     queryKey: ["me"],
     queryFn: async () => {
+      if (!hasSession()) return null;
       try {
         return await api<User>("/auth/me");
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) return null;
+        if (e instanceof ApiError && e.status === 401) {
+          markSession(false);
+          return null;
+        }
         throw e;
       }
     },
@@ -50,6 +64,7 @@ export function useMe() {
 export function useAuthActions() {
   const qc = useQueryClient();
   const onAuth = (user: User) => {
+    markSession(true);
     qc.setQueryData(["me"], user);
     void qc.invalidateQueries({ queryKey: ["cart"] });
     void qc.invalidateQueries({ queryKey: ["orders"] });
@@ -64,8 +79,9 @@ export function useAuthActions() {
     onSuccess: onAuth,
   });
   const logout = useMutation({
-    mutationFn: () => api<void>("/auth/logout", { method: "POST" }),
+    mutationFn: () => api<undefined>("/auth/logout", { method: "POST" }),
     onSuccess: () => {
+      markSession(false);
       qc.setQueryData(["me"], null);
       qc.removeQueries({ queryKey: ["orders"] });
       qc.removeQueries({ queryKey: ["order"] });

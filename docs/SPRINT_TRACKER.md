@@ -38,16 +38,16 @@ Scope: full schema, auth, the buy loop end to end (catalog, product page with 3D
 
 ### Frontend tickets (`[FE]`, Wave 1)
 
-- [ ] FE-1.1: Vite + React 19 + TS strict, design tokens (7.2) as CSS variables, self-hosted Archivo, base primitives (Button, Input, Select, Chip, Swatch, Skeleton, SweepLoader, Toast, Drawer, Dialog), Solar icons.
-- [ ] FE-1.2: Typed API client from the DTOs in 6.3, ProblemDetail error type, TanStack Query setup, `X-Requested-With` header, auth context.
-- [ ] FE-1.3: App shell: header (categories, search icon placeholder for S2, account, cart count), mobile menu sheet, footer on `--stage`, route transitions.
-- [ ] FE-1.4: Home (still hero + featured grid) and category pages with grid, skeletons, empty and error states, reveal on first paint.
-- [ ] FE-1.5: Procedural 3D models (watch, strap, case, leather) and the product page: stage, variant picker driving model and price, specs, gallery, fallback, keyboard rotate, shared layout transition from card.
-- [ ] FE-1.6: Still renders: a script that renders every variant still from the procedural models into `frontend/public/renders/` (used by cards, cart and orders).
-- [ ] FE-1.7: Cart drawer and cart page with optimistic updates, add-to-cart choreography, header count roll.
-- [ ] FE-1.8: Sign in, register, account pages; guest merge reflected in the cart.
-- [ ] FE-1.9: Checkout (contact, address, shipping method, summary, reservation sweep timer), Stripe Payment Element and fake gateway form, confirmation with polling.
-- [ ] FE-1.10: Orders list and detail with timeline.
+- [x] FE-1.1: Vite + React 19 + TS strict, design tokens (7.2) as CSS variables, self-hosted Archivo, base primitives (Button, Input, Select, Chip, Swatch, Skeleton, SweepLoader, Toast, Drawer, Dialog), Solar icons.
+- [x] FE-1.2: Typed API client from the DTOs in 6.3, ProblemDetail error type, TanStack Query setup, `X-Requested-With` header, auth context.
+- [x] FE-1.3: App shell: header (categories, search icon placeholder for S2, account, cart count), mobile menu sheet, footer on `--stage`, route transitions.
+- [x] FE-1.4: Home (still hero + featured grid) and category pages with grid, skeletons, empty and error states, reveal on first paint.
+- [x] FE-1.5: Procedural 3D models (watch, strap, case, leather) and the product page: stage, variant picker driving model and price, specs, gallery, fallback, keyboard rotate, shared layout transition from card.
+- [x] FE-1.6: Still renders: a script that renders every variant still from the procedural models into `frontend/public/renders/` (used by cards, cart and orders).
+- [x] FE-1.7: Cart drawer and cart page with optimistic updates, add-to-cart choreography, header count roll.
+- [x] FE-1.8: Sign in, register, account pages; guest merge reflected in the cart.
+- [x] FE-1.9: Checkout (contact, address, shipping method, summary, reservation sweep timer), Stripe Payment Element and fake gateway form, confirmation with polling.
+- [x] FE-1.10: Orders list and detail with timeline.
 
 ### Sprint audit (`[QA]`, Wave 2)
 
