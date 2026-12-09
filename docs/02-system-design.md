@@ -39,6 +39,11 @@ Ports: web `http://localhost:8088`, api `http://localhost:8080` (dev: Vite `5173
 | F-10 | Admin dashboard: summary, products and variants, stock, orders and status, review moderation | 2 | Role `admin` |
 | F-11 | Home page with the 3D hero moment and curated collections | 2 | S1 ships a simple home (hero still + featured grid) |
 | F-12 | Full motion polish, edge-case hardening, launch assets | 2 | |
+| F-13 | Profile and settings: name, email change, password, sessions, address book, preferences, soft delete | 3 | Section 6.4 |
+| F-14 | Catalog depth: 32 products with stills, collections with stories, compare, strap and size guide, recently viewed, related | 3 | |
+| F-15 | Customer care: wishlist, shipment tracking, returns, transactional email via Mailpit | 3 | |
+| F-16 | Admin depth: staff role, uploads, collections and merchandising, customers, refunds, analytics, audit log, team | 3 | Roles `staff`, `admin` |
+| F-17 | Staff admin docs and a voiced launch film | 3 | ElevenLabs |
 
 ## 3. User Flows
 
@@ -377,6 +382,211 @@ Shipping: `standard` 1200 cents, free when subtotal >= 25000; `express` 2800 cen
 - `POST /api/v1/admin/orders/{id}/status` - body `{ status, note? }` - allowed: `paid->fulfilled`, `fulfilled->shipped`, `shipped->delivered`, `paid|fulfilled->cancelled` (restocks) - `200 Order` - `409 invalid_status_transition`.
 - `GET /api/v1/admin/reviews` - `status`, `cursor` - `200 { items: (Review & { productSlug, productName })[], nextCursor }`.
 - `PATCH /api/v1/admin/reviews/{id}` - body `{ status }` - `200 Review` (recomputes aggregates).
+
+### 6.4 Sprint 3 additions (v1.1.0)
+
+Locked 2026-12-09 before any Sprint 3 builder spawns; same conventions as 6.1 to 6.3.
+One EF Core migration `Sprint3` creates every table and column below.
+
+#### 6.4.1 Roles and staff access
+
+| Role | Can |
+| --- | --- |
+| `customer` | Storefront, own account, own orders, returns, wishlist, reviews |
+| `staff` | Everything under `/admin` except refunds, team and audit log: summary and analytics, products and image uploads, collections and merchandising, orders, shipments, returns, reviews, customers (read only) |
+| `admin` | Everything `staff` can, plus refunds, team (grant and revoke `staff`/`admin`) and the audit log |
+
+- Policies: `StaffOrAdmin` on every `/api/v1/admin/*` route; `AdminOnly` on refunds, `/admin/team*` and `/admin/audit`.
+- `User.roles` becomes `("customer" | "staff" | "admin")[]`.
+- CLI (no HTTP): `docker compose exec api dotnet Store.Api.dll users set-role --email <email> --role <customer|staff|admin>` and `users list-staff`; exits non-zero with a message for an unknown email or role; refuses to demote the last admin; writes an audit row with actor `cli`.
+- The seeded admin comes from `Seed__AdminEmail` / `Seed__AdminPassword` (`.env`, defaults in `docker-compose.yml` for local only); a seeded staff user comes from `Seed__StaffEmail` / `Seed__StaffPassword`.
+
+#### 6.4.2 New and changed tables
+
+| Table | Column | Type | Null | Default | Keys & indexes |
+| --- | --- | --- | --- | --- | --- |
+| `users` | `deleted_at` | `timestamptz` | yes | | partial index where not null |
+| `users` | `pref_newsletter`, `pref_new_arrivals`, `pref_review_reminders` | `boolean` | no | `false`, `false`, `true` | |
+| `addresses` | `id` | `uuid` | no | | PK |
+| `addresses` | `user_id` | `uuid` | no | | FK `users` cascade; index |
+| `addresses` | `label` | `varchar(40)` | yes | | e.g. "Home" |
+| `addresses` | `full_name`, `line1`, `line2`, `city`, `region`, `postal_code`, `country`, `phone` | as `ShippingAddress` (`country char(2)`, `line2`/`phone` null) | | | |
+| `addresses` | `is_default_shipping` | `boolean` | no | `false` | unique partial (`user_id`) where true |
+| `addresses` | `created_at`, `updated_at` | `timestamptz` | no | `now()` | max 10 per user |
+| `collections` | `id` | `uuid` | no | | PK |
+| `collections` | `slug` | `varchar(80)` | no | | unique |
+| `collections` | `title` | `varchar(80)` | no | | |
+| `collections` | `dek` | `varchar(200)` | no | | one-line standfirst |
+| `collections` | `story` | `text` | no | `''` | paragraphs separated by blank lines, plain text, max 6000 chars |
+| `collections` | `hero_product_id` | `uuid` | yes | | FK `products` set null |
+| `collections` | `status` | `varchar(12)` | no | `'draft'` | check in (`draft`,`published`) |
+| `collections` | `sort_order` | `int` | no | `0` | |
+| `collections` | `created_at`, `updated_at` | `timestamptz` | no | `now()` | |
+| `collection_products` | `collection_id`, `product_id` | `uuid` | no | | PK pair; FKs cascade |
+| `collection_products` | `position` | `int` | no | `0` | |
+| `wishlist_items` | `user_id`, `product_id` | `uuid` | no | | PK pair; FKs cascade; max 100 per user |
+| `wishlist_items` | `created_at` | `timestamptz` | no | `now()` | |
+| `shipments` | `id` | `uuid` | no | | PK |
+| `shipments` | `order_id` | `uuid` | no | | FK cascade; unique |
+| `shipments` | `carrier` | `varchar(40)` | no | | `ups`, `fedex`, `usps`, `dhl` |
+| `shipments` | `tracking_number` | `varchar(60)` | no | | |
+| `shipments` | `estimated_delivery` | `date` | yes | | |
+| `shipments` | `created_at` | `timestamptz` | no | `now()` | |
+| `shipment_events` | `id` | `uuid` | no | | PK |
+| `shipment_events` | `shipment_id` | `uuid` | no | | FK cascade; index (`shipment_id`,`occurred_at`) |
+| `shipment_events` | `status` | `varchar(20)` | no | | check in (`label_created`,`in_transit`,`out_for_delivery`,`delivered`,`exception`) |
+| `shipment_events` | `location` | `varchar(80)` | yes | | |
+| `shipment_events` | `note` | `varchar(280)` | yes | | |
+| `shipment_events` | `occurred_at` | `timestamptz` | no | `now()` | |
+| `return_requests` | `id` | `uuid` | no | | PK |
+| `return_requests` | `number` | `varchar(16)` | no | | unique, `RT-` + 6 digits from `return_number_seq` start 100001 |
+| `return_requests` | `order_id` | `uuid` | no | | FK; index |
+| `return_requests` | `user_id` | `uuid` | no | | FK; index (`user_id`,`created_at desc`) |
+| `return_requests` | `status` | `varchar(12)` | no | `'requested'` | check in (`requested`,`approved`,`rejected`,`received`,`refunded`,`cancelled`); index (`status`,`created_at`) |
+| `return_requests` | `reason` | `varchar(20)` | no | | check in (`changed_mind`,`wrong_size`,`not_as_described`,`damaged`,`other`) |
+| `return_requests` | `note` | `varchar(1000)` | yes | | customer note |
+| `return_requests` | `resolution_note` | `varchar(280)` | yes | | staff note shown to the customer |
+| `return_requests` | `created_at`, `updated_at` | `timestamptz` | no | `now()` | |
+| `return_items` | `return_id`, `order_item_id` | `uuid` | no | | PK pair; FKs cascade |
+| `return_items` | `quantity` | `int` | no | | check `>= 1` |
+| `refunds` | `id` | `uuid` | no | | PK |
+| `refunds` | `order_id` | `uuid` | no | | FK; index |
+| `refunds` | `return_id` | `uuid` | yes | | FK set null |
+| `refunds` | `amount_cents` | `int` | no | | check `> 0` |
+| `refunds` | `reason` | `varchar(280)` | no | | |
+| `refunds` | `provider` | `varchar(10)` | no | | `stripe` or `fake` |
+| `refunds` | `provider_ref` | `varchar(80)` | yes | | Stripe refund id |
+| `refunds` | `status` | `varchar(10)` | no | | check in (`succeeded`,`pending`,`failed`) |
+| `refunds` | `created_by` | `uuid` | no | | FK `users` |
+| `refunds` | `created_at` | `timestamptz` | no | `now()` | |
+| `orders` | `refunded_cents` | `int` | no | `0` | check `<= total_cents` |
+| `orders` | `status` | | | | check adds `refunded` (set when `refunded_cents = total_cents`) |
+| `email_outbox` | `id` | `uuid` | no | | PK |
+| `email_outbox` | `to_email` | `varchar(254)` | no | | |
+| `email_outbox` | `template` | `varchar(40)` | no | | see 6.4.5 |
+| `email_outbox` | `payload` | `jsonb` | no | | |
+| `email_outbox` | `status` | `varchar(10)` | no | `'pending'` | check in (`pending`,`sent`,`failed`); index (`status`,`created_at`) |
+| `email_outbox` | `attempts` | `int` | no | `0` | max 5, backoff 2^n minutes |
+| `email_outbox` | `last_error` | `varchar(400)` | yes | | |
+| `email_outbox` | `created_at` / `sent_at` | `timestamptz` | no / yes | `now()` / | |
+| `media_assets` | `id` | `uuid` | no | | PK; file stored as `<id>.webp` in the `media-data` volume |
+| `media_assets` | `width`, `height`, `bytes` | `int` | no | | |
+| `media_assets` | `uploaded_by` | `uuid` | no | | FK `users` |
+| `media_assets` | `created_at` | `timestamptz` | no | `now()` | |
+| `audit_log` | `id` | `uuid` | no | | PK |
+| `audit_log` | `actor_user_id` | `uuid` | yes | | FK set null (null for `cli`/`system`) |
+| `audit_log` | `actor_label` | `varchar(254)` | no | | email at the time, `cli` or `system` |
+| `audit_log` | `action` | `varchar(60)` | no | | e.g. `product.update`, `order.status`, `refund.create`, `role.grant` |
+| `audit_log` | `entity_type` | `varchar(40)` | no | | index (`entity_type`,`entity_id`) |
+| `audit_log` | `entity_id` | `varchar(64)` | no | | |
+| `audit_log` | `summary` | `varchar(280)` | no | | human sentence |
+| `audit_log` | `changes` | `jsonb` | yes | | `{ field: [before, after] }`, secrets never logged |
+| `audit_log` | `ip` | `varchar(45)` | yes | | |
+| `audit_log` | `created_at` | `timestamptz` | no | `now()` | index desc |
+
+- Every staff or admin mutation writes exactly one `audit_log` row in the same transaction.
+- Soft delete: `DELETE /account` sets `deleted_at`, replaces email with `deleted+<id>@invalid.varno`, display name `Former customer`, clears password, addresses, wishlist and cart, updates the security stamp; orders, returns and reviews stay (review author shows `Former customer`).
+
+#### 6.4.3 Seed (dev and E2E, idempotent)
+
+- 32 active products: 16 watches, 8 straps, 8 cases and leather goods, every one original, 2-4 variants each, every variant with a rendered still at `/renders/<sku>.webp`.
+- Watch specs add `lugWidthMm` (18, 20 or 22); straps add `widthMm`; the strap guide and related products use them.
+- 4 published collections with stories (for example "Field notes", "Salt and steel", "After hours", "The travel kit"), 6-8 products each.
+- Users: admin, staff, customer (env-driven credentials only); the customer has 2 addresses, 3 delivered or shipped orders with shipments, 1 return, 2 wishlist items, so every screen has real content.
+
+#### 6.4.4 Error codes (additions)
+
+| `code` | Status | When |
+| --- | --- | --- |
+| `reauth_failed` | 403 | `currentPassword` wrong on email change, password change or delete account |
+| `token_invalid` | 400 | Email-change token wrong or expired |
+| `address_limit` | 422 | More than 10 addresses |
+| `wishlist_limit` | 422 | More than 100 wishlist items |
+| `return_not_allowed` | 409 | Order not `delivered`, older than 30 days after delivery, or quantity above what is left to return |
+| `refund_exceeds` | 409 | Refund above `total_cents - refunded_cents` |
+| `refund_failed` | 502 | Gateway refused the refund (row kept with `failed`) |
+| `last_admin` | 409 | Removing or demoting the only admin, or an admin demoting themselves |
+| `unsupported_media` | 415 | Upload is not a decodable JPEG, PNG or WebP |
+| `payload_too_large` | 413 | Upload over 8 MB or over 6000 px on a side |
+
+#### 6.4.5 Endpoints (additions)
+
+DTOs:
+
+```ts
+type Role = "customer" | "staff" | "admin";
+type User = { id: string; email: string; displayName: string; roles: Role[] };
+type Image = { url: string; alt: string; variantId: string | null };   // cards, lines and items may carry image: Image | null
+type Address = ShippingAddress & { id: string; label: string | null; isDefaultShipping: boolean };
+type Preferences = { newsletter: boolean; newArrivals: boolean; reviewReminders: boolean };
+type Profile = User & { createdAt: string; preferences: Preferences; pendingEmail: string | null };
+type CollectionCard = { slug: string; title: string; dek: string; heroImage: Image | null; productCount: number };
+type Collection = CollectionCard & { story: string[] /* paragraphs */; products: ProductCard[] };
+type ShipmentEvent = { status: "label_created" | "in_transit" | "out_for_delivery" | "delivered" | "exception"; location: string | null; note: string | null; occurredAt: string };
+type Shipment = { carrier: "ups" | "fedex" | "usps" | "dhl"; trackingNumber: string; trackingUrl: string; estimatedDelivery: string | null; events: ShipmentEvent[] };
+type ReturnStatus = "requested" | "approved" | "rejected" | "received" | "refunded" | "cancelled";
+type ReturnReason = "changed_mind" | "wrong_size" | "not_as_described" | "damaged" | "other";
+type ReturnRequest = { id: string; number: string; orderNumber: string; status: ReturnStatus; reason: ReturnReason; note: string | null; resolutionNote: string | null; items: { orderItemId: string; productName: string; variantName: string; image: Image | null; quantity: number; unitPriceCents: Money }[]; refundCents: Money; createdAt: string; updatedAt: string };
+type Refund = { id: string; amountCents: Money; reason: string; provider: "stripe" | "fake"; status: "succeeded" | "pending" | "failed"; createdAt: string; returnNumber: string | null };
+// Order gains: refundedCents: Money; shipment: Shipment | null; returns: { number: string; status: ReturnStatus }[]; returnableUntil: string | null; items[].id and items[].returnableQuantity
+type AuditEntry = { id: string; actor: string; action: string; entityType: string; entityId: string; summary: string; changes: Record<string, [unknown, unknown]> | null; createdAt: string };
+```
+
+Account (user):
+
+- `GET /api/v1/account` - `200 Profile`.
+- `PATCH /api/v1/account` - body `{ displayName?: 1-80, preferences?: Partial<Preferences> }` - `200 Profile`.
+- `POST /api/v1/account/email` - body `{ newEmail, currentPassword }` - `202 Profile` (`pendingEmail` set), sends `email_change_confirm` to the new address and `email_change_notice` to the old - `403 reauth_failed`, `409 email_taken`, `429 rate_limited`.
+- `POST /api/v1/account/email/confirm` - public - body `{ userId, newEmail, token }` - `200 User` (email changed, security stamp updated, this session re-signed) - `400 token_invalid`.
+- `POST /api/v1/account/password` - body `{ currentPassword, newPassword }` - `204`, security stamp updated (signs out every other session), current session re-signed, `password_changed` email - `403 reauth_failed`, `400`.
+- `POST /api/v1/account/sessions/revoke` - body `{ currentPassword }` - `204`, signs out every session including this one.
+- `DELETE /api/v1/account` - body `{ currentPassword, confirm: "DELETE" }` - `204`, soft delete per 6.4.2, `account_deleted` email to the old address.
+- `GET /api/v1/account/addresses` - `200 Address[]` default first.
+- `POST /api/v1/account/addresses` - body `ShippingAddress & { label?, isDefaultShipping? }` - `201 Address` (the first address becomes default) - `422 address_limit`.
+- `PUT /api/v1/account/addresses/{id}` - same body - `200 Address`.
+- `DELETE /api/v1/account/addresses/{id}` - `204` (deleting the default promotes the newest remaining).
+- Security stamp validation interval is zero, so revoked sessions fail on their next request with `401 unauthorized`; a soft-deleted user cannot sign in (`invalid_credentials`).
+
+Catalog (public):
+
+- `GET /api/v1/collections` - `200 CollectionCard[]` (published, `sort_order`).
+- `GET /api/v1/collections/{slug}` - `200 Collection` - `404 not_found`.
+- `GET /api/v1/products/{slug}/related` - `200 { sameCategory: ProductCard[] (<= 8), fits: ProductCard[] (<= 8) }`; `fits` = straps whose `widthMm` equals a watch's `lugWidthMm`, or watches a strap fits.
+- `GET /api/v1/products/compare?slugs=a,b,c` - 2-3 slugs - `200 ProductDetail[]` in the given order - `400 validation_failed`.
+- Recently viewed and the compare tray are client state (`localStorage`, max 12 and 3), no API.
+
+Wishlist (user):
+
+- `GET /api/v1/wishlist` - `200 ProductCard[]` newest first. `PUT /api/v1/wishlist/{productId}` - `204` idempotent - `422 wishlist_limit`. `DELETE /api/v1/wishlist/{productId}` - `204`.
+- `GET /api/v1/wishlist/ids` - `200 string[]` (to paint hearts without loading cards).
+
+Orders and returns (user):
+
+- `GET /api/v1/orders/{number}` adds `shipment`, `refundedCents`, `returns`, `returnableUntil`, `items[].id`, `items[].returnableQuantity`.
+- `POST /api/v1/orders/{number}/returns` - **Idempotency-Key** - body `{ reason, note?, items: { orderItemId, quantity }[] (>= 1) }` - `201 ReturnRequest`, `return_requested` email - `409 return_not_allowed`.
+- `GET /api/v1/returns` - `cursor`, `limit` - `200 { items: ReturnRequest[], nextCursor }`. `GET /api/v1/returns/{number}` - `200 ReturnRequest`.
+- `POST /api/v1/returns/{number}/cancel` - only from `requested` - `200 ReturnRequest`.
+
+Admin (`StaffOrAdmin` unless marked **admin**):
+
+- `GET /api/v1/admin/analytics?range=30d|90d|12m` - `200 { range, totals: { revenueCents, orders, aovCents, refundedCents, returnRate, newCustomers }, previous: same shape for the prior period, revenueSeries: { date, cents, orders }[] (day buckets, month for 12m), topProducts: { productId, name, units, cents }[] (10), byCategory: { slug, name, cents }[], statusMix: Record<OrderStatus, number> }`.
+- `POST /api/v1/admin/uploads` - multipart field `file` - decoded and re-encoded to WebP (quality 88, long edge <= 2400 px, metadata stripped) - `201 { url: "/media/<id>.webp", width, height }` - `413`, `415`. Admin product `images[].url` now accepts `/renders/`, `/media/` or `https://`.
+- `GET /media/{id}.webp` - public, served by the API from the `media-data` volume (nginx proxies `/media/`), `Cache-Control: public, max-age=31536000, immutable`.
+- Collections: `GET /api/v1/admin/collections`, `POST` (body `{ slug, title, dek, story, heroProductId|null, status, sortOrder, productIds: string[] }`), `GET/PUT/DELETE /api/v1/admin/collections/{id}` (PUT is a full replace, `productIds` order is the position).
+- Merchandising: `PUT /api/v1/admin/merchandising/featured` - body `{ productIds: string[] (<= 12) }` - sets `featured_rank` in that order and clears it on the rest - `200`.
+- Customers (read only): `GET /api/v1/admin/customers` - `q` (email or name), `cursor`, `limit` - `200 { items: { id, email, displayName, createdAt, ordersCount, totalSpentCents, lastOrderAt|null, deleted: boolean }[], nextCursor }`; `GET /api/v1/admin/customers/{id}` - `200 { customer, addresses: Address[], orders: OrderSummary[], returns: ReturnRequest[] }`.
+- Shipments: `POST /api/v1/admin/orders/{id}/shipment` - body `{ carrier, trackingNumber, estimatedDelivery? }` - only from `fulfilled`, moves the order to `shipped`, adds `label_created`, sends `order_shipped` - `200 Order`. `POST /api/v1/admin/orders/{id}/shipment/events` - body `{ status, location?, note?, occurredAt? }` - `delivered` also moves the order to `delivered` - `200 Order`.
+- Returns: `GET /api/v1/admin/returns` - `status`, `cursor` - `200 { items: (ReturnRequest & { email })[], nextCursor }`; `POST /api/v1/admin/returns/{id}/status` - body `{ status: approved|rejected|received, resolutionNote? }` - allowed `requested->approved|rejected`, `approved->received` (restocks the returned quantities) - each sends `return_update` - `409 invalid_status_transition`.
+- **admin** Refunds: `POST /api/v1/admin/orders/{id}/refunds` - **Idempotency-Key** - body `{ amountCents, reason, returnId? }` - Fake gateway succeeds at once; Stripe calls the Refunds API on the order's PaymentIntent when `Payments__Provider=stripe` - `201 Refund`, updates `refunded_cents`, sets the return to `refunded` when `returnId` is given, `refund_issued` email - `409 refund_exceeds`, `502 refund_failed`. `GET /api/v1/admin/orders/{id}` adds `refunds: Refund[]`.
+- **admin** Team: `GET /api/v1/admin/team` - `200 { id, email, displayName, roles }[]` (staff and admins); `POST /api/v1/admin/team` - body `{ email, role: staff|admin }` - the account must exist - `200` - `404 not_found`; `DELETE /api/v1/admin/team/{userId}` - back to `customer` - `204` - `409 last_admin`.
+- **admin** Audit: `GET /api/v1/admin/audit` - `q`, `entityType`, `actor`, `cursor`, `limit` - `200 { items: AuditEntry[], nextCursor }`.
+
+#### 6.4.6 Email
+
+- Compose service `mailpit` (`axllent/mailpit`, SMTP 1025 inside the network, UI `http://localhost:8025`, port from `MAILPIT_UI_PORT`); API settings `Email__Host`, `Email__Port`, `Email__From` (`Varno <hello@varno.test>`).
+- An outbox dispatcher (`BackgroundService`, every 5 s) sends `pending` rows with MailKit; mutations only insert outbox rows in their own transaction.
+- Templates (HTML with the brand tokens, inline CSS, 600 px, plus a plain-text part): `order_placed` (on paid), `order_shipped`, `order_delivered`, `return_requested`, `return_update`, `refund_issued`, `email_change_confirm`, `email_change_notice`, `password_changed`, `account_deleted`.
+- Links use `Web__Origin`; no tracking pixels.
 
 ## 7. Visual Craft & Interaction Spec
 
