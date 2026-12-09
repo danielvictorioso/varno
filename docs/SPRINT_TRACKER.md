@@ -80,7 +80,7 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 
 - [ ] FE-2.1: Header search, `/search` results with filter rail (1280) and filter sheet (360), sort, URL-synced state, facets.
 - [ ] FE-2.2: Reviews section: summary with distribution, list, write form with eligibility states.
-- [ ] FE-2.3: Admin: layout with sidebar, summary with revenue chart and low stock, products table and editor (variants, images, model params with live 3D preview), orders table and detail with status actions, reviews moderation.
+- [x] FE-2.3: Admin: layout with sidebar, summary with revenue chart and low stock, products table and editor (variants, images, model params with live 3D preview), orders table and detail with status actions, reviews moderation.
 - [ ] FE-2.4: Home 3D hero (exploded watch assembles on scroll with GSAP ScrollTrigger + R3F), curated collections.
 - [ ] FE-2.5: Full motion and craft polish pass against 7.3, reduced-motion audit, accessibility pass, performance budgets.
 - [ ] FE-2.6: Sprint 1 P2 carry-over (docs/qa/sprint-1-wave2-rerun.md): leather roll still render (real rolled leather with tie and flap), bracelet links less tread-like, NATO keepers with stitching, product grid with fewer items than columns fills the row, offline add-to-cart under real offline, stage sweep loader visible on slow 3G, 360 keyboard check of the checkout fields, checkout validation copy and card field grouping, confirmation country name everywhere, live 3D at 60 fps and < 150 draw calls measured.
