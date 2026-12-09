@@ -31,7 +31,7 @@ export type AdminSummary = {
   revenueByDay: { date: string; cents: Money }[];
 };
 
-export type AdminProductRow = ProductCard & { status: ProductStatus; variantCount: number; stockTotal: number };
+export type AdminProductRow = ProductCard & { status: ProductStatus; variantCount: number; stockTotal: number; featuredRank: number | null };
 export type AdminVariant = Variant & { stockOnHand: number; stockReserved: number; position: number };
 export type AdminImage = Image & { variantSku: string | null };
 export type AdminProduct = Omit<AdminProductRow, "variantCount" | "stockTotal"> & {

@@ -14,7 +14,7 @@ function parse(date: string): Date {
   return new Date(`${date}T00:00:00Z`);
 }
 
-function useWidth() {
+export function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   useEffect(() => {

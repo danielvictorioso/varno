@@ -28,6 +28,7 @@ public static class CareEndpoints
 
         admin.MapGet("/returns", async (string? status, string? cursor, int? limit, IAdminReturnService returns, CancellationToken ct) =>
             Results.Ok(await returns.ListAsync(status, cursor, limit, ct)));
+        admin.MapGet("/returns/{id:guid}", async (Guid id, IAdminReturnService returns, CancellationToken ct) => Results.Ok(await returns.GetAsync(id, ct)));
         admin.MapPost("/returns/{id:guid}/status", async (Guid id, ReturnStatusRequest request, IAdminReturnService returns, CancellationToken ct) =>
             Results.Ok(await returns.SetStatusAsync(id, request, ct)));
 

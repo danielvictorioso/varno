@@ -441,8 +441,3 @@
     display: none;
   }
 }
-
-/* Narrow screens: one scrollable tab row, single-line dense cells */
-.adm-toolbar .adm-tabs {
-  flex-wrap: nowrap;
-  max-width: 100

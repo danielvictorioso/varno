@@ -25,6 +25,7 @@ public static class CollectionEndpoints
             await svc.DeleteAsync(id, ct);
             return Results.NoContent();
         });
+        admin.MapGet("/merchandising/featured", async (ICollectionService svc, CancellationToken ct) => Results.Ok(await svc.GetFeaturedAsync(ct)));
         admin.MapPut("/merchandising/featured", async (FeaturedRequest request, ICollectionService svc, CancellationToken ct) =>
             Results.Ok(await svc.SetFeaturedAsync(request, ct)));
         return app;

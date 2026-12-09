@@ -1,8 +1,8 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
-import { adminKeys, type AdminProduct, type AdminProductRow } from "@/api/admin";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { adminKeys, type AdminProductRow } from "@/api/admin";
 import { api, API_BASE } from "@/api/client";
 import { ApiError, networkError, parseProblem } from "@/api/errors";
-import type { Address, Image, Money, Order, OrderItem, OrderSummary, Page, ProductCard } from "@/api/types";
+import type { Address, Image, Money, Order, OrderItem, OrderSummary, Page } from "@/api/types";
 
 /* ---------- DTOs (section 6.4.5, admin) ---------- */
 
@@ -213,35 +213,15 @@ export function useProductIndex() {
 
 /* ---------- Featured ---------- */
 
-/**
- * The API has no read endpoint for the featured order, so this reads the storefront listing in featured order
- * and keeps the products whose admin record carries a `featuredRank`.
- */
+/** The featured product ids in storefront order, from `GET /admin/merchandising/featured`. */
 export function useFeatured() {
-  const lead = useQuery({
-    queryKey: [...careKeys.featured, "lead"],
-    queryFn: () => api<Page<ProductCard>>("/products", { query: { sort: "featured", limit: 24 } }),
+  const q = useQuery({
+    queryKey: [...careKeys.featured, "ids"],
+    queryFn: async () => (await api<{ productIds: string[] }>("/admin/merchandising/featured")).productIds,
     retry: retryNot4xx,
     staleTime: 0,
   });
-  const ids = (lead.data?.items ?? []).slice(0, MAX_FEATURED + 4).map((p) => p.id);
-  const details = useQueries({
-    queries: ids.map((id) => ({
-      queryKey: adminKeys.product(id),
-      queryFn: async () => (await api<AdminProduct>(`/admin/products/${encodeURIComponent(id)}`)) as AdminProduct,
-      staleTime: 0,
-    })),
-  });
-  const settled = lead.isSuccess && details.every((d) => !d.isPending);
-  const failed = lead.error ?? details.find((d) => d.error)?.error ?? null;
-  const featured = settled
-    ? details
-        .map((d) => d.data)
-        .filter((p): p is AdminProduct => !!p && p.featuredRank !== null)
-        .sort((a, b) => (a.featuredRank ?? 0) - (b.featuredRank ?? 0))
-        .map((p) => p.id)
-    : null;
-  return { ids: featured, isPending: lead.isPending || (!settled && !failed), error: failed, refetch: () => void lead.refetch() };
+  return { ids: q.data ?? null, isPending: q.isPending, error: q.error, refetch: () => void q.refetch() };
 }
 
 export function useSaveFeatured() {
@@ -305,7 +285,7 @@ export function useReturnStatus() {
   });
 }
 
-/** One return by id. The admin API only lists returns, so this reads the cached lists first and pages through until it finds it. */
+/** One return by id from `GET /admin/returns/{id}`; cached list rows fill in while it loads. */
 export function useAdminReturn(id: string | undefined) {
   const qc = useQueryClient();
   return useQuery({
@@ -318,17 +298,7 @@ export function useAdminReturn(id: string | undefined) {
       }
       return undefined;
     },
-    queryFn: async (): Promise<AdminReturn> => {
-      let cursor = "";
-      for (let i = 0; i < 20; i++) {
-        const page = await api<Page<AdminReturn>>("/admin/returns", { query: { cursor: cursor || undefined, limit: 48 } });
-        const hit = page.items.find((r) => r.id === id);
-        if (hit) return hit;
-        if (!page.nextCursor) break;
-        cursor = page.nextCursor;
-      }
-      throw new ApiError({ status: 404, code: "not_found", title: "Return not found", detail: "There is no return with that id." });
-    },
+    queryFn: () => api<AdminReturn>(`/admin/returns/${encodeURIComponent(id ?? "")}`),
     retry: retryNot4xx,
     staleTime: 0,
   });

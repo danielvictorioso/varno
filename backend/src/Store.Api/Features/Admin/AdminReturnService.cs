@@ -12,6 +12,8 @@ public interface IAdminReturnService
 {
     Task<Page<AdminReturnDto>> ListAsync(string? status, string? cursor, int? limit, CancellationToken ct);
 
+    Task<AdminReturnDto> GetAsync(Guid id, CancellationToken ct);
+
     Task<AdminReturnDto> SetStatusAsync(Guid id, ReturnStatusRequest request, CancellationToken ct);
 }
 
@@ -43,6 +45,13 @@ public sealed class AdminReturnService(StoreDbContext db, IEmailOutbox outbox, I
             .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id).Take(take + 1).ToListAsync(ct);
         var page = rows.Take(take).ToList();
         return new Page<AdminReturnDto>(await ToAdminAsync(page, ct), rows.Count > take ? ReturnMapper.NextCursor(page[^1]) : null);
+    }
+
+    public async Task<AdminReturnDto> GetAsync(Guid id, CancellationToken ct)
+    {
+        var row = await ReturnMapper.Include(db.ReturnRequests.AsNoTracking()).FirstOrDefaultAsync(r => r.Id == id, ct)
+            ?? throw new ApiException(ProblemCodes.NotFound, "That return does not exist.");
+        return (await ToAdminAsync([row], ct))[0];
     }
 
     public async Task<AdminReturnDto> SetStatusAsync(Guid id, ReturnStatusRequest request, CancellationToken ct)
