@@ -113,10 +113,12 @@ public sealed class AccountTests(ApiFactory f)
     public async Task Wrong_current_password_counts_toward_lockout()
     {
         var (client, email, _) = await Kit.SignedIn(f);
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 4; i++)
         {
             (await client.Post("/api/v1/account/sessions/revoke", new { currentPassword = "wrong-password-1" })).AssertProblem(HttpStatusCode.Forbidden, "reauth_failed");
         }
+
+        (await client.Post("/api/v1/account/sessions/revoke", new { currentPassword = "wrong-password-1" })).AssertProblem(HttpStatusCode.Locked, "account_locked");
 
         (await new Client(f).Post("/api/v1/auth/login", new { email, password = Kit.Password })).AssertProblem(HttpStatusCode.Locked, "account_locked");
     }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Store.Api.Domain;
 using Store.Api.Features.Auth;
 using Store.Api.Infrastructure;
@@ -28,7 +29,7 @@ public static class AccountEndpoints
             await signIn.SignOutAsync();
             return Results.NoContent();
         });
-        me.MapDelete("", async (DeleteAccountRequest request, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, IAccountService account, CancellationToken ct) =>
+        me.MapDelete("", async ([FromBody] DeleteAccountRequest request, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, IAccountService account, CancellationToken ct) =>
         {
             await account.DeleteAsync(await Current(http, users), request, ct);
             await signIn.SignOutAsync();

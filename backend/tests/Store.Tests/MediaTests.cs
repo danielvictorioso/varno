@@ -40,12 +40,12 @@ public sealed class MediaTests(ApiFactory f)
         Assert.Equal((300, 200), (asset.Width, asset.Height));
         Assert.Equal(1, await f.Db(db => db.AuditLog.CountAsync(a => a.Action == "media.upload" && a.EntityId == id.ToString())));
 
-        var served = await new Client(f, csrf: false).Get(url);
-        served.Raw.EnsureSuccessStatusCode();
-        Assert.Equal("image/webp", served.Raw.Content.Headers.ContentType?.MediaType);
-        Assert.Equal("public, max-age=31536000, immutable", served.Raw.Headers.CacheControl?.ToString());
-        Assert.Equal("nosniff", served.Raw.Headers.GetValues("X-Content-Type-Options").Single());
-        var body = await served.Raw.Content.ReadAsByteArrayAsync();
+        using var served = await f.CreateClient().GetAsync(url);
+        served.EnsureSuccessStatusCode();
+        Assert.Equal("image/webp", served.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("public, max-age=31536000, immutable", served.Headers.CacheControl?.ToString());
+        Assert.Equal("nosniff", served.Headers.GetValues("X-Content-Type-Options").Single());
+        var body = await served.Content.ReadAsByteArrayAsync();
         Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(body, 0, 4));
         Assert.Equal("WEBP", System.Text.Encoding.ASCII.GetString(body, 8, 4));
         Assert.Equal(asset.Bytes, body.Length);
