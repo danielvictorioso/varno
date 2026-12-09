@@ -220,7 +220,7 @@
   opacity: 0.4;
 }
 .adm-picker__item[data-over="true"] {
-  box-shadow: inset 0 2px 0 var(--signal);
+  background: linear-gradient(var(--signal), var(--signal)) top / 100% 2px no-repeat;
 }
 .adm-picker__name {
   display: flex;
@@ -373,7 +373,7 @@
   opacity: 0.4;
 }
 .adm-imgrow[data-over="true"] {
-  box-shadow: inset 0 2px 0 var(--signal);
+  background: linear-gradient(var(--signal), var(--signal)) top / 100% 2px no-repeat;
 }
 @media (min-width: 768px) {
   .adm-imgrow {

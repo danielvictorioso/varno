@@ -271,8 +271,8 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* Danger is a text button (spec 7.2): no outline. */
 .btn--outlined-danger {
-  border-color: var(--danger);
   padding: 0 var(--space-5);
 }
 .btn--outlined-danger:hover:not(:disabled) {

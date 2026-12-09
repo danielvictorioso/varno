@@ -21,6 +21,8 @@ export type Analytics = {
   totals: AnalyticsTotals;
   previous: AnalyticsTotals;
   revenueSeries: RevenuePoint[];
+  /** The prior period's buckets, aligned one to one with `revenueSeries`. Optional until every API build sends it. */
+  previousSeries?: RevenuePoint[];
   topProducts: TopProduct[];
   byCategory: CategoryShare[];
   statusMix: Record<OrderStatus, number>;

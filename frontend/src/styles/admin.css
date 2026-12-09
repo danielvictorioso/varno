@@ -286,6 +286,10 @@
 .adm-chart__tip-value {
   font-weight: 600;
 }
+.adm-chart__tip-prev {
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
 
 /* Status bar */
 .adm-statusbar {

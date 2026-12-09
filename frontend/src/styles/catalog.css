@@ -567,7 +567,16 @@ body.has-compare {
 
 /* Strap and size guide (Read mode) */
 .guide {
+  max-width: 1040px;
+}
+.guide p,
+.guide .page__lede {
   max-width: var(--measure);
+}
+.guide__table,
+.guide__fig,
+.guide__list {
+  max-width: 720px;
 }
 .guide h2 {
   margin: var(--space-7) 0 var(--space-3);

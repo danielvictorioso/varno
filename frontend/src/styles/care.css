@@ -349,8 +349,11 @@
 .rline {
   align-items: center;
 }
-.rline--off {
+.rline--off .line__img {
   opacity: 0.6;
+}
+.rline--off .line__name {
+  color: var(--ink-muted);
 }
 @media (min-width: 768px) {
   .rstep__body {

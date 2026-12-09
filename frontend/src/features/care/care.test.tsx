@@ -109,9 +109,9 @@ describe("wishlist heart", () => {
     const heart = await screen.findByRole("button", { name: "Save Field watch to wishlist" });
     await waitFor(() => {
       fireEvent.click(heart);
-      expect(screen.getByRole("link", { name: "Sign in to save" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
     });
-    const link = await screen.findByRole("link", { name: "Sign in to save" });
+    const link = await screen.findByRole("link", { name: "Sign in" });
     expect(link).toHaveAttribute("href", "/signin?next=%2Fp%2Ffield-watch%3Fx%3D1");
     expect(calls.some((c) => c.path.startsWith("/wishlist"))).toBe(false);
   });
@@ -192,6 +192,30 @@ describe("return flow", () => {
     expect(post).toHaveLength(1);
     expect(post[0]?.body).toEqual({ reason: "wrong_size", items: [{ orderItemId: "i1", quantity: 2 }] });
     expect(post[0]?.headers["Idempotency-Key"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("shows the confirmation after a double click, even when the order refetches as not returnable", async () => {
+    const ret: ReturnRequest = { id: "r1", number: "RT-1", orderNumber: "VN-1001", status: "requested", reason: "damaged", note: null, resolutionNote: null, items: [], refundCents: 0, createdAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z" };
+    let posted = false;
+    const calls = stubApi({
+      "GET /auth/me": () => json(user),
+      "GET /orders/VN-1001": () => json(posted ? order({ items: order().items.map((i) => ({ ...i, returnableQuantity: 0 })) }) : order()),
+      "POST /orders/VN-1001/returns": () => {
+        if (posted) return problem(409, "return_not_allowed", "Not allowed");
+        posted = true;
+        return json(ret, 201);
+      },
+    });
+    renderFlow(order());
+    const submit = await screen.findByRole("button", { name: "Submit return request" });
+    fireEvent.click(within(screen.getByRole("group", { name: "Quantity to return for Field watch" })).getByRole("button", { name: /more/ }));
+    fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "damaged" } });
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    expect(await screen.findByText("Return requested")).toBeInTheDocument();
+    expect(screen.queryByText("This order can't be returned")).not.toBeInTheDocument();
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
   });
 
   it("explains return_not_allowed in place and uses a new key on the next try", async () => {

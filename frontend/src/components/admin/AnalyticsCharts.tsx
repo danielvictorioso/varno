@@ -25,8 +25,8 @@ type SeriesProps = {
   unit: "money" | "count";
   monthly: boolean;
   points: SeriesPoint[];
-  /** A flat reference value drawn as a dashed `--ink-faint` rule, with the words for the legend. */
-  reference?: { value: number; legend: string };
+  /** The prior period, aligned bucket by bucket with `points`; drawn as a dashed `--ink-faint` line. Absent or misaligned means no line. */
+  previous?: SeriesPoint[];
   /** Name of what one bucket holds, for the table header ("Revenue", "Orders"). */
   valueHeading: string;
 };
@@ -39,7 +39,7 @@ function formatValue(unit: "money" | "count", v: number): string {
  * One hand-built SVG chart: line or bars, hairline gridlines, 3 or 5 x labels depending on width, a hover and arrow-key tooltip,
  * and a visible table behind the toggle. Ink for the current period, `--ink-faint` dashed for the reference, signal only on the latest line point.
  */
-export function SeriesChart({ label, kind, unit, monthly, points, reference, valueHeading }: SeriesProps) {
+export function SeriesChart({ label, kind, unit, monthly, points, previous, valueHeading }: SeriesProps) {
   const [wrap, width] = useWidth();
   const [view, setView] = useState<"chart" | "table">("chart");
   const [active, setActive] = useState<number | null>(null);
@@ -47,7 +47,8 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
   const headingId = useId();
 
   const n = points.length;
-  const dataMax = Math.max(0, ...points.map((p) => p.value), reference?.value ?? 0);
+  const prev = kind === "line" && previous && previous.length === points.length && n > 0 ? previous : undefined;
+  const dataMax = Math.max(0, ...points.map((p) => p.value), ...(prev ?? []).map((p) => p.value));
   const max = unit === "count" ? Math.max(1, Math.ceil(dataMax)) : niceMax(dataMax);
   const top = unit === "count" && max > 4 ? niceMax(max) : max;
   const innerW = Math.max(1, width - PAD.left - PAD.right);
@@ -87,13 +88,15 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
   const axis = (v: number) => (unit === "money" ? compactMoney(v) : String(v));
 
   const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${(xs[i] ?? 0).toFixed(1)} ${yOf(p.value).toFixed(1)}`).join(" ");
+  const prevLine = (prev ?? []).map((p, i) => `${i === 0 ? "M" : "L"}${(xs[i] ?? 0).toFixed(1)} ${yOf(p.value).toFixed(1)}`).join(" ");
   const barW = Math.max(1.5, Math.min(24, step * 0.7));
   const cur = active !== null ? points[active] : undefined;
+  const curPrev = active !== null ? prev?.[active] : undefined;
   const curX = active !== null ? (xs[active] ?? 0) : 0;
   const tipLeft = Math.min(Math.max(curX, 70), width - 70);
   const lastIdx = n - 1;
 
-  const legend: ReactNode = reference ? (
+  const legend: ReactNode = prev ? (
     <ul className="adm-keys" aria-label="Legend">
       <li>
         <svg width="20" height="8" aria-hidden="true">
@@ -105,7 +108,7 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
         <svg width="20" height="8" aria-hidden="true">
           <line x1="0" x2="20" y1="4" y2="4" stroke="var(--ink-faint)" strokeWidth="1" strokeDasharray="4 3" />
         </svg>
-        <span>{reference.legend}</span>
+        <span>Previous period</span>
       </li>
     </ul>
   ) : null;
@@ -130,13 +133,19 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
                 <th scope="col" className="adm-num">
                   {valueHeading}
                 </th>
+                {prev ? (
+                  <th scope="col" className="adm-num">
+                    Previous period
+                  </th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
-              {points.map((p) => (
+              {points.map((p, i) => (
                 <tr key={p.date}>
                   <th scope="row">{long(p.date)}</th>
                   <td className="adm-num tabular">{formatValue(unit, p.value)}</td>
+                  {prev ? <td className="adm-num tabular">{formatValue(unit, prev[i]?.value ?? 0)}</td> : null}
                 </tr>
               ))}
             </tbody>
@@ -152,7 +161,7 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
           aria-valuemin={0}
           aria-valuemax={Math.max(0, n - 1)}
           aria-valuenow={active ?? Math.max(0, n - 1)}
-          aria-valuetext={cur ? `${long(cur.date)}: ${formatValue(unit, cur.value)}` : "Use the arrow keys to read each point"}
+          aria-valuetext={cur ? `${long(cur.date)}: ${formatValue(unit, cur.value)}${curPrev ? `, previous period ${formatValue(unit, curPrev.value)}` : ""}` : "Use the arrow keys to read each point"}
           tabIndex={0}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
@@ -175,13 +184,14 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
                 </text>
               </g>
             ))}
+            {prevLine ? <path d={prevLine} fill="none" stroke="var(--ink-faint)" strokeWidth="1.5" strokeDasharray="4 3" strokeLinejoin="round" strokeLinecap="round" /> : null}
             {kind === "line" && line ? <path d={line} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /> : null}
             {kind === "bars"
               ? points.map((p, i) => {
                   const h = Math.max(p.value > 0 ? 1 : 0, innerH - (yOf(p.value) - PAD.top));
                   const x = (xs[i] ?? 0) - barW / 2;
                   const y = PAD.top + innerH - h;
-                  const r = barW >= 8 ? 3 : 0;
+                  const r = barW >= 8 ? 4 : 0;
                   return h > 0 ? (
                     <path
                       key={p.date}
@@ -192,9 +202,6 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
                   ) : null;
                 })
               : null}
-            {reference ? (
-              <line x1={PAD.left} x2={width - PAD.right} y1={yOf(reference.value)} y2={yOf(reference.value)} stroke="var(--ink-faint)" strokeWidth="1" strokeDasharray="4 3" />
-            ) : null}
             {labelIdx.map((i, k) => {
               const p = points[i];
               if (!p) return null;
@@ -220,6 +227,11 @@ export function SeriesChart({ label, kind, unit, monthly, points, reference, val
             <div className="adm-chart__tip" style={{ left: tipLeft }} role="status">
               <span className="adm-chart__tip-date">{long(cur.date)}</span>
               <span className="adm-chart__tip-value tabular">{formatValue(unit, cur.value)}</span>
+              {curPrev ? (
+                <span className="adm-chart__tip-prev tabular">
+                  {formatValue(unit, curPrev.value)} previous ({long(curPrev.date)})
+                </span>
+              ) : null}
             </div>
           ) : null}
         </div>

@@ -64,9 +64,9 @@ export function WishlistHeart({ productId, name, className }: Props) {
       </button>
       {open && !signedIn ? (
         <span id={popId} className="heart__pop" role="dialog" aria-label="Sign in to save">
-          <span className="heart__poptext">Keep pieces you love in one place.</span>
+          <span className="heart__poptext">Sign in to save pieces to your wishlist.</span>
           <Link className="heart__poplink" to={`/signin?next=${encodeURIComponent(loc.pathname + loc.search)}`}>
-            Sign in to save
+            Sign in
           </Link>
         </span>
       ) : null}

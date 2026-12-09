@@ -8,11 +8,12 @@ export function CaseSizeScale({ sizes }: { sizes: number[] }) {
   const max = list[list.length - 1] ?? 0;
   const R = mm(max) / 2;
   const pad = 8;
+  // One 16px line per label, so labels never overlap however many sizes there are.
+  const step = 16;
   const cx = R + pad;
-  const cy = R + pad;
-  const step = Math.min(16, (R * 2 - 24) / Math.max(list.length, 1));
+  const cy = Math.max(R * 2, list.length * step) / 2 + pad;
   const labelX = cx * 2 + 24;
-  const height = R * 2 + pad * 2;
+  const height = Math.max(R * 2, list.length * step) + pad * 2;
   const width = labelX + 64;
   return (
     <svg className="scale" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Case sizes from ${list[0]} to ${max} millimetres drawn as nested outlines`}>
