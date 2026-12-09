@@ -105,6 +105,32 @@ function gradientTexture(): THREE.CanvasTexture {
   return t;
 }
 
+/** Pulls the still camera back just far enough that the model's bounding box clears every edge with a margin. */
+function FitStill({ built, margin = 1.1 }: { built: BuiltModel; margin?: number }) {
+  const get = useThree((s) => s.get);
+  const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const camera = get().camera as THREE.PerspectiveCamera;
+    built.group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(built.group);
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const tanH = tanV * (size.width / size.height);
+    let dist = 18;
+    for (const x of [box.min.x, box.max.x]) {
+      for (const y of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) {
+          dist = Math.max(dist, z + (Math.abs(x) * margin) / tanH, z + (Math.abs(y) * margin) / tanV);
+        }
+      }
+    }
+    camera.position.z = dist;
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [built, get, size.width, size.height, margin, invalidate]);
+  return null;
+}
+
 /** Fixed-camera studio still on the --surface-sunk sweep, used by the renders script. */
 export function StillScene({ model, options, onReady }: Common & { onReady: () => void }) {
   const bg = useMemo(() => gradientTexture(), []);
@@ -124,6 +150,7 @@ export function StillScene({ model, options, onReady }: Common & { onReady: () =
     >
       <Studio />
       {built ? <Model built={built} animate={false} fixedTime={time} /> : null}
+      {built ? <FitStill built={built} /> : null}
       <GroundShadow y={-5.4} size={9} opacity={0.3} />
       {built ? <Ready onReady={onReady} /> : null}
     </Canvas>

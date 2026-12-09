@@ -106,6 +106,23 @@ function Loaded({ product }: { product: ProductDetail }) {
     return () => io.disconnect();
   }, []);
 
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!barVisible || !el) return;
+    const body = document.body;
+    const sync = () => body.style.setProperty("--stickybar-h", `${el.offsetHeight}px`);
+    sync();
+    body.classList.add("has-stickybar");
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      body.classList.remove("has-stickybar");
+      body.style.removeProperty("--stickybar-h");
+    };
+  }, [barVisible]);
+
   const options = variant.options as Record<string, string | undefined>;
   return (
     <div className="container pdp">
@@ -203,7 +220,7 @@ function Loaded({ product }: { product: ProductDetail }) {
           </dl>
         </div>
       </div>
-      <div className={`stickybar${barVisible ? " stickybar--on" : ""}`} aria-hidden={!barVisible}>
+      <div ref={bar} className={`stickybar${barVisible ? " stickybar--on" : ""}`} aria-hidden={!barVisible}>
         <div className="stickybar__text">
           <span className="clamp-1">{product.name}</span>
           <span className="tabular">{formatMoney(variant.priceCents)}</span>
