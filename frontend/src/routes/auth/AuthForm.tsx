@@ -56,7 +56,7 @@ export function AuthPage({ mode }: { mode: "signin" | "register" }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={error?.fieldMessage("password")}
-          hint={isRegister ? "12 to 128 characters, mixing letters and numbers." : undefined}
+          hint={isRegister ? "12 or more characters, mixing at least two of letters, numbers or symbols." : undefined}
           required
         />
         <Button variant="primary" type="submit" loading={m.isPending}>

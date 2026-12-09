@@ -22,11 +22,20 @@ export class ApiError extends Error {
   /** Message for the field with this name, if the API reported one. */
   fieldMessage(field: string): string | undefined {
     const key = field.toLowerCase();
-    return this.errors.find((e) => {
+    const raw = this.errors.find((e) => {
       const f = e.field.toLowerCase();
       return f === key || f.endsWith(`.${key}`);
     })?.message;
+    return raw ? friendlyMessage(raw) : undefined;
   }
+}
+
+/** Rewrites terse server wording into plain sentences without leaking internal limits. */
+export function friendlyMessage(raw: string): string {
+  if (/^is required/i.test(raw)) return "This field is required.";
+  if (/^must be at most \d+ characters/i.test(raw)) return "This is too long.";
+  const s = raw.charAt(0).toUpperCase() + raw.slice(1);
+  return /[.!?]$/.test(s) ? s : `${s}.`;
 }
 
 export function isApiError(e: unknown): e is ApiError {

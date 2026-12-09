@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router";
 import { useAuthActions, useMe } from "@/api/hooks";
 import { Button } from "@/components/primitives/Button";
 import { Skeleton } from "@/components/primitives/Skeleton";
+import { truncateWords } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
 export function AccountPage() {
@@ -17,7 +18,9 @@ export function AccountPage() {
   if (!me.data) return <Navigate to="/signin?next=/account" replace />;
   return (
     <div className="container page page--narrow">
-      <h1 className="page__title">Hello, {me.data.displayName}</h1>
+      <h1 className="page__title" title={me.data.displayName}>
+        Hello, {truncateWords(me.data.displayName)}
+      </h1>
       <dl className="specs">
         <div className="specs__row">
           <dt>Email</dt>

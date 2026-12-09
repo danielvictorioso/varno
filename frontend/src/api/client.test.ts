@@ -24,7 +24,7 @@ describe("api client", () => {
     expect(e.status).toBe(400);
     expect(e.code).toBe("validation_failed");
     expect(e.traceId).toBe("t1");
-    expect(e.fieldMessage("postalCode")).toBe("required");
+    expect(e.fieldMessage("postalCode")).toBe("Required.");
   });
 
   it("sends X-Requested-With and credentials on mutations only", async () => {
@@ -52,5 +52,14 @@ describe("api client", () => {
     expect(err.title).toBe("Bad Gateway");
     mockFetch(new Response(null, { status: 204 }));
     expect(await api("/auth/logout", { method: "POST" })).toBeUndefined();
+  });
+});
+
+describe("friendlyMessage", () => {
+  it("hides internal limits and capitalises", async () => {
+    const { friendlyMessage } = await import("@/api/errors");
+    expect(friendlyMessage("is required (up to 120 characters)")).toBe("This field is required.");
+    expect(friendlyMessage("must be at most 30 characters")).toBe("This is too long.");
+    expect(friendlyMessage("must be 12-128 characters")).toBe("Must be 12-128 characters.");
   });
 });

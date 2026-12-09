@@ -4,7 +4,7 @@ import { ApiError } from "@/api/errors";
 import type { Order, OrderStatus } from "@/api/types";
 import { Button } from "@/components/primitives/Button";
 import { Skeleton } from "@/components/primitives/Skeleton";
-import { formatDate, formatDateTime, formatMoney, STATUS_LABEL } from "@/lib/format";
+import { countryName, formatDate, formatDateTime, formatMoney, STATUS_LABEL } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { NotFoundPage } from "@/routes/NotFoundPage";
 
@@ -145,7 +145,7 @@ export function OrderBody({ order }: { order: Order }) {
         <br />
         {a.city}, {a.region} {a.postalCode}
         <br />
-        {a.country}
+        {countryName(a.country)}
       </address>
     </>
   );

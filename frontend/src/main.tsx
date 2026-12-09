@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
@@ -18,7 +19,9 @@ const client = new QueryClient({
     queries: {
       staleTime: 30_000,
       refetchOnWindowFocus: false,
-      retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
+      retry: (count, err) =>
+        !(err instanceof ApiError && err.status >= 400 && err.status < 500) &&
+        count < 2,
     },
   },
 });
@@ -29,13 +32,15 @@ if (!root) throw new Error("Root element not found");
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={client}>
-      <BrowserRouter>
-        <ToastProvider>
-          <CartUiProvider>
-            <App />
-          </CartUiProvider>
-        </ToastProvider>
-      </BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <ToastProvider>
+            <CartUiProvider>
+              <App />
+            </CartUiProvider>
+          </ToastProvider>
+        </BrowserRouter>
+      </MotionConfig>
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { Icon } from "@/components/primitives/Icon";
 import { Skeleton } from "@/components/primitives/Skeleton";
@@ -12,11 +14,15 @@ function Line({ line, onNavigate }: { line: CartLine; onNavigate?: () => void })
   const cap = Math.min(MAX_QTY, Math.max(line.available, 0));
   const over = line.quantity > line.available;
   const changed = line.currentPriceCents !== line.unitPriceCents;
+  const [limit, setLimit] = useState<string | null>(null);
   const nudge = (el: HTMLElement) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }], { duration: 180 });
   };
   const set = (e: React.MouseEvent<HTMLButtonElement>, q: number) => {
+    setLimit(null);
     if (q > cap) {
+      setLimit(cap >= MAX_QTY ? `Max ${MAX_QTY} per order` : `Only ${line.available} available`);
       nudge(e.currentTarget.parentElement as HTMLElement);
       return;
     }
@@ -24,7 +30,7 @@ function Line({ line, onNavigate }: { line: CartLine; onNavigate?: () => void })
     setQuantity.mutate({ lineId: line.id, quantity: q });
   };
   return (
-    <li className="line">
+    <motion.li className="line" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
       <Link to={`/p/${line.productSlug}`} className="line__img" onClick={onNavigate} aria-label={line.productName}>
         <img src={line.image.url} alt={line.image.alt} width={72} height={90} loading="lazy" />
       </Link>
@@ -33,10 +39,12 @@ function Line({ line, onNavigate }: { line: CartLine; onNavigate?: () => void })
           {line.productName}
         </Link>
         <p className="line__variant">{line.variantName}</p>
-        <p className="line__price tabular">
-          {changed ? <s className="line__old">{formatMoney(line.unitPriceCents)}</s> : null}
-          <span>{formatMoney(changed ? line.currentPriceCents : line.unitPriceCents)}</span>
-        </p>
+        {changed || line.quantity > 1 ? (
+          <p className="line__price tabular">
+            {changed ? <s className="line__old">{formatMoney(line.unitPriceCents)}</s> : null}
+            <span>{formatMoney(changed ? line.currentPriceCents : line.unitPriceCents)} each</span>
+          </p>
+        ) : null}
         {changed ? <p className="line__note">Price updated. We'll confirm the new total at checkout.</p> : null}
         {over ? (
           <p className="line__note line__note--error" role="alert">
@@ -62,9 +70,12 @@ function Line({ line, onNavigate }: { line: CartLine; onNavigate?: () => void })
             <Icon name="trash" size={20} />
           </button>
         </div>
+        <p className="line__limit" role="status" aria-live="polite">
+          {limit}
+        </p>
       </div>
       <p className="line__total tabular">{formatMoney(line.lineTotalCents)}</p>
-    </li>
+    </motion.li>
   );
 }
 

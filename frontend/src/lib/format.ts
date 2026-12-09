@@ -29,3 +29,33 @@ export const STATUS_LABEL: Record<string, string> = {
   cancelled: "Cancelled",
   expired: "Expired",
 };
+
+const ACRONYMS = new Set(["pvd", "gmt", "dlc", "nfc", "usb", "led"]);
+
+/** One formatter for option values everywhere: "black-pvd" -> "Black PVD". */
+export function optionLabel(value: string | undefined): string {
+  if (!value) return "";
+  return value
+    .split(/[-_]/)
+    .filter(Boolean)
+    .map((w, i) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(" ");
+}
+
+const regionNames = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+
+export function countryName(code: string): string {
+  try {
+    return regionNames?.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** Shortens at a word boundary and appends an ellipsis. */
+export function truncateWords(text: string, max = 32): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > max * 0.4 ? cut.slice(0, at) : cut).trimEnd()}…`;
+}

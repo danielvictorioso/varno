@@ -13,7 +13,7 @@ import { Swatch } from "@/components/primitives/Swatch";
 import { useToast } from "@/components/primitives/Toast";
 import { useCartUi } from "@/features/cart/CartUi";
 import { useCartActions } from "@/features/cart/useCart";
-import { formatMoney, titleCase } from "@/lib/format";
+import { formatMoney, optionLabel } from "@/lib/format";
 import { optionColor } from "@/lib/colors";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { formatSpecValue, humanizeSpec, optionGroups, pickVariant } from "@/routes/product/variants";
@@ -35,7 +35,7 @@ function Price({ v }: { v: Variant }) {
 function AddButton({ variant, product, onTick }: { variant: Variant; product: ProductDetail; onTick?: () => void }) {
   const { add } = useCartActions();
   const toast = useToast();
-  const { flyToCart } = useCartUi();
+  const { flyToCart, openDrawer } = useCartUi();
   const [tick, setTick] = useState(false);
   const busy = useRef(false);
   const soldOut = variant.available <= 0;
@@ -51,6 +51,8 @@ function AddButton({ variant, product, onTick }: { variant: Variant; product: Pr
           setTick(true);
           flyToCart(img.url, rect);
           onTick?.();
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.setTimeout(openDrawer, reduce ? 0 : 640);
           window.setTimeout(() => setTick(false), 900);
         },
         onError: (err) => {
@@ -160,11 +162,11 @@ function Loaded({ product }: { product: ProductDetail }) {
                 return (
                   <div key={g.key} className="opt">
                     <p className="opt__label" id={`opt-${g.key}`}>
-                      {g.label}: <span className="opt__value">{titleCase(current)}</span>
+                      {g.label}: <span className="opt__value">{optionLabel(current)}</span>
                     </p>
                     <div className="opt__swatches" role="radiogroup" aria-labelledby={`opt-${g.key}`}>
                       {g.values.map((val) => (
-                        <Swatch key={val} group={g.key} label={titleCase(val)} color={optionColor(val)} selected={val === current} onSelect={() => setVariantId(pickVariant(active, variant, g.key, val).id)} />
+                        <Swatch key={val} group={g.key} label={optionLabel(val)} color={optionColor(val)} selected={val === current} onSelect={() => setVariantId(pickVariant(active, variant, g.key, val).id)} />
                       ))}
                     </div>
                   </div>
@@ -173,7 +175,7 @@ function Loaded({ product }: { product: ProductDetail }) {
                 <Select key={g.key} label={g.label} value={current} onChange={(e) => setVariantId(pickVariant(active, variant, g.key, e.target.value).id)}>
                   {g.values.map((val) => (
                     <option key={val} value={val}>
-                      {titleCase(val)}
+                      {optionLabel(val)}
                     </option>
                   ))}
                 </Select>
