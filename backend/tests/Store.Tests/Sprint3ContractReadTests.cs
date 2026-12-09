@@ -25,16 +25,18 @@ public sealed class Sprint3ContractReadTests(ApiFactory f)
     [Fact]
     public async Task Admin_product_rows_carry_featured_rank()
     {
-        var ranked = await f.Db(db => db.Products.Where(p => p.FeaturedRank != null).Select(p => new { p.Id, p.FeaturedRank }).FirstOrDefaultAsync());
-        var rows = (await (await f.Admin()).Get("/api/v1/admin/products?limit=100")).Items().ToList();
-        Assert.All(rows, r => Assert.True(r.TryGetProperty("featuredRank", out _)));
-        if (ranked is not null)
+        var pid = await f.ProductIdOf(await f.NewVariant(1));
+        await f.Db(db => db.Products.Where(p => p.Id == pid).ExecuteUpdateAsync(s => s.SetProperty(p => p.FeaturedRank, (int?)97)));
+        try
         {
-            var seen = rows.FirstOrDefault(r => r.GetProperty("id").GetGuid() == ranked.Id);
-            if (seen.ValueKind != System.Text.Json.JsonValueKind.Undefined)
-            {
-                Assert.Equal(ranked.FeaturedRank, seen.GetProperty("featuredRank").GetInt32());
-            }
+            var slug = await f.Db(db => db.Products.Where(p => p.Id == pid).Select(p => p.Slug).SingleAsync());
+            var rows = (await (await f.Admin()).Get($"/api/v1/admin/products?q={slug}")).Items();
+            var mine = Assert.Single(rows);
+            Assert.Equal(97, mine.GetProperty("featuredRank").GetInt32());
+        }
+        finally
+        {
+            await f.Db(db => db.Products.Where(p => p.Id == pid).ExecuteUpdateAsync(s => s.SetProperty(p => p.FeaturedRank, (int?)null)));
         }
     }
 
