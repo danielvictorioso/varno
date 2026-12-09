@@ -105,8 +105,13 @@ function gradientTexture(): THREE.CanvasTexture {
   return t;
 }
 
-/** Pulls the still camera back just far enough that the model's bounding box clears every edge with a margin. */
-function FitStill({ built, margin = 1.1 }: { built: BuiltModel; margin?: number }) {
+export type Ground = { y: number; size: number };
+
+/**
+ * Frames a still: sits the soft floor shadow just under the model, then pulls the camera back
+ * (and re-centres it) until the model and the whole shadow clear every edge with a margin.
+ */
+function FitStill({ built, onGround, margin = 1.08 }: { built: BuiltModel; onGround: (g: Ground) => void; margin?: number }) {
   const get = useThree((s) => s.get);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
@@ -114,20 +119,29 @@ function FitStill({ built, margin = 1.1 }: { built: BuiltModel; margin?: number 
     const camera = get().camera as THREE.PerspectiveCamera;
     built.group.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(built.group);
+    const shadowSize = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, 4) * 1.15;
+    const shadowY = box.min.y - 0.3;
+    const reach = shadowSize * 0.25;
+    const all = box.clone();
+    all.expandByPoint(new THREE.Vector3(-shadowSize / 2, shadowY, -reach));
+    all.expandByPoint(new THREE.Vector3(shadowSize / 2, shadowY, reach));
+    const cx = (all.min.x + all.max.x) / 2;
+    const cy = (all.min.y + all.max.y) / 2;
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const tanH = tanV * (size.width / size.height);
     let dist = 18;
-    for (const x of [box.min.x, box.max.x]) {
-      for (const y of [box.min.y, box.max.y]) {
-        for (const z of [box.min.z, box.max.z]) {
-          dist = Math.max(dist, z + (Math.abs(x) * margin) / tanH, z + (Math.abs(y) * margin) / tanV);
+    for (const x of [all.min.x, all.max.x]) {
+      for (const y of [all.min.y, all.max.y]) {
+        for (const z of [all.min.z, all.max.z]) {
+          dist = Math.max(dist, z + (Math.abs(x - cx) * margin) / tanH, z + (Math.abs(y - cy) * margin) / tanV);
         }
       }
     }
-    camera.position.z = dist;
+    camera.position.set(cx, cy, dist);
     camera.updateProjectionMatrix();
+    onGround({ y: shadowY, size: shadowSize });
     invalidate();
-  }, [built, get, size.width, size.height, margin, invalidate]);
+  }, [built, get, size.width, size.height, margin, invalidate, onGround]);
   return null;
 }
 
@@ -136,6 +150,7 @@ export function StillScene({ model, options, onReady }: Common & { onReady: () =
   const bg = useMemo(() => gradientTexture(), []);
   const built = useBuilt(model, options);
   useEffect(() => () => bg.dispose(), [bg]);
+  const [ground, setGround] = useState<Ground | null>(null);
   const time = useMemo(() => new Date(2000, 0, 1, 10, 9, 36), []);
   return (
     <Canvas
@@ -150,8 +165,8 @@ export function StillScene({ model, options, onReady }: Common & { onReady: () =
     >
       <Studio />
       {built ? <Model built={built} animate={false} fixedTime={time} /> : null}
-      {built ? <FitStill built={built} /> : null}
-      <GroundShadow y={-5.4} size={9} opacity={0.3} />
+      {built ? <FitStill built={built} onGround={setGround} /> : null}
+      {ground ? <GroundShadow y={ground.y} size={ground.size} opacity={0.4} /> : null}
       {built ? <Ready onReady={onReady} /> : null}
     </Canvas>
   );

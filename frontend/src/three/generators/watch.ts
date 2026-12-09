@@ -2,24 +2,33 @@ import * as THREE from "three";
 import { optionColor } from "@/lib/colors";
 import { glass, lume, matte, metal, strapMaterial } from "@/three/materials";
 import type { BuiltModel } from "@/three/types";
+import { braceletLinks, filletProfile, mergeGeos, patternTexture, slab, strapSpine, stitchStrip, sweep, type StripFrame } from "@/three/generators/parts";
 
 type Opts = Record<string, string | undefined>;
 const LIGHT_DIALS = new Set(["ivory", "champagne", "sand", "ash"]);
+const SEG = 128;
 
-function handShape(style: string, len: number, w: number, tail = 0.12): THREE.Shape {
+function handShape(style: string, len: number, w: number, tail = 0.14): THREE.Shape {
   const s = new THREE.Shape();
   const t = -tail;
   switch (style) {
     case "leaf":
       s.moveTo(0, t);
-      s.quadraticCurveTo(w * 1.5, len * 0.35, 0, len);
-      s.quadraticCurveTo(-w * 1.5, len * 0.35, 0, t);
+      s.quadraticCurveTo(w * 1.7, len * 0.35, 0, len);
+      s.quadraticCurveTo(-w * 1.7, len * 0.35, 0, t);
       break;
     case "dauphine":
       s.moveTo(0, t);
       s.lineTo(w * 1.3, len * 0.3);
       s.lineTo(0, len);
       s.lineTo(-w * 1.3, len * 0.3);
+      s.closePath();
+      break;
+    case "baton":
+      s.moveTo(-w * 0.6, t);
+      s.lineTo(w * 0.6, t);
+      s.lineTo(w * 0.5, len);
+      s.lineTo(-w * 0.5, len);
       s.closePath();
       break;
     case "broad-arrow":
@@ -61,67 +70,132 @@ function handShape(style: string, len: number, w: number, tail = 0.12): THREE.Sh
   return s;
 }
 
-function hand(style: string, len: number, w: number, mat: THREE.Material, depth: number): THREE.Group {
+const DEPTH = 0.01;
+const BEV = 0.005;
+
+/** Polished, slightly thick hand with a bevelled edge; lume inlay on the dark-dial variants. */
+function hand(style: string, len: number, w: number, mat: THREE.Material, lumeMat: THREE.Material | null): THREE.Group {
   const g = new THREE.Group();
-  const geo = new THREE.ExtrudeGeometry(handShape(style, len, w), { depth, bevelEnabled: false });
-  g.add(new THREE.Mesh(geo, mat));
+  const opts = { depth: DEPTH, bevelEnabled: true, bevelSize: BEV, bevelThickness: BEV, bevelSegments: 1, curveSegments: 12 };
+  g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(handShape(style, len, w), opts), mat));
+  if (lumeMat && style !== "skeleton-sword" && style !== "mercedes") {
+    const inlay = new THREE.ExtrudeGeometry(handShape(style, len * 0.62, w * 0.5, -len * 0.14), { depth: 0.004, bevelEnabled: false, curveSegments: 8 });
+    inlay.translate(0, 0, DEPTH + BEV + 0.001);
+    g.add(new THREE.Mesh(inlay, lumeMat));
+  }
   if (style === "mercedes") {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(w * 1.0, w * 1.8, 32), mat);
-    ring.position.set(0, len * 0.7, depth + 0.001);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(w * 1.45, w * 0.32, 10, 40), mat);
+    ring.scale.z = 0.45;
+    ring.position.set(0, len * 0.72, DEPTH / 2);
     g.add(ring);
   }
   return g;
 }
 
-function indices(style: string, R: number, color: THREE.Material): THREE.Group {
-  const g = new THREE.Group();
+function indexShapes(style: string, R: number, major: boolean): { w: number; h: number; r: number }[] {
+  switch (style) {
+    case "dot":
+      return [{ w: major ? R * 0.11 : R * 0.08, h: major ? R * 0.11 : R * 0.08, r: R }];
+    case "arabic":
+      return [{ w: major ? R * 0.1 : R * 0.04, h: major ? R * 0.2 : R * 0.11, r: R * 0.012 }];
+    case "roman":
+      return major
+        ? [
+            { w: R * 0.042, h: R * 0.15, r: R * 0.01 },
+            { w: R * 0.042, h: R * 0.15, r: R * 0.01 },
+          ]
+        : [{ w: R * 0.042, h: R * 0.12, r: R * 0.01 }];
+    case "block":
+      return [{ w: major ? R * 0.14 : R * 0.08, h: major ? R * 0.18 : R * 0.12, r: R * 0.012 }];
+    default:
+      return [{ w: R * 0.055, h: major ? R * 0.17 : R * 0.12, r: R * 0.012 }];
+  }
+}
+
+/** Applied (raised, bevelled) indices; one merged geometry for the metal and one for the lume infill. */
+function indices(style: string, R: number): { metalGeo: THREE.BufferGeometry; lumeGeo: THREE.BufferGeometry } {
+  const m: THREE.BufferGeometry[] = [];
+  const l: THREE.BufferGeometry[] = [];
   const r = R * 0.68;
+  const mat = new THREE.Matrix4();
+  const infill = new THREE.Matrix4();
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const major = i % 3 === 0;
-    let geo: THREE.BufferGeometry;
-    switch (style) {
-      case "dot":
-        geo = new THREE.CircleGeometry(major ? R * 0.055 : R * 0.04, 20);
-        break;
-      case "arabic":
-        geo = new THREE.PlaneGeometry(major ? R * 0.1 : R * 0.035, major ? R * 0.2 : R * 0.1);
-        break;
-      case "roman":
-        geo = new THREE.PlaneGeometry(major ? R * 0.1 : R * 0.04, R * 0.14);
-        break;
-      case "block":
-        geo = new THREE.PlaneGeometry(major ? R * 0.14 : R * 0.08, major ? R * 0.18 : R * 0.12);
-        break;
-      default:
-        geo = new THREE.PlaneGeometry(R * 0.045, major ? R * 0.17 : R * 0.12);
-    }
-    const m = new THREE.Mesh(geo, color);
-    m.position.set(Math.sin(a) * r, Math.cos(a) * r, 0.002);
-    m.rotation.z = -a;
-    g.add(m);
-    if (style === "roman" && major) {
-      const m2 = m.clone();
-      m2.position.set(Math.sin(a) * r + Math.cos(a) * R * 0.08, Math.cos(a) * r - Math.sin(a) * R * 0.08, 0.002);
-      g.add(m2);
-    }
+    const shapes = indexShapes(style, R, major);
+    shapes.forEach((sh, k) => {
+      const off = shapes.length === 2 ? (k === 0 ? -1 : 1) * R * 0.04 : 0;
+      const body = slab(sh.w, sh.h, Math.min(sh.r, sh.w / 2, sh.h / 2), 0.03, 0.01, 2, 6);
+      const x = Math.sin(a) * r + Math.cos(a) * off;
+      const y = Math.cos(a) * r - Math.sin(a) * off;
+      mat.makeRotationZ(-a).setPosition(x, y, 0.115);
+      body.applyMatrix4(mat);
+      m.push(body);
+      const inset = slab(sh.w * 0.45, sh.h * 0.72, Math.min(sh.r, sh.w * 0.2), 0.006, 0.002, 1, 5);
+      infill.makeTranslation(0, 0, 0.0155);
+      inset.applyMatrix4(infill);
+      inset.applyMatrix4(mat);
+      l.push(inset);
+    });
   }
+  return { metalGeo: mergeGeos(m), lumeGeo: mergeGeos(l) };
+}
+
+function latheZ(profile: THREE.Vector2[], segments = SEG): THREE.BufferGeometry {
+  const g = new THREE.LatheGeometry(profile, segments);
+  g.rotateX(Math.PI / 2);
   return g;
 }
 
-function bezelDetail(kind: string, R: number, mat: THREE.Material): THREE.Group {
-  const g = new THREE.Group();
-  const count = kind === "unidirectional-120" ? 60 : kind === "bidirectional-24h" ? 24 : kind === "tachymeter" ? 48 : 0;
-  const geo = new THREE.BoxGeometry(R * 0.022, R * 0.07, 0.02);
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2;
-    const m = new THREE.Mesh(geo, mat);
-    const rr = R * 0.9;
-    m.position.set(Math.sin(a) * rr, Math.cos(a) * rr, 0.215);
-    m.rotation.z = -a;
-    g.add(m);
+/** Side profile of one lug in (z, y): rises out of the case, curves down, ends with a rounded tip. */
+function lugGeometry(R: number, thick: number, sy: 1 | -1): THREE.BufferGeometry {
+  let pts: [number, number][] = [
+    [-0.24, R * 0.62],
+    [0.075, R * 0.62],
+    [0.08, R * 0.95],
+    [0.01, R + 0.22],
+    [-0.13, R + 0.5],
+    [-0.27, R + 0.46],
+    [-0.29, R + 0.2],
+    [-0.27, R * 0.9],
+  ];
+  if (sy < 0) pts = pts.map(([z, y]): [number, number] => [z, -y]).reverse();
+  const f = filletProfile([...pts, pts[0] as [number, number]], 0.06, 4);
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(f), { depth: thick - 0.06, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 4 });
+  geo.translate(0, 0, -(thick - 0.06) / 2);
+  // shape x -> world z, shape y -> world y, extrusion -> world -x (a pure rotation)
+  geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, 0, 0)));
+  return geo;
+}
+
+/** Greyscale sunburst vignette multiplied into the dial colour: fine radial grain plus a soft fall-off to the edge. */
+function sunburst(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  if (g) {
+    for (let i = 0; i < 180; i++) {
+      const a0 = (i / 180) * Math.PI * 2;
+      const v = i % 2 === 0 ? 250 : 238;
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.beginPath();
+      g.moveTo(128, 128);
+      g.arc(128, 128, 182, a0, a0 + (Math.PI * 2) / 180 + 0.01);
+      g.fill();
+    }
+    const grad = g.createRadialGradient(100, 90, 10, 128, 128, 128);
+    grad.addColorStop(0, "rgba(255,255,255,0.0)");
+    grad.addColorStop(1, "rgba(0,0,0,0.38)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
   }
-  return g;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function darker(color: string, k: number): string {
+  return new THREE.Color(color).multiplyScalar(k).getStyle();
 }
 
 export function buildWatch(params: Record<string, unknown>, options: Opts): BuiltModel {
@@ -133,139 +207,221 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   const idx = String(params.indices ?? "baton");
   const dialColor = optionColor(options.dial, "#5b6672");
   const lightDial = LIGHT_DIALS.has(options.dial ?? "");
+  const finish = options.finish ?? "steel";
+  const accent = finish === "black-pvd" ? "steel" : finish;
 
-  const caseMat = metal(options.finish);
-  const dialMat = matte(dialColor, 0.45);
-  const markMat = lightDial ? matte("#262a31", 0.5) : lume();
-  const handMat = lightDial ? matte("#262a31", 0.35) : new THREE.MeshStandardMaterial({ color: "#dfe2e6", metalness: 0.8, roughness: 0.25 });
-
+  const brushedMat = metal(finish, "brushed");
+  const polishedMat = metal(finish, "polished");
+  const toolBezel = bezel === "tachymeter" || bezel === "bidirectional-24h" || bezel === "unidirectional-120";
   const root = new THREE.Group();
   const watch = new THREE.Group();
   root.add(watch);
 
-  // Case middle (lathe around Y, then laid down so the face looks along +z)
-  const mid = new THREE.LatheGeometry(
+  // Case middle: flat brushed flank, rounded under-chamfer, lugs and crown merged so the case is one body.
+  const midProfile = filletProfile(
     [
       [0.001, -0.3],
-      [R * 0.9, -0.3],
-      [R * 0.98, -0.22],
-      [R, -0.12],
+      [R * 0.8, -0.3],
+      [R * 0.95, -0.25],
+      [R * 0.995, -0.12],
+      [R, 0.0],
       [R, 0.1],
-      [R * 0.98, 0.13],
-      [R * 0.82, 0.13],
-      [R * 0.82, 0.05],
-      [0.001, 0.05],
-    ].map(([x, y]) => new THREE.Vector2(x, y)),
-    96,
+      [R * 0.97, 0.12],
+    ],
+    0.05,
+    5,
   );
-  const midMesh = new THREE.Mesh(mid, caseMat);
-  midMesh.material.side = THREE.DoubleSide;
-  midMesh.rotation.x = Math.PI / 2;
-  watch.add(midMesh);
-
-  // Bezel ring
-  const bezelSides = bezel === "faceted" ? 12 : 96;
-  const ring = new THREE.LatheGeometry(
-    [
-      [R * 0.8, 0.1],
-      [R * 1.0, 0.1],
-      [R * 1.0, 0.17],
-      [R * 0.96, 0.22],
-      [R * 0.82, 0.22],
-      [R * 0.8, 0.19],
-    ].map(([x, y]) => new THREE.Vector2(x, y)),
-    bezelSides,
+  const crownGeo = new THREE.LatheGeometry(
+    filletProfile(
+      [
+        [0.001, -0.05],
+        [0.14, -0.05],
+        [0.175, 0.04],
+        [0.175, 0.3],
+        [0.14, 0.34],
+        [0.001, 0.34],
+      ],
+      0.025,
+      3,
+    ),
+    48,
   );
-  const bezelMat = bezel === "tachymeter" || bezel === "bidirectional-24h" || bezel === "unidirectional-120" ? matte("#1b1f26", 0.35) : caseMat;
-  const ringMesh = new THREE.Mesh(ring, bezelMat);
-  ringMesh.material.side = THREE.DoubleSide;
-  ringMesh.rotation.x = Math.PI / 2;
-  watch.add(ringMesh);
-  watch.add(bezelDetail(bezel, R, matte("#e8e4c8", 0.5)));
+  crownGeo.rotateZ(-Math.PI / 2);
+  crownGeo.translate(R - 0.04, 0, -0.02);
+  const caseGeos: THREE.BufferGeometry[] = [latheZ(midProfile), crownGeo];
+  const lugT = 0.3;
+  for (const sx of [-1, 1])
+    for (const sy of [-1, 1] as const) {
+      const g = lugGeometry(R, lugT, sy);
+      g.translate(sx * (lugW / 2 + lugT / 2), 0, 0);
+      caseGeos.push(g);
+    }
+  watch.add(new THREE.Mesh(mergeGeos(caseGeos), brushedMat));
 
-  // Dial, indices, crystal
-  const dial = new THREE.Mesh(new THREE.CircleGeometry(R * 0.82, 96), dialMat);
+  // Bezel: polished, chamfered, with a dark ceramic insert on the tool bezels and fluting on the dive and faceted kinds.
+  const ring = latheZ(
+    filletProfile(
+      [
+        [R * 1.0, 0.09],
+        [R * 1.0, 0.14],
+        [R * 0.95, 0.228],
+        [R * 0.85, 0.232],
+        [R * 0.82, 0.2],
+        [R * 0.82, 0.09],
+      ],
+      0.035,
+      5,
+    ),
+  );
+  watch.add(new THREE.Mesh(ring, polishedMat));
+  const flutes = bezel === "faceted" ? 48 : bezel === "unidirectional-120" ? 120 : 0;
+  if (flutes > 0) {
+    const geo = new THREE.BoxGeometry(R * (bezel === "faceted" ? 0.05 : 0.022), 0.03, 0.07);
+    const inst = new THREE.InstancedMesh(geo, brushedMat, flutes);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < flutes; i++) {
+      const a = (i / flutes) * Math.PI * 2;
+      m.makeRotationZ(-a).setPosition(Math.sin(a) * R * 1.0, Math.cos(a) * R * 1.0, 0.115);
+      inst.setMatrixAt(i, m);
+    }
+    watch.add(inst);
+  }
+  if (toolBezel) {
+    const insert = latheZ(
+      filletProfile(
+        [
+          [R * 0.84, 0.226],
+          [R * 0.86, 0.246],
+          [R * 0.95, 0.248],
+          [R * 0.965, 0.228],
+        ],
+        0.012,
+        3,
+      ),
+    );
+    const ceramic = new THREE.MeshPhysicalMaterial({ color: "#14171c", roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
+    watch.add(new THREE.Mesh(insert, ceramic));
+    const count = bezel === "unidirectional-120" ? 60 : bezel === "bidirectional-24h" ? 24 : 48;
+    const tick = new THREE.InstancedMesh(new THREE.BoxGeometry(R * 0.02, R * 0.06, 0.006), matte("#e8e4c8", 0.5), count);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      const big = i % 5 === 0;
+      const sc = new THREE.Matrix4().makeScale(big ? 1.6 : 1, big ? 1.5 : 1, 1);
+      m.makeRotationZ(-a).setPosition(Math.sin(a) * R * 0.9, Math.cos(a) * R * 0.9, 0.2495).multiply(sc);
+      tick.setMatrixAt(i, m);
+    }
+    watch.add(tick);
+  }
+
+  // Dial with a soft sunburst vignette, minute track, applied indices.
+  const dialMat = matte(dialColor, 0.5);
+  dialMat.side = THREE.FrontSide;
+  dialMat.map = sunburst();
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(R * 0.82, SEG), dialMat);
   dial.position.z = 0.1;
   watch.add(dial);
-  const ringInner = new THREE.Mesh(new THREE.RingGeometry(R * 0.76, R * 0.78, 96), markMat);
-  ringInner.position.z = 0.102;
-  watch.add(ringInner);
-  const marks = indices(idx, R, markMat);
-  marks.position.z = 0.104;
-  watch.add(marks);
-  const crystal = new THREE.Mesh(new THREE.CircleGeometry(R * 0.84, 96), glass());
-  crystal.position.z = 0.24;
-  watch.add(crystal);
+  const markMat = lightDial ? matte("#262a31", 0.45) : lume();
+  const track: THREE.BufferGeometry[] = [];
+  const tickGeo = new THREE.PlaneGeometry(R * 0.012, R * 0.04);
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue;
+    const a = (i / 60) * Math.PI * 2;
+    track.push(tickGeo.clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(-a).setPosition(Math.sin(a) * R * 0.77, Math.cos(a) * R * 0.77, 0.1015)));
+  }
+  tickGeo.dispose();
+  watch.add(new THREE.Mesh(mergeGeos(track), markMat));
+  const { metalGeo, lumeGeo } = indices(idx, R);
+  const indexMat = metal(accent, "polished");
+  watch.add(new THREE.Mesh(metalGeo, indexMat));
+  watch.add(new THREE.Mesh(lumeGeo, lightDial ? matte("#1c1f25", 0.5) : lume()));
+
+  // Sapphire crystal: a shallow dome.
+  const dome: THREE.Vector2[] = [];
+  const rc = R * 0.84;
+  for (let i = 0; i <= 24; i++) {
+    const r = rc * (1 - i / 24);
+    dome.push(new THREE.Vector2(r, 0.215 + 0.075 * (1 - (r / rc) * (r / rc))));
+  }
+  watch.add(new THREE.Mesh(latheZ(dome, 96), glass()));
 
   // Hands
+  const handMat = lightDial
+    ? new THREE.MeshPhysicalMaterial({ color: "#2a3347", metalness: 0.9, roughness: 0.2, clearcoat: 0.6 })
+    : metal(accent, "polished");
   const pivot = new THREE.Group();
-  pivot.position.z = 0.125;
+  pivot.position.z = 0.118;
   watch.add(pivot);
   const hour = new THREE.Group();
   const minute = new THREE.Group();
   const second = new THREE.Group();
-  hour.add(hand(hands, R * 0.5, R * 0.07, handMat, 0.012));
-  minute.add(hand(hands, R * 0.76, R * 0.055, handMat, 0.014));
-  hour.position.z = 0;
-  minute.position.z = 0.016;
-  second.position.z = 0.034;
-  const secMat = new THREE.MeshBasicMaterial({ color: "#e4571e" });
+  const inlay = lightDial ? null : lume();
+  hour.add(hand(hands, R * 0.5, R * 0.07, handMat, inlay));
+  minute.add(hand(hands, R * 0.76, R * 0.055, handMat, inlay));
+  minute.position.z = 0.024;
+  second.position.z = 0.048;
+  const secMat = new THREE.MeshStandardMaterial({ color: "#e4571e", emissive: "#8a2c0a", emissiveIntensity: 0.4, metalness: 0.2, roughness: 0.35 });
   const secShape = new THREE.Shape();
-  secShape.moveTo(-0.012, -R * 0.2);
-  secShape.lineTo(0.012, -R * 0.2);
-  secShape.lineTo(0.008, R * 0.8);
-  secShape.lineTo(-0.008, R * 0.8);
+  secShape.moveTo(-0.014, -R * 0.22);
+  secShape.lineTo(0.014, -R * 0.22);
+  secShape.lineTo(0.009, R * 0.8);
+  secShape.lineTo(-0.009, R * 0.8);
   secShape.closePath();
-  second.add(new THREE.Mesh(new THREE.ShapeGeometry(secShape), secMat));
-  const dot = new THREE.Mesh(new THREE.CircleGeometry(R * 0.04, 24), secMat);
-  second.add(dot);
+  second.add(new THREE.Mesh(new THREE.ExtrudeGeometry(secShape, { depth: 0.006, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 1 }), secMat));
+  const counter = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.04, R * 0.04, 0.012, 24).rotateX(Math.PI / 2), secMat);
+  counter.position.y = -R * 0.2;
+  second.add(counter);
   pivot.add(hour, minute, second);
-  const cap = new THREE.Mesh(new THREE.CircleGeometry(R * 0.035, 24), caseMat);
-  cap.position.z = 0.04;
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(R * 0.04, 24, 12), polishedMat);
+  cap.scale.z = 0.7;
+  cap.position.z = 0.062;
   pivot.add(cap);
 
-  // Crown
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.34, 24), caseMat);
-  crown.rotation.z = Math.PI / 2;
-  crown.position.set(R + 0.12, 0, -0.02);
-  watch.add(crown);
-
-  // Lugs
-  const lugGeo = new THREE.BoxGeometry(0.26, 0.9, 0.34);
-  for (const sx of [-1, 1])
-    for (const sy of [-1, 1]) {
-      const lug = new THREE.Mesh(lugGeo, caseMat);
-      lug.position.set(sx * (lugW / 2 + 0.13), sy * (R * 0.92 + 0.22), -0.06);
-      lug.rotation.x = sy * -0.12;
-      watch.add(lug);
+  // Strap: both halves leave from between the lugs and curl back under the wrist.
+  const strapKey = options.strap ?? "black-leather";
+  const bracelet = strapKey.includes("bracelet");
+  const wTop = lugW - 0.05;
+  const width = (u: number) => wTop * (1 - 0.22 * u);
+  const curl: [number, number] = [0.06, 0.1];
+  const lens: [number, number] = bracelet ? [3.9, 3.9] : [3.7, 4.4];
+  const y0 = R * 0.84;
+  if (bracelet) {
+    const brM = metal(strapKey.startsWith("titanium") ? "titanium" : "steel", "brushed");
+    const plM = metal(strapKey.startsWith("titanium") ? "titanium" : "steel", "polished");
+    for (const dir of [1, -1] as const) watch.add(...braceletLinks(strapSpine(dir * y0, -0.12, dir, lens[dir === 1 ? 0 : 1], curl, width, 0.15), wTop, plM, brM));
+  } else {
+    const base = strapMaterial(strapKey);
+    const isRubber = strapKey === "rubber";
+    const mat = base as THREE.MeshPhysicalMaterial;
+    const thick = isRubber ? 0.2 : 0.14;
+    if (!isRubber) {
+      const tex = patternTexture("leather", [0.9, 0.9]);
+      mat.bumpMap = tex;
+      mat.bumpScale = 0.7;
     }
-
-  // Strap: segments curving away behind the case
-  const strapMat = strapMaterial(options.strap);
-  const bracelet = (options.strap ?? "").includes("bracelet");
-  const segLen = bracelet ? 0.42 : 0.55;
-  const segs = bracelet ? 6 : 5;
-  const thick = bracelet ? 0.16 : options.strap === "rubber" ? 0.18 : 0.12;
-  const segGeo = new THREE.BoxGeometry(lugW, bracelet ? segLen - 0.04 : segLen + 0.07, thick);
-  for (const dir of [1, -1]) {
-    const p = new THREE.Vector3(0, dir * (R * 0.92 + 0.15), -0.1);
-    let angle = 0;
-    for (let i = 0; i < segs; i++) {
-      const m = new THREE.Mesh(segGeo, strapMat);
-      angle += 0.1;
-      const d = new THREE.Vector3(0, dir * Math.cos(angle), -Math.sin(angle));
-      p.addScaledVector(d, segLen / 2);
-      m.position.copy(p);
-      m.rotation.x = dir === 1 ? -angle : angle;
-      const taper = 1 - (i / segs) * 0.18;
-      m.scale.x = taper;
-      watch.add(m);
-      p.addScaledVector(d, segLen / 2);
+    const thread = matte(darker(optionColor(strapKey), 2.2), 0.8);
+    for (const dir of [1, -1] as const) {
+      const frames = strapSpine(dir * y0, -0.12 - thick / 2, dir, lens[dir === 1 ? 0 : 1], curl, width, thick);
+      watch.add(new THREE.Mesh(sweep(frames, { corner: 5, tip: 0.04 }), mat));
+      if (!isRubber) watch.add(stitchStrip(frames, thread, 0.1, 0.06, 0.94));
+      if (dir === -1) {
+        // adjustment holes along the tail half
+        const holeGeo = new THREE.CircleGeometry(0.05, 14);
+        const holes = new THREE.InstancedMesh(holeGeo, new THREE.MeshBasicMaterial({ color: "#0b0a09" }), 6);
+        const m = new THREE.Matrix4();
+        for (let i = 0; i < 6; i++) {
+          const f = frames[Math.floor(((2.1 + i * 0.3) / lens[1]) * (frames.length - 1))] as StripFrame;
+          const q = f.p.clone().addScaledVector(f.n, thick / 2 + 0.003);
+          m.makeBasis(f.w, f.t, f.n).setPosition(q);
+          holes.setMatrixAt(i, m);
+        }
+        watch.add(holes);
+      }
     }
   }
   // Tilt so the lugs read in 3/4 view at rest
-  root.rotation.y = -0.35;
-  root.rotation.x = 0.08;
+  root.rotation.y = -0.5;
+  root.rotation.x = 0.12;
 
   const setTime = (d: Date) => {
     const ms = d.getMilliseconds();

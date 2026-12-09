@@ -5,6 +5,8 @@ import * as THREE from "three";
 /** Procedural studio lighting (softboxes) baked to an environment map; no HDRI download. */
 function buildEnvironment(gl: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   const room = new THREE.Scene();
+  // A dim neutral wall so polished metal never mirrors pure black.
+  room.background = new THREE.Color().setScalar(0.2);
   const box = (w: number, h: number, intensity: number, pos: [number, number, number]) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(intensity), side: THREE.DoubleSide }));
     m.position.set(...pos);
@@ -16,6 +18,7 @@ function buildEnvironment(gl: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   box(4, 6, 1.6, [6, 0, -2]);
   box(6, 6, 1.2, [0, -3, 4]);
   box(14, 3, 0.5, [0, 0, -7]);
+  box(9, 7, 0.9, [0, 0.5, 9]);
   const pmrem = new THREE.PMREMGenerator(gl);
   const target = pmrem.fromScene(room, 0.04);
   pmrem.dispose();
@@ -37,7 +40,7 @@ export function Studio() {
 
 /** Soft blob under the model instead of a heavy contact-shadow pass. */
 export function GroundShadow({ y, size, opacity }: { y: number; size: number; opacity: number }) {
-  const tex = (() => {
+  const tex = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
     const g = c.getContext("2d");
@@ -49,7 +52,7 @@ export function GroundShadow({ y, size, opacity }: { y: number; size: number; op
       g.fillRect(0, 0, 128, 128);
     }
     return new THREE.CanvasTexture(c);
-  })();
+  }, []);
   useEffect(() => () => tex.dispose(), [tex]);
   return (
     <mesh position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>

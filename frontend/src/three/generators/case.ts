@@ -96,9 +96,9 @@ function canvasRoll(color: string): THREE.Group {
   const root = new THREE.Group();
   const len = 3.4;
   const r = 0.88;
-  const canvas = fabric(color);
-  canvas.bumpMap = patternTexture("canvas", [10, 3]);
-  canvas.bumpScale = 1.5;
+  const canvas = leather(color);
+  canvas.bumpMap = patternTexture("leather", [4, 2]);
+  canvas.bumpScale = 1.2;
   const tan = leather("#8a5a35");
   tan.bumpMap = patternTexture("leather", [2, 2]);
   tan.bumpScale = 0.5;
