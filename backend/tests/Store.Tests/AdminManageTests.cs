@@ -84,6 +84,21 @@ public sealed class AdminProductTests(ApiFactory f)
         (await admin.Get(Url(Guid.NewGuid()))).AssertProblem(HttpStatusCode.NotFound, "not_found");
     }
 
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("\"abc\"")]
+    [InlineData("\"\"")]
+    [InlineData("\"-1\"")]
+    [InlineData("*")]
+    public async Task Put_with_a_malformed_if_match_is_a_validation_failure(string header)
+    {
+        var (admin, id, slug, _, _) = await Create();
+        var body = Sprint2Kit.ProductBody(await f.CategoryId(), slug);
+        var reply = await admin.Put(Url(id), body, Sprint2Kit.IfMatch(header));
+        reply.AssertProblem(HttpStatusCode.BadRequest, "validation_failed");
+        Assert.Contains("If-Match", reply["errors"].EnumerateArray().Select(e => e.GetProperty("field").GetString()));
+    }
+
     [Fact]
     public async Task Put_requires_if_match_and_a_stale_one_is_a_concurrent_edit()
     {

@@ -670,7 +670,7 @@
   padding: 0;
   border: 0;
 }
-.adm-legend {
+.adm-fieldlegend {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -1076,4 +1076,24 @@ body:has(.adm) .toasts {
   .adm-nav__link {
     transition: none;
   }
+}
+
+/* Scrollable table regions are keyboard-reachable and show where focus is. */
+.adm-table-wrap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* 44px tap height for the admin wordmark and breadcrumb links on touch widths. */
+.adm-brand {
+  min-height: 44px;
+  align-items: center;
+}
+.adm-crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.adm-crumb {
+  min-height: 44px;
 }

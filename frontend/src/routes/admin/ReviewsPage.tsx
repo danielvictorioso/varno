@@ -1,6 +1,6 @@
 import { useAdminReviews, useSetReviewStatus, type AdminReview, type ReviewStatus } from "@/api/admin";
 import { isApiError } from "@/api/errors";
-import { EmptyState, ErrorState, FilterTabs, PageHead, RowSkeleton, ShowMore, StatusTag } from "@/components/admin/parts";
+import { EmptyState, ErrorState, FilterTabs, PageHead, RowSkeleton, ShowMore, StatusTag, scrollRegion } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
 import { useToast } from "@/components/primitives/Toast";
 import { formatDate } from "@/lib/format";
@@ -88,7 +88,7 @@ export function ReviewsPage() {
         />
       ) : null}
       {rows.length > 0 ? (
-        <div className={`adm-table-wrap${list.isPlaceholderData ? " adm-dim" : ""}`}>
+        <div className={`adm-table-wrap${list.isPlaceholderData ? " adm-dim" : ""}`} {...scrollRegion("Reviews table")}>
           <table className="adm-table">
             <thead>
               <tr>

@@ -8,6 +8,9 @@ type Guard = {
   go: (to: string) => void;
 };
 
+const SENTINEL = "__varnoDirtyGuard";
+const BACK = "\u0000back";
+
 const GuardContext = createContext<Guard | null>(null);
 
 /**
@@ -18,10 +21,33 @@ export function DirtyGuardProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const dirty = useRef(false);
   const [target, setTarget] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
+  const leaving = useRef(false);
 
   const setDirty = useCallback((d: boolean) => {
     dirty.current = d;
+    setIsDirty(d);
   }, []);
+
+  /**
+   * Browser Back: while dirty, a sentinel entry sits above the editor's own entry. Back pops it, the
+   * handler pushes it again (so the user stays) and asks first. Confirming goes back past both entries.
+   */
+  useEffect(() => {
+    if (!isDirty) return;
+    window.history.pushState({ ...(window.history.state as object | null), [SENTINEL]: true }, "");
+    const onPop = () => {
+      if (!dirty.current) return;
+      window.history.pushState({ ...(window.history.state as object | null), [SENTINEL]: true }, "");
+      setTarget(BACK);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      const state = window.history.state as Record<string, unknown> | null;
+      if (!leaving.current && state?.[SENTINEL]) window.history.back();
+    };
+  }, [isDirty]);
 
   useEffect(() => {
     const onUnload = (e: BeforeUnloadEvent) => {
@@ -54,8 +80,17 @@ export function DirtyGuardProvider({ children }: { children: ReactNode }) {
         onClose={() => setTarget(null)}
         onConfirm={() => {
           const to = target;
-          dirty.current = false;
           setTarget(null);
+          if (to === BACK) {
+            leaving.current = true;
+            dirty.current = false;
+            window.history.go(-2);
+            window.setTimeout(() => {
+              leaving.current = false;
+            }, 500);
+            return;
+          }
+          dirty.current = false;
           if (to) void navigate(to);
         }}
       />

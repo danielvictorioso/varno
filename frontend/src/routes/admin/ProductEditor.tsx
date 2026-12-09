@@ -1,3 +1,4 @@
+import { humanizeFieldPath } from "@/routes/admin/fieldLabels";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -59,7 +60,7 @@ function Banner({ errors, extra }: { errors: FieldErrors; extra?: string }) {
           <ul className="adm-banner__list">
             {entries.slice(0, 6).map(([field, msg]) => (
               <li key={field}>
-                <span className="adm-banner__field">{field}</span> {msg}
+                <span className="adm-banner__field">{humanizeFieldPath(field)}:</span> {msg}
               </li>
             ))}
             {entries.length > 6 ? <li>and {entries.length - 6} more</li> : null}

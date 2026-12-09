@@ -1,7 +1,7 @@
 import { useAdminSummary, type AdminSummary } from "@/api/admin";
 import { RevenueChart, StatusBar } from "@/components/admin/RevenueChart";
 import { StockEdit } from "@/components/admin/StockEdit";
-import { EmptyState, ErrorState, PageHead } from "@/components/admin/parts";
+import { EmptyState, ErrorState, PageHead, scrollRegion } from "@/components/admin/parts";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { formatMoney } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
@@ -29,7 +29,7 @@ function Stats({ s }: { s: AdminSummary }) {
 function LowStock({ rows }: { rows: AdminSummary["lowStock"] }) {
   if (rows.length === 0) return <EmptyState title="Nothing is running low" body="Variants with three or fewer available show up here." />;
   return (
-    <div className="adm-table-wrap">
+    <div className="adm-table-wrap" {...scrollRegion("Low stock variants")}>
       <table className="adm-table">
         <thead>
           <tr>
