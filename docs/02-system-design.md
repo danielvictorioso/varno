@@ -263,6 +263,7 @@ Seed (dev and E2E, idempotent): 3 categories, 14 active products (8 watches, 6 a
 | `out_of_stock` | 409 | Requested quantity exceeds available (`errors[]` per `variantId` with `available`) |
 | `price_changed` | 409 | Cart unit price differs from the current price at checkout (cart is re-priced) |
 | `review_exists` | 409 | Second review by the same user on a product |
+| `concurrent_edit` | 409 | Admin `PUT` with an `If-Match` that no longer matches the product's current version (someone saved first) |
 | `invalid_status_transition` | 409 | Admin order move not allowed from the current status |
 | `reservation_expired` | 410 | Paying for an order whose 15-minute reservation lapsed |
 | `cart_limit` | 422 | More than 10 of a line or more than 20 lines |
@@ -335,7 +336,7 @@ Shipping: `standard` 1200 cents, free when subtotal >= 25000; `express` 2800 cen
 #### Catalog (Sprint 1, extended in Sprint 2)
 
 - `GET /api/v1/categories` - public - `200 Category[]` ordered by `sort_order`.
-- `GET /api/v1/products` - public - query S1: `category` (slug), `cursor`, `limit`; S2 adds `q` (<=100), `priceMin`, `priceMax` (cents), `material` (repeatable), `caseSize` (repeatable mm), `inStock` (bool), `sort` (`featured` default, `newest`, `price_asc`, `price_desc`, `rating`) - `200 { items: ProductCard[], nextCursor, total: number, facets?: { materials: {value,count}[], caseSizes: {value,count}[], priceRange: {min,max} } }` (`facets` from Sprint 2) - only `active` products.
+- `GET /api/v1/products` - public - query S1: `category` (slug), `cursor`, `limit`; S2 adds `q` (<=100), `priceMin`, `priceMax` (cents), `material` (repeatable), `caseSize` (repeatable mm), `inStock` (bool), `sort` (`featured` default, `newest`, `price_asc`, `price_desc`, `rating`; when `q` is present and `sort` is omitted, results order by text rank, then `id`) - `200 { items: ProductCard[], nextCursor, total: number, facets?: { materials: {value,count}[], caseSizes: {value,count}[], priceRange: {min,max} } }` (`facets` from Sprint 2) - only `active` products.
 - `GET /api/v1/products/{slug}` - public - `200 ProductDetail` - `404 not_found` (also for draft/archived).
 
 #### Cart (Sprint 1)
@@ -369,7 +370,7 @@ Shipping: `standard` 1200 cents, free when subtotal >= 25000; `express` 2800 cen
 - `GET /api/v1/admin/products` - `q`, `status`, `cursor`, `limit` - `200 { items: (ProductCard & { status, variantCount, stockTotal })[], nextCursor }`.
 - `POST /api/v1/admin/products` - body `{ slug, name, tagline, description, categoryId, kind, specs, model, status, featuredRank|null, images: {url,alt,variantSku|null}[], variants: { sku, name, options, priceCents, compareAtCents|null, stockOnHand, position, isActive }[] (>=1) }` - `201 ProductDetail & { status }` - errors `400`, `409 validation_failed` on duplicate slug or sku (field-level).
 - `GET /api/v1/admin/products/{id}` - `200 ProductDetail & { status, variants: (Variant & { stockOnHand, stockReserved })[] }`.
-- `PUT /api/v1/admin/products/{id}` - same body as POST, full replace of product fields, images and variants (variants matched by `sku`; removed variants become `isActive=false`, never deleted) - `200` - `409` on concurrent edit (xmin).
+- `PUT /api/v1/admin/products/{id}` - same body as POST, full replace of product fields, images and variants (variants matched by `sku`; removed variants become `isActive=false`, never deleted) - requires `If-Match` with the `ETag` from `GET /admin/products/{id}` (the product row `xmin`) - `200` with a new `ETag` - `409 concurrent_edit` when it no longer matches, `428`-free: a missing `If-Match` is `400 validation_failed`.
 - `PATCH /api/v1/admin/variants/{id}/stock` - body `{ stockOnHand (>= stockReserved) }` - `200 Variant & { stockOnHand, stockReserved }`.
 - `GET /api/v1/admin/orders` - `status`, `q` (number or email), `cursor`, `limit` - `200 { items: (OrderSummary & { email })[], nextCursor }`.
 - `GET /api/v1/admin/orders/{id}` - `200 Order`.
