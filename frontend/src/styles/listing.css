@@ -213,11 +213,6 @@
 .rail__track::-webkit-scrollbar {
   display: none;
 }
-.rail__track::after {
-  content: "";
-  flex: 0 0 1px;
-  margin-inline-start: calc(var(--gutter) - var(--rail-gap) - 1px);
-}
 .rail__track > .card {
   flex: 0 0 calc((100cqw - 2 * var(--gutter) - var(--rail-gaps) * var(--rail-gap)) / var(--rail-n));
   scroll-snap-align: start;
