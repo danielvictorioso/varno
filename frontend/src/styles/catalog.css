@@ -412,12 +412,30 @@ body.has-compare {
   display: none;
 }
 .cmp__prod {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-4) 0;
+  /* Compact so the pinned header leaves most of the scroll area to the specs. */
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas: "media name" "media price" "actions actions";
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--space-2);
+  row-gap: 0;
+  align-items: start;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
   scroll-snap-align: start;
   min-width: 0;
+}
+.cmp__media {
+  grid-area: media;
+}
+.cmp__name {
+  grid-area: name;
+}
+.cmp__price {
+  grid-area: price;
+  font-size: var(--text-small);
+}
+.cmp__actions {
+  grid-area: actions;
 }
 .cmp__media {
   display: block;
@@ -573,9 +591,7 @@ body.has-compare {
 .guide .page__lede {
   max-width: var(--measure);
 }
-.guide__table,
-.guide__fig,
-.guide__list {
+.guide__fig {
   max-width: 720px;
 }
 .guide h2 {
