@@ -161,6 +161,11 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
             expected = expected[2..];
         }
 
+        if (expected.Length < 3 || expected[0] != '"' || expected[^1] != '"' || !long.TryParse(expected.AsSpan(1, expected.Length - 2), NumberStyles.None, CultureInfo.InvariantCulture, out _))
+        {
+            throw new ApiException(ProblemCodes.ValidationFailed, "If-Match must be the ETag returned by GET.", [new ProblemError("If-Match", "is not a valid ETag")]);
+        }
+
         await ValidateAsync(request, ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var current = await db.Database.SqlQuery<long>($"SELECT xmin::text::bigint AS \"Value\" FROM products WHERE id = {id} FOR UPDATE").ToListAsync(ct);

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ORDER_STATUSES, useAdminOrders, type AdminOrderRow } from "@/api/admin";
 import type { OrderStatus } from "@/api/types";
-import { EmptyState, ErrorState, PageHead, RowSkeleton, ShowMore, StatusTag } from "@/components/admin/parts";
+import { EmptyState, ErrorState, PageHead, RowSkeleton, ShowMore, StatusTag, scrollRegion } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
 import { Select } from "@/components/primitives/Field";
 import { STATUS_LABEL, formatDateTime, formatMoney } from "@/lib/format";
@@ -87,7 +87,7 @@ export function OrdersPage() {
         />
       ) : null}
       {rows.length > 0 ? (
-        <div className={`adm-table-wrap${list.isPlaceholderData ? " adm-dim" : ""}`}>
+        <div className={`adm-table-wrap${list.isPlaceholderData ? " adm-dim" : ""}`} {...scrollRegion("Orders table")}>
           <table className="adm-table">
             <thead>
               <tr>

@@ -4,7 +4,7 @@ import { allowedTransitions, useAdminOrder, useOrderStatus } from "@/api/admin";
 import { isApiError } from "@/api/errors";
 import type { Order, OrderStatus } from "@/api/types";
 import { GuardedLink } from "@/components/admin/guard";
-import { ConfirmDialog, ErrorState, StatusTag } from "@/components/admin/parts";
+import { ConfirmDialog, ErrorState, StatusTag, scrollRegion } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { useToast } from "@/components/primitives/Toast";
@@ -89,7 +89,7 @@ function Detail({ order }: { order: Order }) {
           <h2 className="adm-h2" id="oi-h">
             Items
           </h2>
-          <div className="adm-table-wrap adm-table-wrap--flush">
+          <div className="adm-table-wrap adm-table-wrap--flush" {...scrollRegion("Order items")}>
             <table className="adm-table">
               <thead>
                 <tr>

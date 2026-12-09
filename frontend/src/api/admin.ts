@@ -12,6 +12,7 @@ import type {
   OrderSummary,
   Page,
   ProductCard,
+  Review,
   Variant,
   VariantOptions,
 } from "@/api/types";
@@ -66,15 +67,6 @@ export type ProductInput = {
 };
 
 export type AdminOrderRow = OrderSummary & { email: string };
-export type Review = {
-  id: string;
-  rating: 1 | 2 | 3 | 4 | 5;
-  title: string;
-  body: string;
-  authorName: string;
-  createdAt: string;
-  status?: ReviewStatus;
-};
 export type AdminReview = Review & { productSlug: string; productName: string; status: ReviewStatus };
 
 /** Product plus the version tag the server needs back in `If-Match`. */

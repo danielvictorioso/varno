@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { useAdminProducts, type AdminProductRow } from "@/api/admin";
 import { GuardedLink } from "@/components/admin/guard";
-import { EmptyState, ErrorState, FilterTabs, PageHead, RowSkeleton, ShowMore, StatusTag } from "@/components/admin/parts";
+import { EmptyState, ErrorState, FilterTabs, PageHead, RowSkeleton, ShowMore, StatusTag, scrollRegion } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
 import { formatMoney } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
@@ -98,7 +98,7 @@ export function ProductsPage() {
         )
       ) : null}
       {rows.length > 0 ? (
-        <div className={`adm-table-wrap${list.isPlaceholderData ? " adm-dim" : ""}`}>
+        <div className={`adm-table-wrap${list.isPlaceholderData ? " adm-dim" : ""}`} {...scrollRegion("Products table")}>
           <table className="adm-table">
             <thead>
               <tr>

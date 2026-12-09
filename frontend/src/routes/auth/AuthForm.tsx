@@ -63,7 +63,7 @@ export function AuthPage({ mode }: { mode: "signin" | "register" }) {
           {isRegister ? "Create account" : "Sign in"}
         </Button>
         <p className="form__alt">
-          {isRegister ? "Already have an account?" : "New to Varno?"} <Link to={other}>{isRegister ? "Sign in" : "Create an account"}</Link>
+          {isRegister ? "Already have an account?" : "New to Varno?"} <Link to={other} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>{isRegister ? "Sign in" : "Create an account"}</Link>
         </p>
       </form>
     </div>

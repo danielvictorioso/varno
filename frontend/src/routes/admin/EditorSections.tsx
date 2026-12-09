@@ -122,7 +122,7 @@ function VariantCard({ v, i, errors, clear, patch, onRemove }: { v: VariantForm;
   return (
     <li className={`adm-variant${v.isActive ? "" : " adm-variant--off"}`}>
       <fieldset className="adm-fieldset">
-        <legend className="adm-legend">
+        <legend className="adm-fieldlegend">
           <span>Variant {i + 1}</span>
           {!v.isActive ? <StatusTag status="archived" /> : null}
           {v.saved ? null : <span className="adm-muted">New</span>}

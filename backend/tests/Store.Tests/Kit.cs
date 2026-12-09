@@ -67,7 +67,7 @@ public sealed class Client
 
         foreach (var (k, v) in headers ?? [])
         {
-            request.Headers.Add(k, v);
+            request.Headers.TryAddWithoutValidation(k, v);
         }
 
         var response = await _http.SendAsync(request);
