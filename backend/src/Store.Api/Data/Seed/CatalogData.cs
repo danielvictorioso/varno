@@ -27,8 +27,25 @@ public static class CatalogData
     private static VariantSeed Accessory(string sku, string name, int price, int stock, Dictionary<string, string> options) =>
         new(sku, name, price, stock, options);
 
-    private static object WatchModel(int caseMm, int lugMm, string bezel, string indices, string hands) =>
-        new { type = "watch", caseDiameterMm = caseMm, lugWidthMm = lugMm, bezel, indices, hands };
+    /// <summary>Optional complication: chronograph (with registers 2 or 3), gmt, moonphase, small-seconds or date.</summary>
+    private static object WatchModel(int caseMm, int lugMm, string bezel, string indices, string hands, string? complication = null, int? registers = null)
+    {
+        var model = new Dictionary<string, object>
+        {
+            ["type"] = "watch", ["caseDiameterMm"] = caseMm, ["lugWidthMm"] = lugMm, ["bezel"] = bezel, ["indices"] = indices, ["hands"] = hands,
+        };
+        if (complication is not null)
+        {
+            model["complication"] = complication;
+        }
+
+        if (registers is not null)
+        {
+            model["registers"] = registers.Value;
+        }
+
+        return model;
+    }
 
     private static object WatchSpecs(int caseMm, int lugMm, string movement, int waterM, string material, string crystal) =>
         new { caseSizeMm = caseMm, lugWidthMm = lugMm, movement, waterResistanceM = waterM, material, crystal };
@@ -45,7 +62,7 @@ public static class CatalogData
             ]),
         new("meridian-gmt", "Meridian GMT", "Two time zones, one quiet dial.",
             "A traveller's watch with an independent hour hand and a 24-hour bezel. Titanium keeps it light on the wrist through long flights.",
-            "watches", "watch", WatchSpecs(40, 20, "Automatic GMT", 100, "Titanium", "Sapphire"), WatchModel(40, 20, "bidirectional-24h", "baton", "sword"), 2,
+            "watches", "watch", WatchSpecs(40, 20, "Automatic GMT", 100, "Titanium", "Sapphire"), WatchModel(40, 20, "bidirectional-24h", "baton", "sword", "gmt"), 2,
             [
                 Watch("meridian-gmt-titanium-graphite", "titanium", "graphite", "titanium-bracelet", 145000, 6),
                 Watch("meridian-gmt-steel-midnight", "steel", "midnight", "steel-bracelet", 138000, 9),
@@ -68,7 +85,7 @@ public static class CatalogData
             ]),
         new("cinder-chrono", "Cinder Chrono", "A two-register chronograph in featherweight titanium.",
             "A mechanical chronograph with crisp pushers and a tachymeter scale. Titanium and a stepped case keep the weight under 80 grams.",
-            "watches", "watch", WatchSpecs(41, 20, "Automatic chronograph", 100, "Titanium", "Sapphire"), WatchModel(41, 20, "tachymeter", "baton", "sword"), 4,
+            "watches", "watch", WatchSpecs(41, 20, "Automatic chronograph", 100, "Titanium", "Sapphire"), WatchModel(41, 20, "tachymeter", "baton", "sword", "chronograph", 2), 4,
             [
                 Watch("cinder-chrono-titanium-ash", "titanium", "ash", "grey-leather", 129000, 7),
                 Watch("cinder-chrono-pvd-black", "black-pvd", "black", "black-leather", 135000, 4),
@@ -92,7 +109,7 @@ public static class CatalogData
             ]),
         new("vesper-moonphase", "Vesper Moonphase", "A moon you can set by the week.",
             "A moonphase complication with an aventurine-style night sky disc and a calendar window. Unhurried, a little romantic.",
-            "watches", "watch", WatchSpecs(39, 20, "Automatic moonphase", 50, "Steel", "Sapphire"), WatchModel(39, 20, "smooth", "roman", "leaf"), 5,
+            "watches", "watch", WatchSpecs(39, 20, "Automatic moonphase", 50, "Steel", "Sapphire"), WatchModel(39, 20, "smooth", "roman", "leaf", "moonphase"), 5,
             [
                 Watch("vesper-moonphase-steel-midnight", "steel", "midnight", "navy-leather", 98000, 8),
                 Watch("vesper-moonphase-bronze-ivory", "bronze", "ivory", "brown-leather", 105000, 5),
@@ -197,7 +214,7 @@ public static class CatalogData
             ]),
         new("nocturne-date-37", "Nocturne Date 37", "A dark dial and a date window, nothing else.",
             "A 37 mm three-hand automatic with a roman-numeral dial, a quick-set date and a leaf hand set. It reads well in low light.",
-            "watches", "watch", WatchSpecs(37, 20, "Automatic", 50, "Steel", "Sapphire"), WatchModel(37, 20, "smooth", "roman", "leaf"), null,
+            "watches", "watch", WatchSpecs(37, 20, "Automatic", 50, "Steel", "Sapphire"), WatchModel(37, 20, "smooth", "roman", "leaf", "date"), null,
             [
                 Watch("nocturne-date-37-steel-midnight", "steel", "midnight", "navy-leather", 68000, 9),
                 Watch("nocturne-date-37-steel-black", "steel", "black", "black-leather", 68000, 11),
@@ -213,7 +230,7 @@ public static class CatalogData
             ]),
         new("ledger-chrono-39", "Ledger Chrono 39", "A compact chronograph with a tachymeter scale.",
             "A 39 mm chronograph with two registers, a tachymeter bezel and a steel case. It is sized for smaller wrists that still want pushers.",
-            "watches", "watch", WatchSpecs(39, 20, "Automatic chronograph", 100, "Steel", "Sapphire"), WatchModel(39, 20, "tachymeter", "baton", "sword"), null,
+            "watches", "watch", WatchSpecs(39, 20, "Automatic chronograph", 100, "Steel", "Sapphire"), WatchModel(39, 20, "tachymeter", "baton", "sword", "chronograph", 2), null,
             [
                 Watch("ledger-chrono-39-steel-ivory", "steel", "ivory", "tan-leather", 118000, 5),
                 Watch("ledger-chrono-39-steel-ash", "steel", "ash", "grey-leather", 118000, 7),
