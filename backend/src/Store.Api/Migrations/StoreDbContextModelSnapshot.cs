@@ -200,13 +200,13 @@ namespace Store.Api.Migrations
 
                     b.Property<string>("Line1")
                         .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
                         .HasColumnName("line1");
 
                     b.Property<string>("Line2")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
                         .HasColumnName("line2");
 
                     b.Property<string>("Phone")

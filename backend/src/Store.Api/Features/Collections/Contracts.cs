@@ -17,3 +17,9 @@ public sealed record AdminCollectionDto(
 public sealed record FeaturedRequest(IReadOnlyList<Guid>? ProductIds);
 
 public sealed record FeaturedDto(IReadOnlyList<Guid> ProductIds);
+
+/// <summary>ProductCard plus the admin-only fields; drafts are included.</summary>
+public sealed record FeaturedCardDto(
+    Guid Id, string Slug, string Name, string Tagline, string Kind, CategoryDto Category,
+    int FromPriceCents, int? CompareAtCents, ImageDto? Image, decimal RatingAvg, int RatingCount, bool InStock,
+    string Status, int FeaturedRank);

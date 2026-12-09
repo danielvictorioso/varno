@@ -52,6 +52,11 @@ public sealed class TeamService(StoreDbContext db, UserManager<AppUser> users, R
         }
 
         var user = await users.FindByEmailAsync(email.Trim()) ?? throw new ApiException(ProblemCodes.NotFound, "No account has that email.");
+        if (user.DeletedAt is not null)
+        {
+            throw new ApiException(ProblemCodes.NotFound, "No account has that email.");
+        }
+
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         // One writer at a time, so two concurrent demotions cannot each see "another admin exists".
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext('team-roles'))", ct);
@@ -96,7 +101,8 @@ public sealed class TeamService(StoreDbContext db, UserManager<AppUser> users, R
             Ensure(await users.UpdateSecurityStampAsync(user));
             var granting = role is Roles.Staff or Roles.Admin;
             var action = granting ? "role.grant" : "role.revoke";
-            var summary = granting ? $"Made {user.Email} {role}" : $"Removed staff access from {user.Email}";
+            var dropped = before.Contains(Roles.Admin) ? Roles.Admin : Roles.Staff;
+            var summary = granting ? $"Granted {role} to {user.Email}" : $"Removed {dropped} from {user.Email}";
             var changes = new Dictionary<string, object?[]> { ["roles"] = [string.Join(',', before), string.Join(',', after)] };
             if (actor is null)
             {

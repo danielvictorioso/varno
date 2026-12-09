@@ -108,7 +108,7 @@ public static class CatalogData
                 Watch("foundry-40-titanium-graphite", "titanium", "graphite", "titanium-bracelet", 88000, 5),
             ]),
         new("vesper-moonphase", "Vesper Moonphase", "A moon you can set by the week.",
-            "A moonphase complication with an aventurine-style night sky disc and a calendar window. Unhurried, a little romantic.",
+            "A moonphase complication with an aventurine-style night sky disc. Unhurried, a little romantic.",
             "watches", "watch", WatchSpecs(39, 20, "Automatic moonphase", 50, "Steel", "Sapphire"), WatchModel(39, 20, "smooth", "roman", "leaf", "moonphase"), 5,
             [
                 Watch("vesper-moonphase-steel-midnight", "steel", "midnight", "navy-leather", 98000, 8),

@@ -70,8 +70,8 @@ public static class EmailOutboxExtensions
     public static Task ReturnUpdate(this IEmailOutbox outbox, string to, string returnNumber, string orderNumber, string status, string? resolutionNote, CancellationToken ct = default) =>
         outbox.Enqueue(to, EmailTemplateNames.ReturnUpdate, new { returnNumber, orderNumber, status, resolutionNote }, ct);
 
-    public static Task RefundIssued(this IEmailOutbox outbox, string to, string orderNumber, int amountCents, string reason, CancellationToken ct = default) =>
-        outbox.Enqueue(to, EmailTemplateNames.RefundIssued, new { orderNumber, amountCents, reason }, ct);
+    public static Task RefundIssued(this IEmailOutbox outbox, string to, string orderNumber, int amountCents, CancellationToken ct = default) =>
+        outbox.Enqueue(to, EmailTemplateNames.RefundIssued, new { orderNumber, amountCents }, ct);
 
     public static Task EmailChangeConfirm(this IEmailOutbox outbox, string newEmail, Guid userId, string token, CancellationToken ct = default) =>
         outbox.Enqueue(newEmail, EmailTemplateNames.EmailChangeConfirm, new { userId, newEmail, token }, ct);

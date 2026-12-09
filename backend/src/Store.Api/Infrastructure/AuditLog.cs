@@ -80,3 +80,9 @@ public static class AuditDiff
         return changes;
     }
 }
+
+/// <summary>Human wording for audit summaries: statuses without underscores, money as dollars.</summary>
+public static class AuditText
+{
+    public static string Status(string value) => value.Replace('_', ' ');
+}

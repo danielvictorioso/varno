@@ -52,7 +52,7 @@ public sealed class AccountService(StoreDbContext db, UserManager<AppUser> users
         var v = new Validator();
         if (request.DisplayName is not null)
         {
-            v.Text(request.DisplayName, "displayName", 1, 80);
+            v.Text(request.DisplayName, "displayName", 1, 80).NoControlChars(request.DisplayName, "displayName");
         }
 
         v.ThrowIfInvalid();
@@ -115,6 +115,12 @@ public sealed class AccountService(StoreDbContext db, UserManager<AppUser> users
         }
 
         var newEmail = request.NewEmail.Trim();
+        // Validate the token first, so a bad token never reveals whether an address is registered.
+        if (!await users.VerifyUserTokenAsync(user, users.Options.Tokens.ChangeEmailTokenProvider, "ChangeEmail:" + newEmail, request.Token))
+        {
+            throw new ApiException(ProblemCodes.TokenInvalid);
+        }
+
         var other = await users.FindByEmailAsync(newEmail);
         if (other is not null && other.Id != user.Id)
         {

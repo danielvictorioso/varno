@@ -33,6 +33,11 @@ builder.Logging.AddJsonConsole(o =>
 });
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+if (args is ["users", ..])
+{
+    // CLI mode: keep stdout to the command output; DataProtection key warnings are irrelevant for a one-shot command.
+    builder.Logging.AddFilter("Microsoft.AspNetCore.DataProtection", LogLevel.Error);
+}
 
 builder.Services.AddDbContext<StoreDbContext>((sp, options) =>
 {

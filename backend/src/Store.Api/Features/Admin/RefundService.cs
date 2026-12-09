@@ -50,7 +50,7 @@ public sealed class RefundService(StoreDbContext db, IPaymentGateway gateway, IE
         await using (var tx = await db.Database.BeginTransactionAsync(ct))
         {
             var claimed = await db.Database.ExecuteSqlInterpolatedAsync(
-                $"UPDATE orders SET refunded_cents = refunded_cents + {amount}, updated_at = now() WHERE id = {orderId} AND refunded_cents + {amount} <= total_cents", ct);
+                $"UPDATE orders SET refunded_cents = refunded_cents + {amount}, updated_at = now() WHERE id = {orderId} AND refunded_cents::bigint + {(long)amount} <= total_cents::bigint", ct);
             if (claimed != 1)
             {
                 var left = await db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.TotalCents - o.RefundedCents).FirstAsync(ct);
@@ -68,43 +68,48 @@ public sealed class RefundService(StoreDbContext db, IPaymentGateway gateway, IE
         {
             result = await gateway.RefundAsync(order, amount, refund.Id, ct);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex)
         {
             await using var tx = await db.Database.BeginTransactionAsync(CancellationToken.None);
             await db.Database.ExecuteSqlInterpolatedAsync(
                 $"UPDATE orders SET refunded_cents = refunded_cents - {amount}, updated_at = now() WHERE id = {orderId}", CancellationToken.None);
             await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE refunds SET status = 'failed' WHERE id = {refund.Id}", CancellationToken.None);
-            await audit.WriteAsync("refund.failed", "order", orderId.ToString(), $"Refund of {amount} cents on order {order.Number} was refused by {gateway.Provider}",
+            await audit.WriteAsync("refund.failed", "order", orderId.ToString(), $"Refund of {EmailTemplates.Money(amount)} on order {order.Number} was refused by {gateway.Provider}",
                 new Dictionary<string, object?[]> { ["amountCents"] = [null, amount] }, CancellationToken.None);
             await tx.CommitAsync(CancellationToken.None);
+            if (ex is OperationCanceledException)
+            {
+                throw;
+            }
+
             throw ex is ApiException { Code: ProblemCodes.RefundFailed } ? ex : new ApiException(ProblemCodes.RefundFailed, "The payment provider refused the refund.");
         }
 
         await using (var tx = await db.Database.BeginTransactionAsync(ct))
         {
             await db.Database.ExecuteSqlInterpolatedAsync(
-                $"UPDATE refunds SET status = {result.Status}, provider_ref = {result.ProviderRef} WHERE id = {refund.Id}", ct);
+                $"UPDATE refunds SET status = {result.Status}, provider_ref = {result.ProviderRef} WHERE id = {refund.Id}", CancellationToken.None);
             var before = order.RefundedCents;
             var full = await db.Database.ExecuteSqlInterpolatedAsync(
                 $"""
                  UPDATE orders SET status = 'refunded', updated_at = now()
                  WHERE id = {orderId} AND refunded_cents = total_cents AND status <> 'refunded'
-                 """, ct);
+                 """, CancellationToken.None);
             if (full == 1)
             {
                 await db.Database.ExecuteSqlInterpolatedAsync(
-                    $"INSERT INTO order_events (id, order_id, status, note, actor, created_at) VALUES ({Guid.CreateVersion7()}, {orderId}, 'refunded', {reason}, 'admin', now())", ct);
+                    $"INSERT INTO order_events (id, order_id, status, note, actor, created_at) VALUES ({Guid.CreateVersion7()}, {orderId}, 'refunded', {reason}, 'admin', now())", CancellationToken.None);
             }
 
             if (request.ReturnId is { } rid)
             {
                 await db.Database.ExecuteSqlInterpolatedAsync(
-                    $"UPDATE return_requests SET status = 'refunded', updated_at = now() WHERE id = {rid} AND status IN ('requested','approved','received')", ct);
+                    $"UPDATE return_requests SET status = 'refunded', updated_at = now() WHERE id = {rid} AND status IN ('requested','approved','received')", CancellationToken.None);
             }
 
-            await outbox.RefundIssued(order.Email, order.Number, amount, reason!, ct);
-            await audit.WriteAsync("refund.create", "order", orderId.ToString(), $"Refunded {amount} cents on order {order.Number}",
-                new Dictionary<string, object?[]> { ["refundedCents"] = [before, before + amount], ["reason"] = [null, reason] }, ct);
+            await outbox.RefundIssued(order.Email, order.Number, amount, CancellationToken.None);
+            await audit.WriteAsync("refund.create", "order", orderId.ToString(), $"Refunded {EmailTemplates.Money(amount)} on order {order.Number}",
+                new Dictionary<string, object?[]> { ["refundedCents"] = [before, before + amount], ["reason"] = [null, reason] }, CancellationToken.None);
             await tx.CommitAsync(ct);
         }
 

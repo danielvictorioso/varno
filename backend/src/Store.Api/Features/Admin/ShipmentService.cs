@@ -73,6 +73,11 @@ public sealed class ShipmentService(StoreDbContext db, IOrderQueryService orders
         var shipmentId = await db.Shipments.AsNoTracking().Where(s => s.OrderId == orderId).Select(s => (Guid?)s.Id).FirstOrDefaultAsync(ct)
             ?? throw new ApiException(ProblemCodes.NotFound, "That order has no shipment yet.");
 
+        if (await db.ShipmentEvents.AsNoTracking().AnyAsync(e => e.ShipmentId == shipmentId && e.Status == "delivered", ct))
+        {
+            throw new ApiException(ProblemCodes.InvalidStatusTransition, $"Order {order.Number} is already delivered, so it cannot take more shipment events.");
+        }
+
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var at = request.OccurredAt ?? DateTimeOffset.UtcNow;
         db.ShipmentEvents.Add(new ShipmentEvent
@@ -82,7 +87,7 @@ public sealed class ShipmentService(StoreDbContext db, IOrderQueryService orders
         });
         await db.SaveChangesAsync(ct);
 
-        var summary = $"Added a {request.Status} event to order {order.Number}";
+        var summary = $"Shipment update on order {order.Number}: {AuditText.Status(request.Status!)}";
         var changes = new Dictionary<string, object?[]> { ["shipmentEvent"] = [null, request.Status] };
         if (request.Status == "delivered")
         {

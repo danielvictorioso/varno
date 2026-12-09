@@ -16,7 +16,7 @@ public sealed record ReturnDto(
 
 public sealed record AdminReturnDto(
     Guid Id, string Number, string OrderNumber, string Status, string Reason, string? Note, string? ResolutionNote,
-    IReadOnlyList<ReturnItemDto> Items, int RefundCents, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string Email);
+    IReadOnlyList<ReturnItemDto> Items, int RefundCents, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string Email, Guid OrderId);
 
 public sealed record RefundDto(Guid Id, int AmountCents, string Reason, string Provider, string Status, DateTimeOffset CreatedAt, string? ReturnNumber);
 

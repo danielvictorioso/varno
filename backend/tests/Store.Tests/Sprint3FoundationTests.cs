@@ -240,6 +240,8 @@ public sealed class Sprint3FoundationTests(ApiFactory f)
         });
         var sender = f.Services.GetRequiredService<FakeEmailSender>();
         var dispatcher = f.Services.GetRequiredService<EmailDispatcher>();
+        // The shared database can hold more than one dispatcher batch of pending mail; only this row should be in play.
+        await f.Db(db => db.EmailOutbox.Where(e => e.ToEmail != to && e.Status == EmailStatus.Pending).ExecuteUpdateAsync(s => s.SetProperty(e => e.Status, EmailStatus.Sent)));
         sender.Failure = new string('x', 900);
         try
         {
