@@ -10,6 +10,10 @@ import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
 export const ADDRESS_LIMIT = 10;
 
+function addressName(a: Address): string {
+  return a.label ? `${a.label}, ${a.line1}` : `${a.fullName}, ${a.line1}`;
+}
+
 function AddressBlock({ a, busy, onEdit, onMakeDefault, onRemove }: { a: Address; busy: boolean; onEdit: () => void; onMakeDefault: () => void; onRemove: () => void }) {
   const [confirming, setConfirming] = useState(false);
   return (
@@ -49,15 +53,15 @@ function AddressBlock({ a, busy, onEdit, onMakeDefault, onRemove }: { a: Address
         </div>
       ) : (
         <div className="addr__actions">
-          <Button variant="quiet" size="sm" onClick={onEdit} aria-label={`Edit address for ${a.fullName}`}>
+          <Button variant="quiet" size="sm" onClick={onEdit} aria-label={`Edit ${addressName(a)}`}>
             Edit
           </Button>
           {a.isDefaultShipping ? null : (
-            <Button variant="quiet" size="sm" onClick={onMakeDefault} disabled={busy} aria-label={`Make address for ${a.fullName} the default`}>
+            <Button variant="quiet" size="sm" onClick={onMakeDefault} disabled={busy} aria-label={`Make ${addressName(a)} the default address`}>
               Make default
             </Button>
           )}
-          <Button variant="destructive" size="sm" onClick={() => setConfirming(true)} aria-label={`Remove address for ${a.fullName}`}>
+          <Button variant="destructive" size="sm" onClick={() => setConfirming(true)} aria-label={`Remove ${addressName(a)}`}>
             Remove
           </Button>
         </div>

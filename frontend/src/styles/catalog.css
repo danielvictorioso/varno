@@ -378,10 +378,23 @@ body.has-compare {
   container-type: inline-size;
   margin: 0 calc(-1 * var(--gutter));
   padding: 0 var(--gutter);
-  overflow-x: auto;
+  /* One scroll container on both axes below 768px so the product header stays pinned while the specs scroll. */
+  overflow: auto;
+  max-height: calc(100dvh - 160px);
+  overscroll-behavior: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
+}
+.cmp__head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--ground);
+}
+.cmp__actions .btn {
+  min-height: 44px;
+  min-width: 44px;
 }
 .cmp__scroll::-webkit-scrollbar {
   display: none;
@@ -399,12 +412,30 @@ body.has-compare {
   display: none;
 }
 .cmp__prod {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-4) 0;
+  /* Compact so the pinned header leaves most of the scroll area to the specs. */
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas: "media name" "media price" "actions actions";
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--space-2);
+  row-gap: 0;
+  align-items: start;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
   scroll-snap-align: start;
   min-width: 0;
+}
+.cmp__media {
+  grid-area: media;
+}
+.cmp__name {
+  grid-area: name;
+}
+.cmp__price {
+  grid-area: price;
+  font-size: var(--text-small);
+}
+.cmp__actions {
+  grid-area: actions;
 }
 .cmp__media {
   display: block;
@@ -480,6 +511,7 @@ body.has-compare {
 @media (min-width: 768px) {
   .cmp__scroll {
     overflow: visible;
+    max-height: none;
     margin: 0;
     padding: 0;
     scroll-snap-type: none;
@@ -553,7 +585,14 @@ body.has-compare {
 
 /* Strap and size guide (Read mode) */
 .guide {
+  max-width: 1040px;
+}
+.guide p,
+.guide .page__lede {
   max-width: var(--measure);
+}
+.guide__fig {
+  max-width: 720px;
 }
 .guide h2 {
   margin: var(--space-7) 0 var(--space-3);

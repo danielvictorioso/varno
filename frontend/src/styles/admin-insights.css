@@ -255,7 +255,7 @@
   height: 24px;
   max-width: calc(100% - var(--space-2) * 2);
   margin-top: -12px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--ink);
   opacity: 0.2;
   transform-origin: right;
@@ -281,7 +281,7 @@
 }
 .adm-mix__bar span {
   min-width: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 .adm-mix__rows {
   display: grid;
@@ -304,7 +304,7 @@
 .adm-mix__swatch {
   width: 12px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
 }
 .adm-mix__name {
   overflow-wrap: anywhere;

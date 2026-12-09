@@ -77,7 +77,7 @@ export function CompareTray() {
                   Clear
                 </Button>
                 {items.length >= 2 ? (
-                  <Link to={href} className="btn btn--primary">
+                  <Link to={href} className="btn btn--secondary">
                     <span className="btn__label">Compare ({items.length})</span>
                   </Link>
                 ) : null}

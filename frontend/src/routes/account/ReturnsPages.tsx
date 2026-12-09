@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { ApiError } from "@/api/errors";
+import { ApiError, describeError } from "@/api/errors";
 import { Button } from "@/components/primitives/Button";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { ProductImage } from "@/components/product/ProductImage";
@@ -30,7 +30,7 @@ export function ReturnsListPage() {
         </ul>
       ) : q.isError ? (
         <div className="state" role="alert">
-          <p>{q.error.message}</p>
+          <p>{describeError(q.error)}</p>
           <Button variant="secondary" onClick={() => void q.refetch()}>
             Try again
           </Button>
@@ -95,7 +95,7 @@ export function ReturnDetailPage() {
       <>
         <SectionHead title="Return" back={back} />
         <div className="state" role="alert">
-          <p>{q.error.message}</p>
+          <p>{describeError(q.error)}</p>
           <Button variant="secondary" onClick={() => void q.refetch()}>
             Try again
           </Button>

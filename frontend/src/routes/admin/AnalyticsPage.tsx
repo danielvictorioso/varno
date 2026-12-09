@@ -63,9 +63,7 @@ export function RangeControl({ value, onChange }: { value: AnalyticsRange; onCha
 
 function Body({ data }: { data: Analytics }) {
   const monthly = data.range === "12m";
-  const buckets = data.revenueSeries.length || 1;
   const noun = monthly ? "month" : "day";
-  const prevAvg = Math.round(data.previous.revenueCents / buckets);
   return (
     <>
       <Kpis totals={data.totals} previous={data.previous} />
@@ -80,7 +78,7 @@ function Body({ data }: { data: Analytics }) {
           monthly={monthly}
           valueHeading="Revenue"
           points={data.revenueSeries.map((p) => ({ date: p.date, value: p.cents }))}
-          reference={{ value: prevAvg, legend: `Previous period, average per ${noun} (${formatMoney(prevAvg)})` }}
+          previous={data.previousSeries?.map((p) => ({ date: p.date, value: p.cents }))}
         />
       </section>
       <section className="adm-section" aria-labelledby="an-ord">

@@ -119,7 +119,7 @@ describe("addresses", () => {
     renderAt("/account/addresses");
     const second = (await screen.findByText("Person a2")).closest("li") as HTMLElement;
     expect(within(second).queryByText("Default")).not.toBeInTheDocument();
-    fireEvent.click(within(second).getByRole("button", { name: /Make address for Person a2 the default/ }));
+    fireEvent.click(within(second).getByRole("button", { name: /Make Person a2, 1 Main St the default address/ }));
     await waitFor(() => expect(document.querySelector(".addrs li")).toHaveTextContent("Person a2"));
     const first = (screen.getByText("Person a2")).closest("li") as HTMLElement;
     expect(within(first).getByText("Default")).toBeInTheDocument();

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Button } from "@/components/primitives/Button";
 import { Skeleton } from "@/components/primitives/Skeleton";
+import { scrollRegion } from "@/lib/scrollRegion";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { CaseSizeScale, LugWidthScale } from "@/routes/guide/SizeScale";
 import { useFitData, type FitData } from "@/routes/guide/useFitData";
@@ -80,7 +81,7 @@ function Guide({ data }: { data: FitData }) {
           Case size is the diameter of the case without the crown, also in millimetres. It is the number that decides how a watch sits on the wrist, and it is separate from lug width: two watches of different diameters can take the same strap.
         </p>
         <figure className="guide__fig">
-          <div className="guide__svg">
+          <div className="guide__svg" {...scrollRegion("Case size diagram")}>
             <CaseSizeScale sizes={data.watches.flatMap((w) => (w.caseSizeMm === null ? [] : [w.caseSizeMm]))} />
           </div>
           <figcaption>Case diameters of the watches in the shop, drawn near life size. Screens vary, so use it to compare sizes with each other.</figcaption>
@@ -93,7 +94,7 @@ function Guide({ data }: { data: FitData }) {
 function LugWidthScaleBlock({ data }: { data: FitData }) {
   return (
     <figure className="guide__fig">
-      <div className="guide__svg">
+      <div className="guide__svg" {...scrollRegion("Lug width diagram")}>
         <LugWidthScale widths={data.watches.map((w) => w.lugWidthMm)} />
       </div>
       <figcaption>Lug widths drawn near life size.</figcaption>

@@ -38,6 +38,11 @@ export function friendlyMessage(raw: string): string {
   return /[.!?]$/.test(s) ? s : `${s}.`;
 }
 
+/** User-facing text for any failure: the ProblemDetail detail or title, never a raw `Error.message`. */
+export function describeError(e: unknown, fallback = "Something went wrong. Try again."): string {
+  return e instanceof ApiError ? (e.detail ?? e.title) : fallback;
+}
+
 export function isApiError(e: unknown): e is ApiError {
   return e instanceof ApiError;
 }
