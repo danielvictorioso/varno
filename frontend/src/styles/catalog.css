@@ -187,6 +187,8 @@ body.has-compare {
 }
 .crow__media {
   display: block;
+  text-decoration: none;
+  color: var(--ink-muted);
   aspect-ratio: 8 / 5;
   overflow: hidden;
   border: var(--border);
@@ -406,6 +408,8 @@ body.has-compare {
 }
 .cmp__media {
   display: block;
+  text-decoration: none;
+  color: var(--ink-muted);
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border: var(--border);
@@ -493,13 +497,34 @@ body.has-compare {
     top: 64px;
     z-index: 5;
     background: var(--ground);
-    padding-bottom: var(--space-3);
+    padding-top: var(--space-3);
   }
   .cmp__corner {
     display: block;
   }
   .cmp__prod {
-    padding-right: 0;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    grid-template-areas: "media name" "media price" "media actions";
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-3);
+    row-gap: 0;
+    align-items: start;
+    padding: 0 0 var(--space-3);
+  }
+  .cmp__media {
+    grid-area: media;
+  }
+  .cmp__name {
+    grid-area: name;
+  }
+  .cmp__price {
+    grid-area: price;
+    font-size: var(--text-small);
+  }
+  .cmp__actions {
+    grid-area: actions;
+    margin-top: var(--space-1);
   }
   .cmp__label {
     grid-column: auto;
@@ -625,5 +650,26 @@ body.has-compare {
   .cmp-switch__thumb,
   .cmp-toggle__box {
     transition: none;
+  }
+}
+.gtable a,
+.guide__list a {
+  text-decoration: none;
+}
+.gtable a:hover,
+.guide__list a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 767px) {
+  .cmp-tray__name {
+    display: none;
+  }
+  .cmp-tray__item {
+    flex: none;
+    padding-right: 0;
+  }
+  .cmp-tray__remove {
+    position: static;
+    transform: none;
   }
 }

@@ -1,5 +1,4 @@
 import { useCompareState, compareStore } from "@/features/catalog/compareStore";
-import { Icon } from "@/components/primitives/Icon";
 
 export type Comparable = { slug: string; name: string; kind: string; image: { url: string; alt: string } | null };
 
@@ -19,7 +18,11 @@ export function CompareToggle({ product, className }: { product: Comparable; cla
       }}
     >
       <span className="cmp-toggle__box" aria-hidden="true">
-        {on ? <Icon name="check" size={16} /> : null}
+        {on ? (
+          <svg width="14" height="14" viewBox="0 0 14 14" focusable="false">
+            <path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : null}
       </span>
       <span>Compare</span>
     </button>

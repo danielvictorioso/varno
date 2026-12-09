@@ -72,7 +72,7 @@ export function CompareTable({ products, onRemove }: { products: ProductDetail[]
         </span>
       </div>
       <div className="cmp" style={{ "--n": n } as React.CSSProperties}>
-        <div className="cmp__scroll" tabIndex={0} role="region" aria-label="Comparison table, scrolls sideways on small screens">
+        <div className="cmp__scroll" role="region" aria-label="Comparison table">
           <div className="cmp__table" role="table" aria-label="Product comparison">
             <div className="cmp__head" role="row">
               <div className="cmp__corner" role="columnheader" aria-label="Specification" />
