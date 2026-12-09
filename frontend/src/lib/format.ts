@@ -15,6 +15,12 @@ export function formatDateTime(iso: string): string {
   return dateTimeFmt.format(new Date(iso));
 }
 
+const dayMonthFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+/** "8 Jan" */
+export function formatDayMonth(iso: string): string {
+  return dayMonthFmt.format(new Date(iso));
+}
+
 export function titleCase(slug: string): string {
   const s = slug.replace(/[-_]/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);

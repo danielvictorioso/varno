@@ -97,12 +97,12 @@ export function FormActions({ saving, saveLabel = "Save", onCancel, disabled }: 
 }
 
 /** Section heading; below 1280 it also carries the back link to the section list. */
-export function SectionHead({ title, lede }: { title: string; lede?: string }) {
+export function SectionHead({ title, lede, back = { to: "/account", label: "Account" } }: { title: string; lede?: string; back?: { to: string; label: string } }) {
   return (
     <div className="asection__head">
-      <Link to="/account" className="account__back">
+      <Link to={back.to} className="account__back">
         <Icon name="left" size={20} />
-        <span>Account</span>
+        <span>{back.label}</span>
       </Link>
       <h2 className="asection__title">{title}</h2>
       {lede ? <p className="asection__lede">{lede}</p> : null}

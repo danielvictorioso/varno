@@ -6,9 +6,10 @@ import { CompareToggle } from "@/components/catalog/CompareToggle";
 import { Icon } from "@/components/primitives/Icon";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { ProductImage } from "@/components/product/ProductImage";
+import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { formatMoney } from "@/lib/format";
 
-export function ProductCardView({ product, index = 0, reveal = false, wide = false }: { product: Card; index?: number; reveal?: boolean; wide?: boolean }) {
+export function ProductCardView({ product, index = 0, reveal = false, wide = false, heart = true, footer }: { product: Card; index?: number; reveal?: boolean; wide?: boolean; heart?: boolean; footer?: React.ReactNode }) {
   // A CSS animation, not a motion `initial`: the route-level AnimatePresence (initial={false}) switches every descendant motion `initial` off.
   const shouldReveal = reveal && index < 8;
   const rated = product.ratingCount > 0;
@@ -39,7 +40,9 @@ export function ProductCardView({ product, index = 0, reveal = false, wide = fal
           </p>
         </div>
       </Link>
+      {heart ? <WishlistHeart productId={product.id} name={product.name} className="card__heart" /> : null}
       <CompareToggle product={product} className="card__compare" />
+      {footer}
     </li>
   );
 }

@@ -11,6 +11,8 @@ import { Icon } from "@/components/primitives/Icon";
 import { Input, Select } from "@/components/primitives/Field";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { SweepLoader } from "@/components/primitives/SweepLoader";
+import { useAddresses } from "@/features/account/api";
+import { AddressPicker, NEW_ADDRESS, pickAddress, toShipping } from "@/features/care/AddressPicker";
 import { CART_KEY, useCart } from "@/features/cart/useCart";
 import { formatMoney } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
@@ -158,6 +160,8 @@ export function CheckoutPage() {
   const qc = useQueryClient();
   const cart = useCart();
   const me = useMe();
+  const saved = useAddresses(!!me.data);
+  const [addrChoice, setAddrChoice] = useState<string | null>(null);
   const [order, setOrder] = useState<CheckoutResponse | null>(() => loadOrder());
   const [form, setForm] = useState<Form>(EMPTY);
   const [method, setMethod] = useState<ShippingMethod>("standard");
@@ -191,6 +195,8 @@ export function CheckoutPage() {
   }, [hasOrder]);
 
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const savedList = saved.data ?? [];
+  const picked = pickAddress(savedList, addrChoice);
   const prefill = me.data?.email;
   const email = form.email || prefill || "";
 
@@ -237,7 +243,7 @@ export function CheckoutPage() {
         body: {
           email,
           shippingMethod: method,
-          shippingAddress: { fullName: form.fullName, line1: form.line1, ...(form.line2 ? { line2: form.line2 } : {}), city: form.city, region: form.region, postalCode: form.postalCode, country: form.country, ...(form.phone ? { phone: form.phone } : {}) },
+          shippingAddress: picked ? toShipping(picked) : { fullName: form.fullName, line1: form.line1, ...(form.line2 ? { line2: form.line2 } : {}), city: form.city, region: form.region, postalCode: form.postalCode, country: form.country, ...(form.phone ? { phone: form.phone } : {}) },
         },
       });
       saveOrder(res);
@@ -335,6 +341,9 @@ export function CheckoutPage() {
               </fieldset>
               <fieldset className="fieldset" disabled={busy}>
                 <legend>Shipping address</legend>
+                {savedList.length > 0 ? <AddressPicker addresses={savedList} value={picked?.id ?? NEW_ADDRESS} onChange={setAddrChoice} /> : null}
+                {picked ? null : (
+                  <>
                 <Input label="Full name" autoComplete="name" value={form.fullName} onChange={set("fullName")} error={fe("fullName")} required />
                 <Input label="Address" autoComplete="address-line1" value={form.line1} onChange={set("line1")} error={fe("line1")} required />
                 <Input label="Apartment, suite (optional)" autoComplete="address-line2" value={form.line2} onChange={set("line2")} error={fe("line2")} />
@@ -353,6 +362,8 @@ export function CheckoutPage() {
                   </Select>
                 </div>
                 <Input label="Phone (optional)" type="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} error={fe("phone")} />
+                  </>
+                )}
               </fieldset>
               <fieldset className="fieldset" disabled={busy}>
                 <legend>Shipping method</legend>

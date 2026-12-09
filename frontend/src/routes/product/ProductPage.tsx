@@ -1,4 +1,5 @@
 import { ProductImage } from "@/components/product/ProductImage";
+import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -232,6 +233,7 @@ function Loaded({ product }: { product: ProductDetail }) {
           </div>
           <div ref={mainBtn} className="pdp__cta">
             <AddButton variant={variant} product={product} />
+            <WishlistHeart productId={product.id} name={product.name} className="pdp__heart" />
           </div>
           <StockLabel v={variant} />
           <CompareToggle product={product} className="pdp__compare" />

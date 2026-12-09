@@ -1,28 +1,15 @@
 import { Navigate, Route, Routes } from "react-router";
 import { AccountLayout } from "@/features/account/AccountLayout";
-import { SectionHead } from "@/features/account/parts";
-import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { AccountPage } from "@/routes/account/AccountPage";
 import { AddressesPage } from "@/routes/account/AddressesPage";
 import { ConfirmEmailPage } from "@/routes/account/ConfirmEmailPage";
 import { PreferencesPage } from "@/routes/account/PreferencesPage";
+import { ReturnDetailPage, ReturnsListPage } from "@/routes/account/ReturnsPages";
 import { SecurityPage } from "@/routes/account/SecurityPage";
+import { WishlistPage } from "@/routes/account/WishlistPage";
+import { OrdersListPage } from "@/routes/orders/OrdersPages";
 
-/** Stand-in until the returns and wishlist pages land in this release (FE-3.4). */
-function ComingSoon({ title }: { title: string }) {
-  useDocumentTitle(title);
-  return (
-    <>
-      <SectionHead title={title} />
-      <div className="state">
-        <h3>Coming in this release</h3>
-        <p>This page is on its way. Your {title.toLowerCase()} will appear here.</p>
-      </div>
-    </>
-  );
-}
-
-/** Everything under /account. `/account/orders` is matched earlier in App and stays its own page. */
+/** Everything under /account, including the orders list. A single order lives at /orders/:number (email links point there). */
 export function AccountRoutes() {
   return (
     <Routes>
@@ -32,8 +19,10 @@ export function AccountRoutes() {
         <Route path="addresses" element={<AddressesPage />} />
         <Route path="preferences" element={<PreferencesPage />} />
         <Route path="security" element={<SecurityPage />} />
-        <Route path="returns" element={<ComingSoon title="Returns" />} />
-        <Route path="wishlist" element={<ComingSoon title="Wishlist" />} />
+        <Route path="orders" element={<OrdersListPage />} />
+        <Route path="returns" element={<ReturnsListPage />} />
+        <Route path="returns/:number" element={<ReturnDetailPage />} />
+        <Route path="wishlist" element={<WishlistPage />} />
         <Route path="*" element={<Navigate to="/account" replace />} />
       </Route>
     </Routes>
