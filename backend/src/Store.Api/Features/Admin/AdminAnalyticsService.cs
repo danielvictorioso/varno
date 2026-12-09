@@ -79,7 +79,7 @@ public sealed class AdminAnalyticsService(StoreDbContext db) : IAdminAnalyticsSe
         // One pass over both periods: per-bucket money, units sold and units returned.
         var buckets = await db.Database.SqlQuery<BucketRow>(
             $"""
-             SELECT to_char(date_trunc({unit}, x.paid_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS "Bucket",
+             SELECT to_char(date_trunc({unit}::text, x.paid_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS "Bucket",
                     sum(x.total_cents - x.refunded_cents)::bigint AS "Cents", count(*)::int AS "Orders",
                     sum(x.refunded_cents)::bigint AS "Refunded", sum(x.units)::bigint AS "Units", sum(x.returned)::bigint AS "Returned"
              FROM (
@@ -88,16 +88,16 @@ public sealed class AdminAnalyticsService(StoreDbContext db) : IAdminAnalyticsSe
                         (SELECT coalesce(sum(ri.quantity), 0) FROM return_items ri JOIN return_requests rr ON rr.id = ri.return_id
                          WHERE rr.order_id = o.id AND rr.status NOT IN ('rejected', 'cancelled')) AS returned
                  FROM orders o
-                 WHERE o.paid_at >= {prevStartAt} AND o.paid_at < {endAt} AND o.status = ANY({paid})
+                 WHERE o.paid_at >= {prevStartAt} AND o.paid_at < {endAt} AND o.status = ANY({paid}::text[])
              ) x
              GROUP BY 1
              """).ToListAsync(ct);
 
         var top = await db.Database.SqlQuery<TopRow>(
             $"""
-             SELECT i.product_id AS "ProductId", max(i.product_name) AS "Name", sum(i.quantity)::int AS "Units", sum(i.line_total_cents)::bigint AS "Cents"
+             SELECT i.product_id AS "product_id", max(i.product_name) AS "Name", sum(i.quantity)::int AS "Units", sum(i.line_total_cents)::bigint AS "Cents"
              FROM order_items i JOIN orders o ON o.id = i.order_id
-             WHERE o.paid_at >= {startAt} AND o.paid_at < {endAt} AND o.status = ANY({paid})
+             WHERE o.paid_at >= {startAt} AND o.paid_at < {endAt} AND o.status = ANY({paid}::text[])
              GROUP BY i.product_id ORDER BY 4 DESC, 3 DESC, 1 LIMIT 10
              """).ToListAsync(ct);
 
@@ -105,7 +105,7 @@ public sealed class AdminAnalyticsService(StoreDbContext db) : IAdminAnalyticsSe
             $"""
              SELECT c.slug AS "Slug", c.name AS "Name", sum(i.line_total_cents)::bigint AS "Cents"
              FROM order_items i JOIN orders o ON o.id = i.order_id JOIN products p ON p.id = i.product_id JOIN categories c ON c.id = p.category_id
-             WHERE o.paid_at >= {startAt} AND o.paid_at < {endAt} AND o.status = ANY({paid})
+             WHERE o.paid_at >= {startAt} AND o.paid_at < {endAt} AND o.status = ANY({paid}::text[])
              GROUP BY c.slug, c.name ORDER BY 3 DESC, c.slug
              """).ToListAsync(ct);
 
