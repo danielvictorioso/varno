@@ -20,7 +20,7 @@ public sealed record TopProductDto(Guid ProductId, string Name, int Units, long 
 public sealed record CategoryMixDto(string Slug, string Name, long Cents);
 
 public sealed record AnalyticsDto(
-    string Range, AnalyticsTotals Totals, AnalyticsTotals Previous, IReadOnlyList<RevenuePoint> RevenueSeries,
+    string Range, AnalyticsTotals Totals, AnalyticsTotals Previous, IReadOnlyList<RevenuePoint> RevenueSeries, IReadOnlyList<RevenuePoint> PreviousSeries,
     IReadOnlyList<TopProductDto> TopProducts, IReadOnlyList<CategoryMixDto> ByCategory, IReadOnlyDictionary<string, int> StatusMix);
 
 public sealed record AuditEntryDto(

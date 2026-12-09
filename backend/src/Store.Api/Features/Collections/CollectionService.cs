@@ -23,7 +23,7 @@ public interface ICollectionService
 
     Task DeleteAsync(Guid id, CancellationToken ct);
 
-    Task<FeaturedDto> GetFeaturedAsync(CancellationToken ct);
+    Task<IReadOnlyList<FeaturedCardDto>> GetFeaturedAsync(CancellationToken ct);
 
     Task<FeaturedDto> SetFeaturedAsync(FeaturedRequest request, CancellationToken ct);
 }
@@ -154,8 +154,22 @@ public sealed partial class CollectionService(StoreDbContext db, IAuditLog audit
         await tx.CommitAsync(ct);
     }
 
-    public async Task<FeaturedDto> GetFeaturedAsync(CancellationToken ct) =>
-        new(await db.Products.AsNoTracking().Where(p => p.FeaturedRank != null).OrderBy(p => p.FeaturedRank).ThenBy(p => p.Id).Select(p => p.Id).ToListAsync(ct));
+    public async Task<IReadOnlyList<FeaturedCardDto>> GetFeaturedAsync(CancellationToken ct)
+    {
+        var rows = await db.Products.AsNoTracking().AsSplitQuery()
+            .Where(p => p.FeaturedRank != null)
+            .Include(p => p.Category)
+            .Include(p => p.Variants.Where(v => v.IsActive).OrderBy(v => v.Position))
+            .Include(p => p.Images.OrderBy(i => i.Position))
+            .OrderBy(p => p.FeaturedRank).ThenBy(p => p.Id)
+            .ToListAsync(ct);
+        return rows.Select(p =>
+        {
+            var c = ProductCards.Card(p);
+            return new FeaturedCardDto(c.Id, c.Slug, c.Name, c.Tagline, c.Kind, c.Category, c.FromPriceCents, c.CompareAtCents, c.Image, c.RatingAvg, c.RatingCount, c.InStock,
+                p.Status, p.FeaturedRank!.Value);
+        }).ToList();
+    }
 
     public async Task<FeaturedDto> SetFeaturedAsync(FeaturedRequest request, CancellationToken ct)
     {

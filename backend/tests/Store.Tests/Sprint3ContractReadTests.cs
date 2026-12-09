@@ -14,7 +14,7 @@ public sealed class Sprint3ContractReadTests(ApiFactory f)
         {
             var reply = await client.Get("/api/v1/admin/merchandising/featured");
             reply.AssertStatus(HttpStatusCode.OK);
-            Assert.Equal(expected.Select(i => i.ToString()), reply.Body.GetProperty("productIds").Array().Select(e => e.GetString()!));
+            Assert.Equal(expected.Select(i => i.ToString()), reply.Body.Array().Select(e => e.GetProperty("id").GetString()!));
         }
 
         (await new Client(f).Get("/api/v1/admin/merchandising/featured")).AssertProblem(HttpStatusCode.Unauthorized, "unauthorized");

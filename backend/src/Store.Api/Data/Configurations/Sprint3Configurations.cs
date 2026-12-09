@@ -13,8 +13,8 @@ public class AddressConfiguration : IEntityTypeConfiguration<Address>
         b.Property(a => a.Id).ValueGeneratedNever();
         b.Property(a => a.Label).HasMaxLength(40);
         b.Property(a => a.FullName).HasMaxLength(120).IsRequired();
-        b.Property(a => a.Line1).HasMaxLength(120).IsRequired();
-        b.Property(a => a.Line2).HasMaxLength(120);
+        b.Property(a => a.Line1).HasMaxLength(160).IsRequired();
+        b.Property(a => a.Line2).HasMaxLength(160);
         b.Property(a => a.City).HasMaxLength(80).IsRequired();
         b.Property(a => a.Region).HasMaxLength(80).IsRequired();
         b.Property(a => a.PostalCode).HasMaxLength(20).IsRequired();

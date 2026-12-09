@@ -107,7 +107,7 @@ public sealed class AdminOrderService(StoreDbContext db, IOrderQueryService orde
         await db.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO order_events (id, order_id, status, note, actor, created_at) VALUES ({Guid.CreateVersion7()}, {id}, {to}, {(string.IsNullOrEmpty(note) ? null : note)}, 'admin', now())", ct);
         var number = await db.Orders.AsNoTracking().Where(o => o.Id == id).Select(o => o.Number).FirstAsync(ct);
-        await audit.WriteAsync("order.status", "order", id.ToString(), $"Order {number} moved from {from} to {to}",
+        await audit.WriteAsync("order.status", "order", id.ToString(), $"Order {number} moved from {AuditText.Status(from)} to {AuditText.Status(to)}",
             new Dictionary<string, object?[]> { ["status"] = [from, to], ["note"] = [null, string.IsNullOrEmpty(note) ? null : note] }, ct);
         await tx.CommitAsync(ct);
         return await orders.GetByIdAsync(id, ct);

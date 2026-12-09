@@ -48,6 +48,10 @@ public sealed class Validator
         return Require(length >= min && length <= max, field, min == 1 ? $"is required (up to {max} characters)" : $"must be {min}-{max} characters");
     }
 
+    /// <summary>Rejects CR, LF, tab and every other control character (single-line text).</summary>
+    public Validator NoControlChars(string? value, string field) =>
+        Require(value is null || !value.Any(char.IsControl), field, "must not contain control characters");
+
     public Validator Email(string? value, string field = "email")
     {
         var ok = !string.IsNullOrWhiteSpace(value) && value.Length <= 254

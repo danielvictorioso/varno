@@ -90,6 +90,12 @@ public static class DatabaseSeeder
             }
         }
 
+        // The first Vesper copy promised a calendar window the watch does not have; fix existing databases without touching an edited description.
+        const string legacyMoonphase = "A moonphase complication with an aventurine-style night sky disc and a calendar window. Unhurried, a little romantic.";
+        var moonphase = CatalogData.Products.First(p => p.Slug == "vesper-moonphase").Description;
+        await db.Products.Where(p => p.Slug == "vesper-moonphase" && p.Description == legacyMoonphase)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Description, moonphase), ct);
+
         var existing = (await db.Products.Select(p => p.Slug).ToListAsync(ct)).ToHashSet();
         foreach (var seed in CatalogData.Products.Where(p => !existing.Contains(p.Slug)))
         {

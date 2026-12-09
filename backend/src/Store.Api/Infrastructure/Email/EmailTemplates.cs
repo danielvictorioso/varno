@@ -99,7 +99,7 @@ public static class EmailTemplates
     }
 
     private static Body ReturnRequested(JsonElement p, string site) =>
-        new($"Return {Str(p, "returnNumber")} received", "We have your return request.",
+        new($"We have your return request {Str(p, "returnNumber")}", "We have your return request.",
             [$"Return {Str(p, "returnNumber")} for order {Str(p, "orderNumber")} is with our team. We will review it and email you the decision."], [],
             ("View your return", $"{site}/account/returns/{Uri.EscapeDataString(Str(p, "returnNumber"))}"), null);
 
@@ -113,14 +113,15 @@ public static class EmailTemplates
             paragraphs.Add($"Note from our team: {note}");
         }
 
-        return new Body($"Return {Str(p, "returnNumber")} is {status}", $"Your return is {status}.", [.. paragraphs], [],
+        return new Body($"Return {Str(p, "returnNumber")} {status}", $"Your return is {status}.", [.. paragraphs], [],
             ("View your return", $"{site}/account/returns/{Uri.EscapeDataString(Str(p, "returnNumber"))}"), null);
     }
 
     private static Body RefundIssued(JsonElement p, string site) =>
         new($"Refund for order {Str(p, "orderNumber")}", "Your refund is on its way.",
-            [$"We refunded {Money(Int(p, "amountCents"))} for order {Str(p, "orderNumber")}. It can take a few business days to appear on your statement."],
-            Str(p, "reason") is { Length: > 0 } reason ? [("Reason", reason)] : [],
+            [$"We refunded {Money(Int(p, "amountCents"))} for order {Str(p, "orderNumber")}.",
+             "The money goes back to the original payment method. It can take 5 to 10 business days to appear on your statement."],
+            [("Order", Str(p, "orderNumber")), ("Refund amount", Money(Int(p, "amountCents")))],
             ("View your order", $"{site}/orders/{Uri.EscapeDataString(Str(p, "orderNumber"))}"), null);
 
     private static Body EmailChangeConfirm(JsonElement p, string site)

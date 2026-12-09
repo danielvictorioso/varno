@@ -97,7 +97,7 @@ public sealed class AdminReturnService(StoreDbContext db, IEmailOutbox outbox, I
         }
 
         await outbox.ReturnUpdate(current.Email, current.Number, current.OrderNumber, to, resolution, ct);
-        await audit.WriteAsync("return.status", "return", id.ToString(), $"Return {current.Number} moved from {current.Status} to {to}",
+        await audit.WriteAsync("return.status", "return", id.ToString(), $"Return {current.Number} moved from {AuditText.Status(current.Status)} to {AuditText.Status(to)}",
             new Dictionary<string, object?[]> { ["status"] = [current.Status, to], ["resolutionNote"] = [null, resolution] }, ct);
         await tx.CommitAsync(ct);
 
@@ -109,6 +109,6 @@ public sealed class AdminReturnService(StoreDbContext db, IEmailOutbox outbox, I
     {
         var dtos = await ReturnMapper.ToDtosAsync(db, rows, ct);
         return [.. dtos.Zip(rows, (d, r) => new AdminReturnDto(
-            d.Id, d.Number, d.OrderNumber, d.Status, d.Reason, d.Note, d.ResolutionNote, d.Items, d.RefundCents, d.CreatedAt, d.UpdatedAt, r.Order.Email))];
+            d.Id, d.Number, d.OrderNumber, d.Status, d.Reason, d.Note, d.ResolutionNote, d.Items, d.RefundCents, d.CreatedAt, d.UpdatedAt, r.Order.Email, r.OrderId))];
     }
 }

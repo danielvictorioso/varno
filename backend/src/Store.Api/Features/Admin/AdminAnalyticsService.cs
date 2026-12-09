@@ -129,11 +129,22 @@ public sealed class AdminAnalyticsService(StoreDbContext db) : IAdminAnalyticsSe
             series.Add(new RevenuePoint(key, row?.Cents ?? 0, row?.Orders ?? 0));
         }
 
+        // The prior period's buckets, in order and zero-filled, so the chart can overlay it point by point.
+        var prevByBucket = previous.ToDictionary(b => b.Bucket);
+        var previousSeries = new List<RevenuePoint>();
+        for (var d = prevStart; d < start; d = monthly ? d.AddMonths(1) : d.AddDays(1))
+        {
+            var key = Key(d);
+            prevByBucket.TryGetValue(key, out var row);
+            previousSeries.Add(new RevenuePoint(key, row?.Cents ?? 0, row?.Orders ?? 0));
+        }
+
         return new AnalyticsDto(
             range,
             Totals(current, newCustomers.FirstOrDefault(n => n.Current)?.N ?? 0),
             Totals(previous, newCustomers.FirstOrDefault(n => !n.Current)?.N ?? 0),
             series,
+            previousSeries,
             [.. top.Select(t => new TopProductDto(t.ProductId, t.Name, t.Units, t.Cents))],
             [.. categories.Select(c => new CategoryMixDto(c.Slug, c.Name, c.Cents))],
             statusMix);
