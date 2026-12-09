@@ -20,6 +20,14 @@ const TONES: Record<string, Tone> = {
   archived: "muted",
   published: "ok",
   hidden: "muted",
+  requested: "warn",
+  approved: "info",
+  received: "info",
+  rejected: "danger",
+  refunded: "ok",
+  succeeded: "ok",
+  failed: "danger",
+  pending: "warn",
 };
 
 export function StatusTag({ status }: { status: string }) {

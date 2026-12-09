@@ -2,20 +2,16 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { Link, Navigate, NavLink, useLocation } from "react-router";
 import { useMe } from "@/api/hooks";
 import { DirtyGuardProvider, useDirtyGuard } from "@/components/admin/guard";
+import { navFor } from "@/components/admin/nav";
+import { AdminRoleProvider, adminRoleOf, useAdminRole } from "@/components/admin/role";
 import { Icon } from "@/components/primitives/Icon";
 import { Drawer } from "@/components/primitives/Overlay";
 import { SweepLoader } from "@/components/primitives/SweepLoader";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
-const NAV = [
-  { to: "/admin", label: "Summary", end: true },
-  { to: "/admin/products", label: "Products", end: false },
-  { to: "/admin/orders", label: "Orders", end: false },
-  { to: "/admin/reviews", label: "Reviews", end: false },
-];
-
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const { go } = useDirtyGuard();
+  const { role } = useAdminRole();
   const click = (to: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -24,10 +20,17 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
   };
   return (
     <nav className="adm-nav" aria-label="Admin">
-      {NAV.map((n) => (
-        <NavLink key={n.to} to={n.to} end={n.end} onClick={click(n.to)} className="adm-nav__link">
-          {n.label}
-        </NavLink>
+      {navFor(role).map((g) => (
+        <div className="adm-nav__group" key={g.label} role="group" aria-label={g.label}>
+          <p className="adm-nav__label" aria-hidden="true">
+            {g.label}
+          </p>
+          {g.items.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.end} onClick={click(n.to)} className="adm-nav__link">
+              {n.label}
+            </NavLink>
+          ))}
+        </div>
       ))}
       <Link to="/" className="adm-nav__link adm-nav__back" onClick={click("/")}>
         Back to store
@@ -96,10 +99,13 @@ export function AdminGate({ children }: { children: ReactNode }) {
       </div>
     );
   if (!me.data) return <Navigate to={`/signin?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
-  if (!me.data.roles.includes("admin")) return <Forbidden />;
+  const role = adminRoleOf(me.data);
+  if (!role) return <Forbidden />;
   return (
-    <DirtyGuardProvider>
-      <Shell>{children}</Shell>
-    </DirtyGuardProvider>
+    <AdminRoleProvider role={role}>
+      <DirtyGuardProvider>
+        <Shell>{children}</Shell>
+      </DirtyGuardProvider>
+    </AdminRoleProvider>
   );
 }

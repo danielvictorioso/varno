@@ -87,8 +87,8 @@ export function OrdersPage() {
         />
       ) : null}
       {rows.length > 0 ? (
-        <div className={`adm-table-wrap${list.isPlaceholderData ? " adm-dim" : ""}`} {...scrollRegion("Orders table")}>
-          <table className="adm-table">
+        <div className={`adm-table-wrap adm-table-wrap--sticky${list.isPlaceholderData ? " adm-dim" : ""}`} {...scrollRegion("Orders table")}>
+          <table className="adm-table adm-table--dense">
             <thead>
               <tr>
                 <th scope="col">Order</th>

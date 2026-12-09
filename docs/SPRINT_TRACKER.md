@@ -139,9 +139,9 @@ Contract: docs/02-system-design.md section 6.4 and section 7.7.
 - [x] `[FE]` FE-3.1 Account area redesign: layout with section nav, profile, email, password, sessions, addresses, preferences, delete account; account menu shows "Store admin" for staff and admins
 - [x] `[FE]` FE-3.2 Catalog depth: collections index and story pages, compare tray and page, strap and size guide, recently viewed rail, related and "fits" rails, home sections reworked with rails
 - [x] `[FE]` FE-3.3 Stills for every variant from the render pipeline (all 32 products), reviewed at 1280 and 360
-- [ ] `[FE]` FE-3.7 Watch complications in the 3D generator (chronograph registers and pushers, GMT hand, moonphase, small seconds, date) and re-rendered stills, so every watch matches its name
+- [x] `[FE]` FE-3.7 Watch complications in the 3D generator (chronograph registers and pushers, GMT hand, moonphase, small seconds, date) and re-rendered stills, so every watch matches its name
 - [x] `[FE]` FE-3.4 Customer care: wishlist hearts and page, order tracking timeline, return request flow and returns list, checkout address picker
-- [ ] `[FE]` FE-3.5 Admin: role-aware sidebar, image upload in the product editor, collections editor, featured order, customers, shipments and returns, refunds dialog
+- [x] `[FE]` FE-3.5 Admin: role-aware sidebar, image upload in the product editor, collections editor, featured order, customers, shipments and returns, refunds dialog
 - [ ] `[FE]` FE-3.6 Admin: analytics dashboard (range switch, revenue, orders, AOV, top products, category mix), audit log, team page
 
 ### Docs and launch (`[GTM]`)

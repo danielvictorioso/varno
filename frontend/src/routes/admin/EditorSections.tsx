@@ -1,4 +1,3 @@
-import { ProductImage } from "@/components/product/ProductImage";
 import { lazy, Suspense, useId, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { StatusTag } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
@@ -14,7 +13,6 @@ import {
   fieldError,
   newKey,
   type FieldErrors,
-  type ImageForm,
   type ModelType,
   type ProductForm,
   type SpecForm,
@@ -69,51 +67,6 @@ export function TextArea({ label, error, value, onChange, rows = 5 }: { label: s
 
 function update<T extends { key: string }>(list: T[], key: string, patch: Partial<T>): T[] {
   return list.map((x) => (x.key === key ? { ...x, ...patch } : x));
-}
-
-/* ---------- Media ---------- */
-
-export function MediaSection({ form, setForm, errors, clear }: SectionProps) {
-  const skus = form.variants.map((v) => v.sku.trim()).filter(Boolean);
-  const patch = (key: string, p: Partial<ImageForm>) => setForm((f) => ({ ...f, images: update(f.images, key, p) }));
-  return (
-    <Section
-      id="sec-media"
-      title="Media"
-      hint="Image URLs from the renders folder or a CDN. Tie an image to a variant by its SKU."
-      action={
-        <Button variant="secondary" size="sm" onClick={() => setForm((f) => ({ ...f, images: [...f.images, { key: newKey(), url: "", alt: "", variantSku: "" }] }))}>
-          Add image
-        </Button>
-      }
-    >
-      {form.images.length === 0 ? <p className="adm-muted">No images yet. The storefront shows a placeholder until you add one.</p> : null}
-      <ul className="adm-rows">
-        {form.images.map((im, i) => (
-          <li className="adm-row" key={im.key}>
-            <div className="adm-row__grid adm-row__grid--media">
-              <Input label="Image URL" value={im.url} error={fieldError(errors, `images[${i}].url`)} placeholder="/renders/example.webp" onChange={(e) => { patch(im.key, { url: e.target.value }); clear(`images[${i}].url`); }} />
-              <Input label="Alt text" value={im.alt} error={fieldError(errors, `images[${i}].alt`)} onChange={(e) => { patch(im.key, { alt: e.target.value }); clear(`images[${i}].alt`); }} />
-              <Select label="Variant" value={im.variantSku} error={fieldError(errors, `images[${i}].variantSku`)} onChange={(e) => patch(im.key, { variantSku: e.target.value })}>
-                <option value="">All variants</option>
-                {skus.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div className="adm-row__side">
-              {im.url ? <ProductImage className="adm-thumb adm-thumb--lg" src={im.url} alt="" width={48} height={60} /> : null}
-              <Button variant="destructive" size="sm" aria-label={`Remove image ${i + 1}`} onClick={() => setForm((f) => ({ ...f, images: f.images.filter((x) => x.key !== im.key) }))}>
-                Remove
-              </Button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
 }
 
 /* ---------- Variants ---------- */
