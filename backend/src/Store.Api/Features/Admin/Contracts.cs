@@ -14,7 +14,7 @@ public sealed record AdminSummaryDto(
 public sealed record AdminProductCardDto(
     Guid Id, string Slug, string Name, string Tagline, string Kind, CategoryDto Category,
     int FromPriceCents, int? CompareAtCents, ImageDto? Image, decimal RatingAvg, int RatingCount, bool InStock,
-    string Status, int VariantCount, int StockTotal);
+    string Status, int VariantCount, int StockTotal, int? FeaturedRank);
 
 public sealed record AdminVariantDto(
     Guid Id, string Sku, string Name, JsonElement Options, int PriceCents, int? CompareAtCents, int Available, bool IsActive,

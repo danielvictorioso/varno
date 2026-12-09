@@ -69,7 +69,7 @@ public sealed partial class AdminProductService(StoreDbContext db, IAuditLog aud
         var rows = await query.OrderByDescending(p => p.UpdatedAt).ThenBy(p => p.Id).Take(take + 1)
             .Select(p => new
             {
-                p.Id, p.Slug, p.Name, p.Tagline, p.Kind, p.Status, p.RatingAvg, p.RatingCount, p.UpdatedAt,
+                p.Id, p.Slug, p.Name, p.Tagline, p.Kind, p.Status, p.FeaturedRank, p.RatingAvg, p.RatingCount, p.UpdatedAt,
                 CategoryId = p.Category.Id, CategorySlug = p.Category.Slug, CategoryName = p.Category.Name,
                 FromPrice = p.Variants.Where(v => v.IsActive).Min(v => (int?)v.PriceCents),
                 CompareAt = p.Variants.Where(v => v.IsActive).OrderBy(v => v.PriceCents).ThenBy(v => v.Position).Select(v => v.CompareAtCents).FirstOrDefault(),
@@ -83,7 +83,7 @@ public sealed partial class AdminProductService(StoreDbContext db, IAuditLog aud
             r.Id, r.Slug, r.Name, r.Tagline, r.Kind, new CategoryDto(r.CategoryId, r.CategorySlug, r.CategoryName),
             r.FromPrice ?? 0, r.CompareAt,
             r.Image is null ? null : new ImageDto(r.Image.Url, r.Image.Alt, r.Image.VariantId),
-            r.RatingAvg, r.RatingCount, r.InStock, r.Status, r.VariantCount, r.StockTotal)).ToList();
+            r.RatingAvg, r.RatingCount, r.InStock, r.Status, r.VariantCount, r.StockTotal, r.FeaturedRank)).ToList();
         string? next = null;
         if (rows.Count > take)
         {

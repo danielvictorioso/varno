@@ -23,6 +23,8 @@ public interface ICollectionService
 
     Task DeleteAsync(Guid id, CancellationToken ct);
 
+    Task<FeaturedDto> GetFeaturedAsync(CancellationToken ct);
+
     Task<FeaturedDto> SetFeaturedAsync(FeaturedRequest request, CancellationToken ct);
 }
 
@@ -151,6 +153,9 @@ public sealed partial class CollectionService(StoreDbContext db, IAuditLog audit
             new Dictionary<string, object?[]> { ["slug"] = [c.Slug, null], ["status"] = [c.Status, null] }, ct);
         await tx.CommitAsync(ct);
     }
+
+    public async Task<FeaturedDto> GetFeaturedAsync(CancellationToken ct) =>
+        new(await db.Products.AsNoTracking().Where(p => p.FeaturedRank != null).OrderBy(p => p.FeaturedRank).ThenBy(p => p.Id).Select(p => p.Id).ToListAsync(ct));
 
     public async Task<FeaturedDto> SetFeaturedAsync(FeaturedRequest request, CancellationToken ct)
     {
