@@ -51,7 +51,7 @@ public sealed class Sprint3CatalogTests(ApiFactory f)
             Assert.All(p.Variants, v => Assert.InRange(v.PriceCents, 4500, 145000));
         }
 
-        Assert.True(seeded.SelectMany(p => p.Variants).Any(v => v.StockOnHand == 0));
+        Assert.Contains(0, seeded.SelectMany(p => p.Variants).Select(v => v.StockOnHand));
         Assert.True(seeded.Count(p => p.Variants.Any(v => v.CompareAtCents != null)) >= 3);
     }
 
@@ -172,7 +172,7 @@ public sealed class Sprint3CatalogTests(ApiFactory f)
         (await admin.Post("/api/v1/admin/collections", CollectionBody(slug, ids))).AssertStatus(HttpStatusCode.Created);
         var dup = await admin.Post("/api/v1/admin/collections", CollectionBody(slug, ids));
         dup.AssertProblem(HttpStatusCode.Conflict, "validation_failed");
-        Assert.Contains("slug", dup.Raw.Content.ReadAsStringAsync().Result);
+        Assert.Contains("slug", dup.Body.ToString());
 
         (await admin.Post("/api/v1/admin/collections", CollectionBody("Bad Slug!", ids))).AssertProblem(HttpStatusCode.BadRequest, "validation_failed");
         (await admin.Post("/api/v1/admin/collections", CollectionBody(Slug(), [Guid.NewGuid()]))).AssertProblem(HttpStatusCode.BadRequest, "validation_failed");
