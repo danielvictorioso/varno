@@ -153,7 +153,7 @@ Contract: docs/02-system-design.md section 6.4 and section 7.7.
 ### Sprint audit (`[QA]`, Wave 2)
 
 - [x] `[QA]` QA-3.1 Gemini security, edge-case and ux audits; Playwright UF-01 to UF-12 at 1280 and 360 on the isolated stack
-- [ ] `[QA]` QA-3.2 Fix every FAIL, P0 and P1; rerun the failed checks
+- [x] `[QA]` QA-3.2 Fix every FAIL, P0 and P1; rerun the failed checks
 - [x] [QA] QA-3.2a backend fixes for Wave 2 P1-2, P1-3, P1-6 (API), P1-8 and backend P2s
 
 ### Acceptance criteria
