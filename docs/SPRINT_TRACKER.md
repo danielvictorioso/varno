@@ -8,12 +8,12 @@ Done gate: mark a sprint `[x] DONE` only after `git log main -n 1` shows its rel
 | Sprint | Goal | Status | Release tag |
 | --- | --- | --- | --- |
 | 0 | Baseline: branches, Docker, CI, first EF Core migration, skeletons | [x] DONE | - (74871e8) |
-| 1 | Core Engine & Design System Foundation | [ ] TODO | v0.5.0 |
+| 1 | Core Engine & Design System Foundation | [x] DONE | v0.5.0 (5924425) |
 | 2 | Complete Feature Set, Edge Cases & Launch | [ ] TODO | v1.0.0 |
 
 ## Sprint 1 - Core Engine & Design System Foundation (v0.5.0)
 
-Status: [ ] TODO
+Status: [x] DONE
 Scope: full schema, auth, the buy loop end to end (catalog, product page with 3D viewer, cart, checkout, orders), the UI shell and the design tokens from `docs/02-system-design.md`.
 
 ### User flows to verify (QA, desktop 1280px + mobile 360px)
