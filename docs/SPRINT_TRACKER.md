@@ -95,7 +95,7 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 
 ### Launch video (`studio-media`, after Wave 2 passes)
 
-- [ ] MP-2.1: HyperFrames MP4 in `marketing/launch-video/` from the QA-passed build.
+- [x] MP-2.1: HyperFrames MP4 in `marketing/launch-video/` from the QA-passed build.
 
 ### Acceptance criteria
 

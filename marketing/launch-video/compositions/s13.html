@@ -1,0 +1,29 @@
+<template>
+  <style>
+@font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-style:normal;}
+#root{position:absolute;inset:0;background:#1A1F27;font-family:'Archivo',sans-serif;overflow:hidden;color:#F2F3F1}
+#wrap{position:absolute;inset:0}
+#s13-mark{position:absolute;left:0;right:0;top:230px;text-align:center;font-size:56px;font-weight:700;letter-spacing:-0.02em;color:#F2F3F1}
+#s13-head{position:absolute;left:160px;right:160px;top:330px;text-align:center;font-size:128px;line-height:1.04;font-weight:600;letter-spacing:-0.03em}
+#s13-btn{position:absolute;left:760px;top:710px;width:400px;height:104px;border-radius:8px;background:#F2F3F1;color:#151B26;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:600;overflow:hidden}
+#s13-tick{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#E4571E;transform-origin:0 50%;transform:scaleX(0)}
+#s13-note{position:absolute;left:0;right:0;top:912px;text-align:center;font-size:36px;font-weight:400;color:rgba(242,243,241,.72)}
+  </style>
+  <div id="root" data-composition-id="s13" data-width="1920" data-height="1080">
+    <div id="wrap">
+      <div id="s13-mark">Varno</div>
+      <h1 id="s13-head">See the exact watch you are buying.</h1>
+      <div id="s13-btn">Shop watches<i id="s13-tick"></i></div>
+      <p id="s13-note">Sample store. Models are procedural stand-ins.</p>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#wrap",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},0);
+    tl.fromTo("#s13-head",{opacity:0,y:24},{opacity:1,y:0,duration:0.18,ease:"power3.out"},0.5);
+    tl.fromTo("#s13-btn",{opacity:0,y:24},{opacity:1,y:0,duration:0.18,ease:"power3.out"},1.0);
+    tl.fromTo("#s13-tick",{scaleX:0},{scaleX:1,duration:1.6,ease:"power2.inOut"},1.4);
+    tl.fromTo("#s13-note",{opacity:0},{opacity:1,duration:0.3,ease:"power2.out"},1.8);
+    window.__timelines["s13"] = tl;
+  </script>
+</template>
