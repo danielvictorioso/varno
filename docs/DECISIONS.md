@@ -14,6 +14,9 @@ Phase 5 (Retro Sync) distills these into `~/.claude/PLAYBOOK.md`.
 | D-007 | 2026-12-09 | Stock reserved for 15 minutes at checkout by conditional UPDATE; sweeper releases expired; guest carts merge on sign-in; idempotent checkout | Decrement at payment only | No oversell under concurrency | User approved defaults |
 | D-008 | 2026-12-09 | 3D models are procedural (R3F code from product and variant params); stills are rendered from the same models | Licensed GLB files, stock photos | No licensing risk; the viewer follows every variant exactly; honest stand-ins | Brain |
 | D-009 | 2026-12-09 | Visual direction "the instrument": mineral ground, graphite-navy ink, Archivo variable, signal orange only on live/moving things | Dark + gold + Cormorant (ui-ux-pro-max), navy + orange CTA (dealer) | Avoids the generic luxury default; one bold motif (the sweep) | Brain (design-director) |
+| D-010 | 2026-12-09 | Forwarded headers trusted only from the `web` proxy (resolved by DNS) plus configured CIDRs; api port bound to 127.0.0.1; no fixed compose subnet | Trust all proxies; own-subnet trust; fixed compose IP | QA showed XFF spoofing bypassed per-IP rate limits, and own-subnet trust still admitted the Docker bridge gateway; a fixed subnet collides with the gate's second compose project | Brain |
+| D-011 | 2026-12-09 | Checkout Idempotency-Key replays stored 4xx too; the client generates a fresh key after any 4xx | Replay 2xx only | Standard replay semantics; the client owns retry intent | Brain |
+| D-012 | 2026-12-09 | Sprint 1 P2 findings moved to Sprint 2 ticket FE-2.6 (render craft for the leather roll and bracelet, cart grid fill, minor copy) after three render rounds | A fourth render round in Sprint 1 | Studio rule: stop after 3 rounds on one issue; watches meet the bar | Brain |
 
 ## Retro Notes
 

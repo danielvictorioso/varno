@@ -37,6 +37,10 @@ button {
   font-weight: 500;
 }
 
+a {
+  color: inherit;
+}
+
 img,
 svg,
 canvas,
@@ -97,7 +101,7 @@ h3 {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--rule-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   border: 2px solid var(--ground);
 }
 
