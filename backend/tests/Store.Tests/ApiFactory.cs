@@ -7,8 +7,10 @@ using Testcontainers.PostgreSql;
 namespace Store.Tests;
 
 /// <summary>Boots the API against a fresh Postgres container with migrations applied.</summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string WebhookSecret = "whsec_test_secret";
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
     public string ConnectionString => _postgres.GetConnectionString();
@@ -37,5 +39,35 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:AdminPassword", "test-admin-password");
         builder.UseSetting("Seed:CustomerEmail", "customer@test.local");
         builder.UseSetting("Seed:CustomerPassword", "test-customer-password");
+        builder.UseSetting("Payments:Provider", "fake");
+        builder.UseSetting("Stripe:WebhookSecret", WebhookSecret);
+        builder.UseSetting("Web:Origin", "http://localhost:8088");
+        builder.UseSetting("RateLimits:AuthPerMinute", "100000");
+        builder.UseSetting("RateLimits:CartPerMinute", "100000");
+        builder.UseSetting("Sweepers:ReservationIntervalSeconds", "100000");
+        builder.UseSetting("Sweepers:IdempotencyIntervalMinutes", "100000");
     }
 }
+
+public sealed class LimitedApiFactory : ApiFactory
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("RateLimits:AuthPerMinute", "3");
+        builder.UseSetting("RateLimits:CartPerMinute", "3");
+    }
+}
+
+public sealed class StripeApiFactory : ApiFactory
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("Payments:Provider", "stripe");
+        builder.UseSetting("Stripe:SecretKey", string.Empty);
+    }
+}
+
+[CollectionDefinition("api")]
+public sealed class ApiCollection : ICollectionFixture<ApiFactory>;
