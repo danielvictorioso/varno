@@ -29,6 +29,7 @@ Phase 5 (Retro Sync) distills these into `~/.claude/PLAYBOOK.md`.
 | D-022 | 2026-12-09 | Transactional email goes through an `email_outbox` table and a background dispatcher to Mailpit in compose | Send inline in the request | Mail never blocks or fails a checkout, retries survive restarts | Brain |
 | D-023 | 2026-12-09 | `image` is nullable on cards, cart lines and order items; the UI shows a designed fallback, never a fabricated URL | Always return a placeholder URL | Admin-created products may have no still yet | Brain |
 | D-024 | 2026-12-10 | Contract additions found by the admin frontend: `GET /admin/merchandising/featured`, `GET /admin/returns/{id}` and `featuredRank` on admin product rows; FE-3.7 added watch complications (chronograph, GMT, moonphase, small seconds, date) as a `complication` model param so every watch renders as named | Client-side workarounds (paging returns, reading the storefront sort) | Workarounds hid draft featured products and scanned pages; a "Chrono" without registers misrepresents the product | Brain |
+| D-025 | 2026-12-10 | Analytics returns `previousSeries` aligned bucket by bucket to `revenueSeries` (same length, the prior period's buckets); refund emails never show the staff reason (internal), only the amount and what happens next | A flat previous-average line; showing the reason | The flat line read as a target (QA P1-6); the reason field is written for staff (QA P1-8) | Brain |
 
 ## Retro Notes
 

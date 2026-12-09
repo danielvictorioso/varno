@@ -569,7 +569,7 @@ Orders and returns (user):
 
 Admin (`StaffOrAdmin` unless marked **admin**):
 
-- `GET /api/v1/admin/analytics?range=30d|90d|12m` - `200 { range, totals: { revenueCents, orders, aovCents, refundedCents, returnRate, newCustomers }, previous: same shape for the prior period, revenueSeries: { date, cents, orders }[] (day buckets, month for 12m), topProducts: { productId, name, units, cents }[] (10), byCategory: { slug, name, cents }[], statusMix: Record<OrderStatus, number> }`.
+- `GET /api/v1/admin/analytics?range=30d|90d|12m` - `200 { range, totals: { revenueCents, orders, aovCents, refundedCents, returnRate, newCustomers }, previous: same shape for the prior period, revenueSeries: { date, cents, orders }[] (day buckets, month for 12m), previousSeries: { date, cents, orders }[] (same length, the prior period's buckets in order), topProducts: { productId, name, units, cents }[] (10), byCategory: { slug, name, cents }[], statusMix: Record<OrderStatus, number> }`.
 - `POST /api/v1/admin/uploads` - multipart field `file` - decoded and re-encoded to WebP (quality 88, long edge <= 2400 px, metadata stripped) - `201 { url: "/media/<id>.webp", width, height }` - `413`, `415`. Admin product `images[].url` now accepts `/renders/`, `/media/` or `https://`.
 - `GET /media/{id}.webp` - public, served by the API from the `media-data` volume (nginx proxies `/media/`), `Cache-Control: public, max-age=31536000, immutable`.
 - Collections: `GET /api/v1/admin/collections`, `POST` (body `{ slug, title, dek, story, heroProductId|null, status, sortOrder, productIds: string[] }`), `GET/PUT/DELETE /api/v1/admin/collections/{id}` (PUT is a full replace, `productIds` order is the position).
