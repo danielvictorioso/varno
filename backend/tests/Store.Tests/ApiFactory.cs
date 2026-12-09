@@ -46,6 +46,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Email:DispatcherEnabled", "false");
         builder.UseSetting("Seed:CustomerEmail", "customer@test.local");
         builder.UseSetting("Seed:CustomerPassword", "test-customer-password");
+        builder.UseSetting("Seed:DemoHistory", "false");
         builder.UseSetting("Payments:Provider", "fake");
         builder.UseSetting("Stripe:WebhookSecret", WebhookSecret);
         builder.UseSetting("Media:Root", MediaRoot);

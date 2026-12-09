@@ -17,7 +17,9 @@ using Store.Api.Features.Health;
 using Store.Api.Features.Media;
 using Store.Api.Features.Orders;
 using Store.Api.Features.Payments;
+using Store.Api.Features.Returns;
 using Store.Api.Features.Reviews;
+using Store.Api.Features.Wishlist;
 using Store.Api.Infrastructure;
 using Store.Api.Infrastructure.Email;
 
@@ -124,6 +126,14 @@ builder.Services.AddScoped<IAdminSummaryService, AdminSummaryService>();
 builder.Services.AddScoped<IAdminProductService, AdminProductService>();
 builder.Services.AddScoped<IAdminOrderService, AdminOrderService>();
 builder.Services.AddScoped<IAdminReviewService, AdminReviewService>();
+builder.Services.AddScoped<IAdminReturnService, AdminReturnService>();
+builder.Services.AddScoped<IShipmentService, ShipmentService>();
+builder.Services.AddScoped<IRefundService, RefundService>();
+builder.Services.AddScoped<IAdminCustomerService, AdminCustomerService>();
+builder.Services.AddScoped<IAdminAnalyticsService, AdminAnalyticsService>();
+builder.Services.AddScoped<IAdminAuditService, AdminAuditService>();
+builder.Services.AddScoped<IWishlistService, WishlistService>();
+builder.Services.AddScoped<IReturnService, ReturnService>();
 builder.Services.AddScoped<ITeamService, TeamService>();
 builder.Services.AddScoped<IAuditLog, AuditLog>();
 builder.Services.AddScoped<IEmailOutbox, EmailOutbox>();
@@ -173,6 +183,8 @@ app.MapCheckout();
 app.MapPayments();
 app.MapOrders();
 app.MapReviews();
+app.MapWishlist();
+app.MapReturns();
 app.MapAdmin();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("E2E"))

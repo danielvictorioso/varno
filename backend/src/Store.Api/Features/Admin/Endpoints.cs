@@ -24,7 +24,6 @@ public static class AdminEndpoints
 
         admin.MapGet("/orders", async (string? status, string? q, string? cursor, int? limit, IAdminOrderService orders, CancellationToken ct) =>
             Results.Ok(await orders.ListAsync(status, q, cursor, limit, ct)));
-        admin.MapGet("/orders/{id:guid}", async (Guid id, IOrderQueryService orders, CancellationToken ct) => Results.Ok(await orders.GetByIdAsync(id, ct)));
         admin.MapPost("/orders/{id:guid}/status", async (Guid id, OrderStatusRequest request, IAdminOrderService orders, CancellationToken ct) =>
             Results.Ok(await orders.TransitionAsync(id, request, ct)));
 
@@ -33,6 +32,7 @@ public static class AdminEndpoints
         admin.MapPatch("/reviews/{id:guid}", async (Guid id, ReviewStatusRequest request, IAdminReviewService reviews, CancellationToken ct) =>
             Results.Ok(await reviews.SetStatusAsync(id, request, ct)));
         admin.MapTeam();
+        admin.MapCare();
         return app;
     }
 

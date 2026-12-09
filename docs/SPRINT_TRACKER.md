@@ -131,8 +131,8 @@ Contract: docs/02-system-design.md section 6.4 and section 7.7.
 - [x] `[BE]` BE-3.3 Email: `mailpit` service, outbox table dispatcher with MailKit, the ten templates
 - [x] `[BE]` BE-3.5 Media: uploads with WebP re-encode, `media-data` volume, `/media` serving and nginx proxy
 - [x] `[BE]` BE-3.4 Catalog: 32-product seed with `lugWidthMm`/`widthMm`, collections (public and admin), related and compare endpoints, featured merchandising
-- [ ] `[BE]` BE-3.6 Customer care: wishlist, shipments and events, returns, refunds (Fake and Stripe), order DTO additions
-- [ ] `[BE]` BE-3.7 Admin data: customers list and detail, analytics, audit endpoint; seeded demo history for the customer
+- [x] `[BE]` BE-3.6 Customer care: wishlist, shipments and events, returns, refunds (Fake and Stripe), order DTO additions
+- [x] `[BE]` BE-3.7 Admin data: customers list and detail, analytics, audit endpoint; seeded demo history for the customer
 
 ### Frontend tickets (`[FE]`, Wave 1)
 
