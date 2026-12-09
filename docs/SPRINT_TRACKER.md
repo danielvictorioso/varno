@@ -71,10 +71,10 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 
 ### Backend tickets (`[BE]`, Wave 1)
 
-- [ ] BE-2.1: Products list search (`q` on `search` tsvector), filters, sort, facets, total.
-- [ ] BE-2.2: Reviews list (summary, viewer eligibility) and create, aggregates in transaction.
-- [ ] BE-2.3: Admin endpoints: summary, products CRUD with variants by sku, stock edit, orders list/detail/status transitions with restock, reviews moderation.
-- [ ] BE-2.4: Hardening pass: rate limits verified, CORS and headers, concurrency on admin stock edits (xmin), integration tests for every new endpoint.
+- [x] BE-2.1: Products list search (`q` on `search` tsvector), filters, sort, facets, total.
+- [x] BE-2.2: Reviews list (summary, viewer eligibility) and create, aggregates in transaction.
+- [x] BE-2.3: Admin endpoints: summary, products CRUD with variants by sku, stock edit, orders list/detail/status transitions with restock, reviews moderation.
+- [x] BE-2.4: Hardening pass: rate limits verified, CORS and headers, concurrency on admin stock edits (xmin), integration tests for every new endpoint.
 
 ### Frontend tickets (`[FE]`, Wave 1)
 
