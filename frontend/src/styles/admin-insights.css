@@ -494,3 +494,23 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+@media (max-width: 479px) {
+  .adm-top__rev {
+    width: 30%;
+    min-width: 88px;
+  }
+  .adm-top th,
+  .adm-top td {
+    padding-left: var(--space-2) !important;
+    padding-right: var(--space-2) !important;
+  }
+}
+.adm-team__role .field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

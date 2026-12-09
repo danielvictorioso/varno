@@ -142,7 +142,7 @@ Contract: docs/02-system-design.md section 6.4 and section 7.7.
 - [x] `[FE]` FE-3.7 Watch complications in the 3D generator (chronograph registers and pushers, GMT hand, moonphase, small seconds, date) and re-rendered stills, so every watch matches its name
 - [x] `[FE]` FE-3.4 Customer care: wishlist hearts and page, order tracking timeline, return request flow and returns list, checkout address picker
 - [x] `[FE]` FE-3.5 Admin: role-aware sidebar, image upload in the product editor, collections editor, featured order, customers, shipments and returns, refunds dialog
-- [ ] `[FE]` FE-3.6 Admin: analytics dashboard (range switch, revenue, orders, AOV, top products, category mix), audit log, team page
+- [x] `[FE]` FE-3.6 Admin: analytics dashboard (range switch, revenue, orders, AOV, top products, category mix), audit log, team page
 
 ### Docs and launch (`[GTM]`)
 
