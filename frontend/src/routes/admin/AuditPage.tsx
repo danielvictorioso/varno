@@ -128,7 +128,7 @@ export function AuditPage() {
           <Input
             label="Actor email"
             type="search"
-            placeholder="name@example.com"
+            placeholder="staff@varno.test"
             value={actor.text}
             onChange={(e) => actor.onChange(e.target.value)}
           />

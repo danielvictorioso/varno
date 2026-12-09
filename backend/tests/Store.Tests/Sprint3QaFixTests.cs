@@ -233,6 +233,10 @@ public sealed class Sprint3QaFixTests(ApiFactory f)
         (await admin.Post($"/api/v1/admin/orders/{shipped.OrderId}/shipment/events", new { status = "in_transit" })).AssertStatus(HttpStatusCode.OK);
         Assert.Equal($"Shipment update on order {shipped.Number}: in transit", await AuditSummary("shipment.event", shipped.OrderId.ToString()));
 
+        var paid = await f.Paid();
+        (await admin.Post($"/api/v1/admin/orders/{paid.OrderId}/status", new { status = "fulfilled" })).AssertStatus(HttpStatusCode.OK);
+        Assert.Equal($"Order {paid.Number} moved from paid to packed", await AuditSummary("order.status", paid.OrderId.ToString()));
+
         var (_, email, user) = await Kit.SignedIn(f);
         var id = user.GetProperty("id").GetString()!;
         (await admin.Post("/api/v1/admin/team", new { email, role = "staff" })).AssertStatus(HttpStatusCode.OK);

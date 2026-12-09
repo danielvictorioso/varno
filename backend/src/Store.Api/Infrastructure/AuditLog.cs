@@ -84,5 +84,11 @@ public static class AuditDiff
 /// <summary>Human wording for audit summaries: statuses without underscores, money as dollars.</summary>
 public static class AuditText
 {
-    public static string Status(string value) => value.Replace('_', ' ');
+    /// <summary>Status words as the admin UI names them (fulfilled reads as packed, pending_payment as awaiting payment).</summary>
+    public static string Status(string value) => value switch
+    {
+        "fulfilled" => "packed",
+        "pending_payment" => "awaiting payment",
+        _ => value.Replace('_', ' '),
+    };
 }
