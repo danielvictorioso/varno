@@ -19,17 +19,17 @@ const TAB_OPTIONS: { value: Filter; label: string }[] = [{ value: "", label: "Al
 function Row({ r, selected, qs, onOpen }: { r: AdminReturn; selected: boolean; qs: string; onOpen: () => void }) {
   return (
     <tr className={selected ? "adm-row--selected" : undefined} aria-selected={selected || undefined} onClick={onOpen}>
-      <th scope="row" className="adm-cell-strong">
+      <th scope="row" className="adm-cell-strong adm-nowrap">
         <Link to={`/admin/returns/${r.id}${qs ? `?${qs}` : ""}`} className="adm-link tabular" aria-current={selected ? "true" : undefined} onClick={(e) => e.stopPropagation()}>
           {r.number}
         </Link>
       </th>
       <td className="tabular adm-nowrap">{r.orderNumber}</td>
-      <td>
+      <td className="adm-col-opt">
         <span className="adm-cell-wrap">{r.email}</span>
       </td>
-      <td>{RETURN_REASON_LABEL[r.reason] ?? titleCase(r.reason)}</td>
-      <td className="adm-nowrap">{formatDate(r.createdAt)}</td>
+      <td className="adm-col-opt">{RETURN_REASON_LABEL[r.reason] ?? titleCase(r.reason)}</td>
+      <td className="adm-nowrap adm-col-opt">{formatDate(r.createdAt)}</td>
       <td>
         <StatusTag status={r.status} />
       </td>
@@ -73,9 +73,9 @@ function ReturnList({ selectedId }: { selectedId: string | undefined }) {
               <tr>
                 <th scope="col">Return</th>
                 <th scope="col">Order</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Reason</th>
-                <th scope="col">Requested</th>
+                <th scope="col" className="adm-col-opt">Customer</th>
+                <th scope="col" className="adm-col-opt">Reason</th>
+                <th scope="col" className="adm-col-opt">Requested</th>
                 <th scope="col">Status</th>
                 <th scope="col" className="adm-num">
                   Value

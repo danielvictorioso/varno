@@ -64,7 +64,7 @@ export function CollectionsPage() {
                       <span className="adm-cell-wrap">{c.title}</span>
                     </Link>
                   </th>
-                  <td className="adm-sku">{c.slug}</td>
+                  <td className="adm-muted">{c.slug}</td>
                   <td>
                     <StatusTag status={c.status} />
                   </td>

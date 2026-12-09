@@ -19,10 +19,10 @@ function Row({ c, selected, onOpen }: { c: AdminCustomerRow; selected: boolean; 
         </Link>
         <span className="adm-sku adm-cell-wrap">{c.email}</span>
       </th>
-      <td className="adm-nowrap">{formatDate(c.createdAt)}</td>
+      <td className="adm-nowrap adm-col-opt">{formatDate(c.createdAt)}</td>
       <td className="adm-num tabular">{c.ordersCount}</td>
       <td className="adm-num tabular">{formatMoney(c.totalSpentCents)}</td>
-      <td className="adm-nowrap">{c.lastOrderAt ? formatDate(c.lastOrderAt) : <span className="adm-muted">Never</span>}</td>
+      <td className="adm-nowrap adm-col-opt">{c.lastOrderAt ? formatDate(c.lastOrderAt) : <span className="adm-muted">Never</span>}</td>
     </tr>
   );
 }
@@ -68,14 +68,14 @@ function CustomerList({ selectedId }: { selectedId: string | undefined }) {
             <thead>
               <tr>
                 <th scope="col">Customer</th>
-                <th scope="col">Joined</th>
+                <th scope="col" className="adm-col-opt">Joined</th>
                 <th scope="col" className="adm-num">
                   Orders
                 </th>
                 <th scope="col" className="adm-num">
                   Spent
                 </th>
-                <th scope="col">Last order</th>
+                <th scope="col" className="adm-col-opt">Last order</th>
               </tr>
             </thead>
             <tbody>
@@ -141,7 +141,7 @@ export function CustomerDetail({ id, panel }: { id: string; panel: boolean }) {
         <p className="adm-muted adm-cell-wrap">{customer.email}</p>
         {customer.deleted ? <p className="adm-muted">This account was deleted by the customer.</p> : null}
       </header>
-      <dl className="adm-facts">
+      <dl className="adm-facts adm-facts--tight">
         <div>
           <dt>Joined</dt>
           <dd>{formatDate(customer.createdAt)}</dd>
