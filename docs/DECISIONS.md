@@ -18,6 +18,8 @@ Phase 5 (Retro Sync) distills these into `~/.claude/PLAYBOOK.md`.
 | D-011 | 2026-12-09 | Checkout Idempotency-Key replays stored 4xx too; the client generates a fresh key after any 4xx | Replay 2xx only | Standard replay semantics; the client owns retry intent | Brain |
 | D-012 | 2026-12-09 | Sprint 1 P2 findings moved to Sprint 2 ticket FE-2.6 (render craft for the leather roll and bracelet, cart grid fill, minor copy) after three render rounds | A fourth render round in Sprint 1 | Studio rule: stop after 3 rounds on one issue; watches meet the bar | Brain |
 | D-013 | 2026-12-09 | Admin product edits use optimistic concurrency via `ETag`/`If-Match` on the row `xmin`, new error code `concurrent_edit` (409); search with `q` and no `sort` orders by text rank | Version field in the body; last write wins | The contract required a 409 on concurrent edit but gave the client no way to send a version | Brain |
+| D-014 | 2026-12-09 | The 250 KB gzip budget applies to the shared 3D viewer chunk (246 KB); the home hero's GSAP + ScrollTrigger chunk (45 KB) is a separate lazy chunk loaded only on home after first paint | Drop GSAP and scrub the scene with a scroll listener | Spec 7.3 assigns the hero scroll to GSAP; it does not block LCP since the hero shows the still first | Brain |
+| D-015 | 2026-12-09 | Admin renders outside the storefront shell through an early return in `App.tsx` for `/admin*`, in its own lazy chunk (16 KB gzip) | A nested route inside the shell | Admin has its own sidebar layout; keeps the shell and its cart queries off admin pages | Brain |
 
 ## Retro Notes
 
