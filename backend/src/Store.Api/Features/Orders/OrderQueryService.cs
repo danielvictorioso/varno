@@ -80,7 +80,7 @@ public sealed class OrderQueryService(StoreDbContext db) : IOrderQueryService
                         ?? images.FirstOrDefault(x => x.ProductId == i.ProductId);
             return new OrderItemDto(
                 slugs.GetValueOrDefault(i.ProductId, string.Empty), i.ProductName, i.VariantName, i.Sku,
-                image is null ? new ImageDto(string.Empty, i.ProductName, null) : new ImageDto(image.Url, image.Alt, image.VariantId),
+                image is null ? null : new ImageDto(image.Url, image.Alt, image.VariantId),
                 i.UnitPriceCents, i.Quantity, i.LineTotalCents);
         }).ToList();
 

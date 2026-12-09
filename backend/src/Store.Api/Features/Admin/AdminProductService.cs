@@ -82,7 +82,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         var items = rows.Take(take).Select(r => new AdminProductCardDto(
             r.Id, r.Slug, r.Name, r.Tagline, r.Kind, new CategoryDto(r.CategoryId, r.CategorySlug, r.CategoryName),
             r.FromPrice ?? 0, r.CompareAt,
-            r.Image is null ? new ImageDto(string.Empty, r.Name, null) : new ImageDto(r.Image.Url, r.Image.Alt, r.Image.VariantId),
+            r.Image is null ? null : new ImageDto(r.Image.Url, r.Image.Alt, r.Image.VariantId),
             r.RatingAvg, r.RatingCount, r.InStock, r.Status, r.VariantCount, r.StockTotal)).ToList();
         string? next = null;
         if (rows.Count > take)
@@ -123,7 +123,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         return new AdminProductDetailDto(
             p.Id, p.Slug, p.Name, p.Tagline, p.Kind, new CategoryDto(p.Category.Id, p.Category.Slug, p.Category.Name),
             cheapest?.PriceCents ?? 0, cheapest?.CompareAtCents,
-            images.Count > 0 ? new ImageDto(images[0].Url, images[0].Alt, images[0].VariantId) : new ImageDto(string.Empty, p.Name, null),
+            images.Count > 0 ? new ImageDto(images[0].Url, images[0].Alt, images[0].VariantId) : null,
             p.RatingAvg, p.RatingCount, active.Any(v => v.StockOnHand - v.StockReserved > 0),
             p.Description, JsonDocs.Parse(p.Specs), JsonDocs.Parse(p.Model), variants, images, p.Status, p.FeaturedRank);
     }
@@ -376,6 +376,10 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
 
         CheckJsonObject(v, r.Specs, "specs");
         CheckJsonObject(v, r.Model, "model");
+        if (r.Specs is { ValueKind: JsonValueKind.Object } specs && specs.TryGetProperty("caseSizeMm", out _))
+        {
+            v.Require(r.Kind == "watch", "specs.caseSizeMm", "is only allowed on watches");
+        }
         if (r.Model is { ValueKind: JsonValueKind.Object } model && r.Kind is not null)
         {
             var type = model.TryGetProperty("type", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
