@@ -17,7 +17,7 @@ public static class AuthEndpoints
         return app;
     }
 
-    private static async Task<UserDto> ToDto(UserManager<AppUser> users, AppUser user) =>
+    internal static async Task<UserDto> ToDto(UserManager<AppUser> users, AppUser user) =>
         new(user.Id, user.Email ?? string.Empty, user.DisplayName, [.. (await users.GetRolesAsync(user)).Order()]);
 
     private static async Task<IResult> Register(RegisterRequest request, UserManager<AppUser> users, SignInManager<AppUser> signIn, ICartService carts)
@@ -58,7 +58,7 @@ public static class AuthEndpoints
             .Require(!string.IsNullOrEmpty(request.Password), "password", "is required").ThrowIfInvalid();
 
         var user = await users.FindByEmailAsync(request.Email!.Trim());
-        if (user is null)
+        if (user is null || user.DeletedAt is not null)
         {
             throw new ApiException(ProblemCodes.InvalidCredentials);
         }

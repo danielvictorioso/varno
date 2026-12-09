@@ -52,7 +52,7 @@ public static class EmailTemplates
     {
         var url = $"{site}/orders/{Uri.EscapeDataString(Str(p, "number"))}";
         var token = Str(p, "accessToken");
-        return token.Length > 0 ? $"{url}?token={Uri.EscapeDataString(token)}" : url;
+        return token.Length > 0 ? $"{url}?t={Uri.EscapeDataString(token)}" : url;
     }
 
     private static Body OrderPlaced(JsonElement p, string site)

@@ -6,12 +6,14 @@ using Store.Api.Cli;
 using Store.Api.Data;
 using Store.Api.Data.Seed;
 using Store.Api.Domain;
+using Store.Api.Features.Account;
 using Store.Api.Features.Admin;
 using Store.Api.Features.Auth;
 using Store.Api.Features.Cart;
 using Store.Api.Features.Catalog;
 using Store.Api.Features.Checkout;
 using Store.Api.Features.Health;
+using Store.Api.Features.Media;
 using Store.Api.Features.Orders;
 using Store.Api.Features.Payments;
 using Store.Api.Features.Reviews;
@@ -64,8 +66,12 @@ builder.Services
     .AddRoles<AppRole>()
     .AddEntityFrameworkStores<StoreDbContext>()
     .AddSignInManager()
+    .AddDefaultTokenProviders()
     .AddPasswordValidator<PasswordPolicy>();
 
+// Revoked sessions and soft-deleted users fail on their very next request, and email-change tokens last 24 hours.
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
+builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(24));
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
 builder.Services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
     .Configure<IHostEnvironment>((o, env) =>
@@ -104,6 +110,8 @@ builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((o, config)
 builder.Services.AddStoreRateLimiting();
 builder.Services.AddHttpContextAccessor();
 
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IMediaService, MediaService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
@@ -154,6 +162,8 @@ app.UseAuthorization();
 
 app.MapHealth();
 app.MapAuth();
+app.MapAccount();
+app.MapMedia();
 app.MapCatalog();
 app.MapCart();
 app.MapCheckout();
