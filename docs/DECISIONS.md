@@ -17,6 +17,7 @@ Phase 5 (Retro Sync) distills these into `~/.claude/PLAYBOOK.md`.
 | D-010 | 2026-12-09 | Forwarded headers trusted only from the `web` proxy (resolved by DNS) plus configured CIDRs; api port bound to 127.0.0.1; no fixed compose subnet | Trust all proxies; own-subnet trust; fixed compose IP | QA showed XFF spoofing bypassed per-IP rate limits, and own-subnet trust still admitted the Docker bridge gateway; a fixed subnet collides with the gate's second compose project | Brain |
 | D-011 | 2026-12-09 | Checkout Idempotency-Key replays stored 4xx too; the client generates a fresh key after any 4xx | Replay 2xx only | Standard replay semantics; the client owns retry intent | Brain |
 | D-012 | 2026-12-09 | Sprint 1 P2 findings moved to Sprint 2 ticket FE-2.6 (render craft for the leather roll and bracelet, cart grid fill, minor copy) after three render rounds | A fourth render round in Sprint 1 | Studio rule: stop after 3 rounds on one issue; watches meet the bar | Brain |
+| D-013 | 2026-12-09 | Admin product edits use optimistic concurrency via `ETag`/`If-Match` on the row `xmin`, new error code `concurrent_edit` (409); search with `q` and no `sort` orders by text rank | Version field in the body; last write wins | The contract required a 409 on concurrent edit but gave the client no way to send a version | Brain |
 
 ## Retro Notes
 
