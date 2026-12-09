@@ -187,7 +187,12 @@ public sealed class ProblemMiddleware(RequestDelegate next, ILogger<ProblemMiddl
                     await ProblemFactory.WriteAsync(http, api.Code, api.Message, api.Errors, api.Status);
                     break;
                 case BadHttpRequestException bad:
-                    var code = bad.StatusCode == 415 ? ProblemCodes.UnsupportedMediaType : ProblemCodes.ValidationFailed;
+                    var code = bad.StatusCode switch
+                    {
+                        415 => ProblemCodes.UnsupportedMediaType,
+                        413 => ProblemCodes.PayloadTooLarge,
+                        _ => ProblemCodes.ValidationFailed,
+                    };
                     await ProblemFactory.WriteAsync(http, code, "The request body or parameters could not be read.",
                         [new ProblemError("body", "is missing or not valid JSON")]);
                     break;

@@ -460,8 +460,8 @@ public sealed partial class AdminProductService(StoreDbContext db, IAuditLog aud
             }
 
             var url = images[i].Url?.Trim();
-            v.Require(url is { Length: > 0 and <= 400 } && (url.StartsWith("/renders/", StringComparison.Ordinal) || url.StartsWith("https://", StringComparison.Ordinal)),
-                    $"images[{i}].url", "must start with /renders/ or https:// (up to 400 characters)")
+            v.Require(url is { Length: > 0 and <= 400 } && (url.StartsWith("/renders/", StringComparison.Ordinal) || url.StartsWith("/media/", StringComparison.Ordinal) || url.StartsWith("https://", StringComparison.Ordinal)),
+                    $"images[{i}].url", "must start with /renders/, /media/ or https:// (up to 400 characters)")
                 .Require((images[i].Alt?.Length ?? 0) <= 200, $"images[{i}].alt", "must be at most 200 characters")
                 .Require(images[i].VariantSku is null or "" || seen.Contains(images[i].VariantSku!.Trim()), $"images[{i}].variantSku", "must match a variant sku in this request");
         }

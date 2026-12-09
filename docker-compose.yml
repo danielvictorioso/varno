@@ -49,6 +49,8 @@ services:
       Email__Port: "1025"
       Email__From: ${EMAIL__FROM:-Varno <hello@varno.test>}
       ForwardedHeaders__TrustedProxyHosts__0: web
+    volumes:
+      - media-data:/app/media
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:
@@ -86,3 +88,4 @@ services:
 
 volumes:
   db-data:
+  media-data:
