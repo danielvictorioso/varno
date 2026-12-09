@@ -329,6 +329,7 @@
 @media (min-width: 1280px) {
   .sort__select {
     flex: none;
+    width: 200px;
     min-width: 200px;
   }
 }
