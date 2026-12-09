@@ -1,0 +1,31 @@
+<template>
+  <style>
+@font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-style:normal;}
+
+#root{position:absolute;inset:0;background:#1A1F27;font-family:'Archivo',sans-serif;overflow:hidden}
+#wrap{position:absolute;inset:0}
+.frame{position:absolute;top:36px;height:880px;border-radius:14px;overflow:hidden;background:#F2F3F1;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;left:96px;right:96px;top:949px;height:72px;display:flex;align-items:center;justify-content:center;color:#F2F3F1;font-size:60px;line-height:72px;font-weight:600;letter-spacing:-0.012em;white-space:nowrap}
+.track{position:absolute;top:928px;height:4px;background:rgba(242,243,241,.14);border-radius:2px;overflow:hidden}
+.track i{position:absolute;inset:0;background:#E4571E;transform-origin:0 50%;transform:scaleX(0)}
+
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="wrap">
+      <div class="frame" style="left:178px;width:1564px">
+        <video id="s05-v" class="clip" data-start="0" data-duration="7" src="assets/captures/b05.mp4" muted playsinline></video>
+      </div>
+      <div class="track" style="left:178px;width:1564px"><i id="s05-bar"></i></div>
+      <div id="s05-cap" class="cap">Turn it. Light it.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    
+    tl.fromTo("#s05-cap",{opacity:0,y:24},{opacity:1,y:0,duration:0.18,ease:"power3.out"},0.2);
+    
+    tl.fromTo("#s05-bar",{scaleX:0},{scaleX:1,duration:6.9,ease:"none"},0.05);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>
