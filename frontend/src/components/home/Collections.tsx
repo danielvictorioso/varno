@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useProductSearch } from "@/api/hooks";
 import type { ListingFilters } from "@/api/types";
 import { Button } from "@/components/primitives/Button";
+import { Rail } from "@/components/primitives/Rail";
 import { ProductCardSkeleton, ProductCardView } from "@/components/product/ProductCard";
 import { toSearchParams } from "@/lib/listingParams";
 
@@ -34,32 +36,40 @@ function Row({ row }: { row: (typeof ROWS)[number] }) {
   const total = q.data?.pages[0]?.total;
   const href = `/search?${toSearchParams(row.filters).toString()}`;
   if (q.isSuccess && items.length === 0) return null;
-  return (
-    <section className="collection" aria-labelledby={`col-${row.key}`}>
-      <div className="collection__head">
-        <div>
-          <h2 className="collection__title" id={`col-${row.key}`}>
-            {row.title}
-          </h2>
-          <p className="collection__copy">{row.copy}</p>
-        </div>
+  const head = (controls: ReactNode) => (
+    <div className="collection__head">
+      <div>
+        <h2 className="collection__title" id={`col-${row.key}`}>
+          {row.title}
+        </h2>
+        <p className="collection__copy">{row.copy}</p>
+      </div>
+      <div className="collection__side">
         <Link to={href} className="collection__all">
           {total !== undefined ? `See all ${total}` : "See all"}
         </Link>
+        {controls}
       </div>
+    </div>
+  );
+  return (
+    <section className="collection">
       {q.isError ? (
-        <div className="collection__error" role="alert">
-          <p>Couldn&rsquo;t load this row.</p>
-          <Button variant="secondary" size="sm" loading={q.isFetching} onClick={() => void q.refetch()}>
-            Retry
-          </Button>
-        </div>
+        <>
+          {head(null)}
+          <div className="collection__error" role="alert">
+            <p>Couldn&rsquo;t load this row.</p>
+            <Button variant="secondary" size="sm" loading={q.isFetching} onClick={() => void q.refetch()}>
+              Retry
+            </Button>
+          </div>
+        </>
       ) : (
-      <ul className="collection__row">
-        {q.isPending
-          ? Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)
-          : items.map((p, i) => <ProductCardView key={p.id} product={p} index={i} />)}
-      </ul>
+        <Rail label={row.title} itemKey={q.isPending ? "pending" : items.length} head={head}>
+          {q.isPending
+            ? Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)
+            : items.map((p, i) => <ProductCardView key={p.id} product={p} index={i} />)}
+        </Rail>
       )}
     </section>
   );

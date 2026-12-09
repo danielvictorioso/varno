@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
@@ -47,7 +48,7 @@ function Summary({ shipping, total }: { shipping: number; total: number }) {
         <ul className="mini-lines">
           {c.lines.map((l) => (
             <li key={l.id}>
-              <img src={l.image.url} alt="" width={48} height={60} />
+              <ProductImage src={l.image?.url} alt="" name={l.productName} width={48} height={60} />
               <span className="mini-lines__name">
                 <span className="clamp-2" title={l.productName}>
                   {l.productName}

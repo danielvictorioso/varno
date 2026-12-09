@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { useMe, useOrder, useOrders } from "@/api/hooks";
 import { ApiError } from "@/api/errors";
@@ -102,7 +103,7 @@ export function OrderBody({ order }: { order: Order }) {
         {order.items.map((it) => (
           <li key={it.sku} className="line line--static">
             <Link to={`/p/${it.productSlug}`} className="line__img">
-              <img src={it.image.url} alt={it.image.alt} width={72} height={90} loading="lazy" />
+              <ProductImage src={it.image?.url} alt={it.image?.alt ?? it.productName} name={it.productName} width={72} height={90} loading="lazy" />
             </Link>
             <div className="line__body">
               <p className="line__name clamp-2" title={it.productName}>

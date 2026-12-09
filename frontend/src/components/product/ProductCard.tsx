@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import type { ProductCard as Card } from "@/api/types";
 import { Icon } from "@/components/primitives/Icon";
 import { Skeleton } from "@/components/primitives/Skeleton";
+import { ProductImage } from "@/components/product/ProductImage";
 import { formatMoney } from "@/lib/format";
 
 export function ProductCardView({ product, index = 0, reveal = false, wide = false }: { product: Card; index?: number; reveal?: boolean; wide?: boolean }) {
@@ -16,7 +17,7 @@ export function ProductCardView({ product, index = 0, reveal = false, wide = fal
     <li className={`card${wide ? " card--wide" : ""}${shouldReveal ? " card--reveal" : ""}`} style={shouldReveal ? ({ "--i": index } as CSSProperties) : undefined}>
       <Link to={`/p/${product.slug}`} className="card__link" aria-label={`${product.name}, from ${formatMoney(product.fromPriceCents)}${ratedLabel}`}>
         <motion.div className="card__media" layoutId={`media-${product.slug}`} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
-          <img src={product.image.url} alt={product.image.alt} width={800} height={1000} loading={index < 4 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
+          <ProductImage src={product.image?.url} alt={product.image?.alt ?? product.name} kind={product.kind} name={product.name} width={800} height={1000} loading={index < 4 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
           {!product.inStock ? <span className="card__flag">Sold out</span> : null}
         </motion.div>
         <div className="card__text">

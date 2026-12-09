@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -32,7 +33,7 @@ function Line({ line, onNavigate }: { line: CartLine; onNavigate?: () => void })
   return (
     <motion.li className="line" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
       <Link to={`/p/${line.productSlug}`} className="line__img" onClick={onNavigate} aria-label={line.productName}>
-        <img src={line.image.url} alt={line.image.alt} width={72} height={90} loading="lazy" />
+        <ProductImage src={line.image?.url} alt={line.image?.alt ?? line.productName} name={line.productName} width={72} height={90} loading="lazy" />
       </Link>
       <div className="line__body">
         <Link to={`/p/${line.productSlug}`} className="line__name clamp-2" title={line.productName} onClick={onNavigate}>

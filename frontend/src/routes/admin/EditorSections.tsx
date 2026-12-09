@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { lazy, Suspense, useId, useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { StatusTag } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
@@ -103,7 +104,7 @@ export function MediaSection({ form, setForm, errors, clear }: SectionProps) {
               </Select>
             </div>
             <div className="adm-row__side">
-              {im.url ? <img className="adm-thumb adm-thumb--lg" src={im.url} alt="" width={48} height={60} /> : null}
+              {im.url ? <ProductImage className="adm-thumb adm-thumb--lg" src={im.url} alt="" width={48} height={60} /> : null}
               <Button variant="destructive" size="sm" aria-label={`Remove image ${i + 1}`} onClick={() => setForm((f) => ({ ...f, images: f.images.filter((x) => x.key !== im.key) }))}>
                 Remove
               </Button>
