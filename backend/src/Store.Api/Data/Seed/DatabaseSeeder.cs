@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Store.Api.Domain;
@@ -126,6 +127,60 @@ public static class DatabaseSeeder
             }
 
             db.Products.Add(product);
+        }
+
+        await BackfillFitSpecsAsync(db, ct);
+        await db.SaveChangesAsync(ct);
+        await SeedCollectionsAsync(db, ct);
+    }
+
+    /// <summary>Databases seeded before Sprint 3 lack lugWidthMm and widthMm on the original products; add them without touching other spec keys.</summary>
+    private static async Task BackfillFitSpecsAsync(StoreDbContext db, CancellationToken ct)
+    {
+        var seeds = CatalogData.Products.ToDictionary(p => p.Slug);
+        var slugs = seeds.Keys.ToArray();
+        var rows = await db.Products.Where(p => slugs.Contains(p.Slug) &&(p.Kind == "watch" || p.Kind == "strap")).ToListAsync(ct);
+        foreach (var product in rows)
+        {
+            var key = product.Kind == "watch" ? "lugWidthMm" : "widthMm";
+            var specs = JsonNode.Parse(product.Specs) as JsonObject ?? [];
+            if (specs.ContainsKey(key))
+            {
+                continue;
+            }
+
+            var wanted = JsonSerializer.SerializeToNode(seeds[product.Slug].Specs, Json) as JsonObject;
+            if (wanted?[key] is { } value)
+            {
+                specs[key] = value.DeepClone();
+                product.Specs = specs.ToJsonString(Json);
+            }
+        }
+    }
+
+    private static async Task SeedCollectionsAsync(StoreDbContext db, CancellationToken ct)
+    {
+        var have = (await db.Collections.Select(c => c.Slug).ToListAsync(ct)).ToHashSet();
+        var products = await db.Products.ToDictionaryAsync(p => p.Slug, p => p.Id, ct);
+        foreach (var seed in CatalogData.Collections.Where(c => !have.Contains(c.Slug)))
+        {
+            var collection = new Collection
+            {
+                Slug = seed.Slug,
+                Title = seed.Title,
+                Dek = seed.Dek,
+                Story = string.Join("\n\n", seed.Story),
+                HeroProductId = products[seed.HeroSlug],
+                Status = CollectionStatus.Published,
+                SortOrder = seed.SortOrder,
+            };
+            var position = 0;
+            foreach (var slug in seed.ProductSlugs)
+            {
+                collection.Products.Add(new CollectionProduct { ProductId = products[slug], Position = position++ });
+            }
+
+            db.Collections.Add(collection);
         }
 
         await db.SaveChangesAsync(ct);
