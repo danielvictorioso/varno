@@ -17,7 +17,7 @@
   font-weight: 500;
 }
 @media (min-width: 1280px) {
-  .adm-side {
+  .adm-side__in {
     overflow-y: auto;
   }
   .adm-side .adm-nav__link {

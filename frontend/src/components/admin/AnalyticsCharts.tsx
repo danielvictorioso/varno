@@ -274,8 +274,12 @@ export function TopProductsTable({ rows }: { rows: TopProduct[] }) {
               </th>
               <td className="adm-num tabular">{r.units}</td>
               <td className="adm-num adm-top__rev tabular">
-                <span className="adm-top__bar" style={{ width: `${Math.max(2, (r.cents / best) * 100)}%` }} aria-hidden="true" />
-                <span className="adm-top__val">{formatMoney(r.cents)}</span>
+                <div className="adm-top__cell">
+                  <span className="adm-top__track" aria-hidden="true">
+                    <span className="adm-top__bar" style={{ width: `${Math.max(2, (r.cents / best) * 100)}%` }} />
+                  </span>
+                  <span className="adm-top__val">{formatMoney(r.cents)}</span>
+                </div>
               </td>
             </tr>
           ))}

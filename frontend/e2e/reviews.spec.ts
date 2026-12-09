@@ -25,7 +25,9 @@ test("a signed-in non-buyer sees the buyers-only line, a buyer can post and see 
   await expect(reviews.getByText("Reviews are open to customers who bought this piece")).toBeVisible();
   await expect(reviews.getByRole("button", { name: "Write a review" })).toHaveCount(0);
 
+  const added = page.waitForResponse((r) => r.url().includes("/cart/items") && r.request().method() === "POST" && r.ok());
   await page.locator(".pdp__cta").getByRole("button", { name: "Add to cart" }).click();
+  await added;
   await page.keyboard.press("Escape");
   await page.goto("/checkout");
   await page.getByLabel("Full name").fill("Review Tester");

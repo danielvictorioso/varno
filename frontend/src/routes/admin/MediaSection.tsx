@@ -75,10 +75,13 @@ export function MediaSection({ form, setForm, errors, clear }: SectionProps) {
       setUploads((u) => u.map((x) => (x.id === id ? { ...x, progress: 0, error: null } : x)));
       uploadImage(file, (p) => setUploads((u) => u.map((x) => (x.id === id ? { ...x, progress: p } : x)))).then(
         (r) => {
-          setUploads((u) => u.filter((x) => x.id !== id));
+          // A success settles the panel: drop this upload and any stale failure.
+          setUploads((u) => u.filter((x) => x.id !== id && x.error === null));
           setForm((f) => ({ ...f, images: [...f.images, { key: newKey(), url: r.url, alt: "", variantSku: "" }] }));
         },
-        (e: unknown) => setUploads((u) => u.map((x) => (x.id === id ? { ...x, error: uploadErrorMessage(e) } : x))),
+        // At most one error is shown: the newest replaces any earlier failed upload.
+        (e: unknown) =>
+          setUploads((u) => u.filter((x) => x.id === id || x.error === null).map((x) => (x.id === id ? { ...x, error: uploadErrorMessage(e) } : x))),
       );
     },
     [setForm],

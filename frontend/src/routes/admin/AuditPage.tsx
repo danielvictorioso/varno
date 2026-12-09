@@ -4,11 +4,25 @@ import { useAuditLog, type AuditEntry } from "@/api/adminInsights";
 import { ENTITY_TYPES, changeText, entityLink, formatClock, groupByDay } from "@/components/admin/insights";
 import { EmptyState, ErrorState, PageHead, RowSkeleton, ShowMore } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
-import { Select } from "@/components/primitives/Field";
+import { Input, Select } from "@/components/primitives/Field";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { useUrlEnum, useUrlSearch } from "@/routes/admin/useUrlFilters";
 
 const TYPE_VALUES = ["", ...ENTITY_TYPES.map((t) => t.value)] as const;
+
+/** Array values (e.g. roles) read as a list, one item per line. */
+function ChangeValue({ v }: { v: unknown }) {
+  if (Array.isArray(v) && v.length > 0) {
+    return (
+      <ul className="adm-diff__list">
+        {v.map((item, i) => (
+          <li key={i}>{changeText(item)}</li>
+        ))}
+      </ul>
+    );
+  }
+  return <>{Array.isArray(v) ? "none" : changeText(v)}</>;
+}
 
 function Changes({ changes }: { changes: NonNullable<AuditEntry["changes"]> }) {
   const fields = Object.entries(changes);
@@ -25,10 +39,10 @@ function Changes({ changes }: { changes: NonNullable<AuditEntry["changes"]> }) {
             {field}
           </span>
           <del className="adm-diff__before" role="cell">
-            {changeText(pair[0])}
+            <ChangeValue v={pair[0]} />
           </del>
           <span className="adm-diff__after" role="cell">
-            {changeText(pair[1])}
+            <ChangeValue v={pair[1]} />
           </span>
         </div>
       ))}
@@ -91,14 +105,15 @@ export function AuditPage() {
     <>
       <PageHead title="Audit log" lede="Every change made in the admin, newest first." />
       <div className="adm-toolbar">
-        <input
-          className="input adm-search"
-          type="search"
-          aria-label="Search the audit log"
-          placeholder="Search summaries"
-          value={search.text}
-          onChange={(e) => search.onChange(e.target.value)}
-        />
+        <div className="adm-toolbar__search">
+          <Input
+            label="Search"
+            type="search"
+            placeholder="Search summaries"
+            value={search.text}
+            onChange={(e) => search.onChange(e.target.value)}
+          />
+        </div>
         <div className="adm-toolbar__select">
           <Select label="Type" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">All types</option>
@@ -109,14 +124,15 @@ export function AuditPage() {
             ))}
           </Select>
         </div>
-        <input
-          className="input adm-search"
-          type="search"
-          aria-label="Filter by actor"
-          placeholder="Actor email"
-          value={actor.text}
-          onChange={(e) => actor.onChange(e.target.value)}
-        />
+        <div className="adm-toolbar__search">
+          <Input
+            label="Actor email"
+            type="search"
+            placeholder="name@example.com"
+            value={actor.text}
+            onChange={(e) => actor.onChange(e.target.value)}
+          />
+        </div>
       </div>
       {list.isPending ? <RowSkeleton rows={8} cols={3} /> : null}
       {list.isError && rows.length === 0 ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : null}

@@ -103,7 +103,7 @@ public sealed class TeamService(StoreDbContext db, UserManager<AppUser> users, R
             var action = granting ? "role.grant" : "role.revoke";
             var dropped = before.Contains(Roles.Admin) ? Roles.Admin : Roles.Staff;
             var summary = granting ? $"Granted {role} to {user.Email}" : $"Removed {dropped} from {user.Email}";
-            var changes = new Dictionary<string, object?[]> { ["roles"] = [string.Join(',', before), string.Join(',', after)] };
+            var changes = new Dictionary<string, object?[]> { ["roles"] = [before, after] };
             if (actor is null)
             {
                 await audit.WriteAsync(action, "user", user.Id.ToString(), summary, changes, ct);

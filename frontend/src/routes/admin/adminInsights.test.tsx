@@ -71,7 +71,7 @@ describe("kpiDelta", () => {
   });
 
   it("has no percentage without a previous figure, and treats a rounded zero as flat", () => {
-    expect(kpiDelta("orders", 5, 0)).toMatchObject({ text: "New", tone: "none", arrow: null });
+    expect(kpiDelta("orders", 5, 0)).toMatchObject({ text: "None in the previous period", tone: "none", arrow: null });
     expect(kpiDelta("orders", 0, 0)).toMatchObject({ text: "No change", tone: "none", arrow: null });
     expect(kpiDelta("orders", 100001, 100000)).toMatchObject({ text: "0.0%", tone: "flat", arrow: null });
   });
@@ -164,6 +164,22 @@ describe("audit log", () => {
     const before = screen.getByText("draft");
     expect(before.tagName).toBe("DEL");
     expect(screen.getByText("active")).toBeInTheDocument();
+  });
+
+  it("renders array changes such as roles as a list, never a joined string", async () => {
+    const items = [entry("r", "2026-12-09T15:00:00", { entityType: "user", changes: { roles: [["customer"], ["customer", "staff"]] }, summary: "Granted staff to x.z" })];
+    fetchMock.mockImplementation(async () => json({ items, nextCursor: null }));
+    wrap(<AuditPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Show changes" }));
+    expect(within(screen.getByRole("table", { name: "Changes" })).getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.queryByText("customer,staff")).not.toBeInTheDocument();
+    expect(screen.getByText("staff")).toBeInTheDocument();
+  });
+
+  it("labels all three audit filters", async () => {
+    fetchMock.mockImplementation(async () => json({ items: [], nextCursor: null }));
+    wrap(<AuditPage />);
+    for (const l of ["Search", "Type", "Actor email"]) expect(await screen.findByLabelText(l)).toBeInTheDocument();
   });
 
   it("shows the filtered empty state", async () => {

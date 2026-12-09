@@ -47,10 +47,12 @@ function Shell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <aside className="adm-side">
+        <div className="adm-side__in">
         <Link to="/admin" className="adm-brand">
           Varno <span className="adm-brand__tag">Admin</span>
         </Link>
         <Nav />
+        </div>
       </aside>
       <header className="adm-bar">
         <button type="button" className="icon-btn" aria-label="Open admin menu" onClick={() => setMenu(true)}>

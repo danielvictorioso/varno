@@ -98,9 +98,12 @@ export function SummaryPage() {
             <RevenueChart data={s.revenueByDay} />
           </section>
           <section className="adm-section" aria-labelledby="status-h">
-            <h2 className="adm-h2" id="status-h">
-              Orders by status
-            </h2>
+            <div className="adm-section__titles">
+              <h2 className="adm-h2" id="status-h">
+                Orders by status
+              </h2>
+              <p className="adm-muted adm-section__sub">All orders</p>
+            </div>
             <StatusBar counts={s.ordersByStatus} />
           </section>
           <section className="adm-section" aria-labelledby="low-h">
