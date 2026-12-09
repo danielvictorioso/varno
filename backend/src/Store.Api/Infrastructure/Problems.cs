@@ -26,6 +26,7 @@ public static class ProblemCodes
     public const string OutOfStock = "out_of_stock";
     public const string PriceChanged = "price_changed";
     public const string ReviewExists = "review_exists";
+    public const string ConcurrentEdit = "concurrent_edit";
     public const string InvalidStatusTransition = "invalid_status_transition";
     public const string ReservationExpired = "reservation_expired";
     public const string CartLimit = "cart_limit";
@@ -54,6 +55,7 @@ public static class ProblemCodes
             [OutOfStock] = (409, "Not enough stock"),
             [PriceChanged] = (409, "A price changed"),
             [ReviewExists] = (409, "You already reviewed this product"),
+            [ConcurrentEdit] = (409, "Someone saved this first"),
             [InvalidStatusTransition] = (409, "That status change is not allowed"),
             [ReservationExpired] = (410, "The reservation expired"),
             [CartLimit] = (422, "Cart limit exceeded"),
@@ -82,11 +84,14 @@ public static class ProblemCodes
 }
 
 /// <summary>Thrown anywhere in a request to produce the matching problem response.</summary>
-public sealed class ApiException(string code, string? detail = null, IReadOnlyList<ProblemError>? errors = null)
+public sealed class ApiException(string code, string? detail = null, IReadOnlyList<ProblemError>? errors = null, int? status = null)
     : Exception(detail ?? ProblemCodes.Catalog[code].Title)
 {
     public string Code { get; } = code;
     public IReadOnlyList<ProblemError>? Errors { get; } = errors;
+
+    /// <summary>Overrides the catalog status (validation_failed is 409 for a duplicate slug or sku).</summary>
+    public int? Status { get; } = status;
 }
 
 public static class ProblemFactory
@@ -98,9 +103,10 @@ public static class ProblemFactory
 
     public static string TraceId(HttpContext http) => Activity.Current?.Id ?? http.TraceIdentifier;
 
-    public static Dictionary<string, object?> Body(HttpContext http, string code, string? detail = null, IReadOnlyList<ProblemError>? errors = null)
+    public static Dictionary<string, object?> Body(HttpContext http, string code, string? detail = null, IReadOnlyList<ProblemError>? errors = null, int? statusOverride = null)
     {
-        var (status, title) = ProblemCodes.Catalog[code];
+        var (catalogStatus, title) = ProblemCodes.Catalog[code];
+        var status = statusOverride ?? catalogStatus;
         return new Dictionary<string, object?>
         {
             ["type"] = $"https://store.local/problems/{code}",
@@ -114,11 +120,11 @@ public static class ProblemFactory
         };
     }
 
-    public static Task WriteAsync(HttpContext http, string code, string? detail = null, IReadOnlyList<ProblemError>? errors = null)
+    public static Task WriteAsync(HttpContext http, string code, string? detail = null, IReadOnlyList<ProblemError>? errors = null, int? statusOverride = null)
     {
-        http.Response.StatusCode = ProblemCodes.Catalog[code].Status;
+        http.Response.StatusCode = statusOverride ?? ProblemCodes.Catalog[code].Status;
         http.Response.ContentType = "application/problem+json";
-        return http.Response.WriteAsync(JsonSerializer.Serialize(Body(http, code, detail, errors), Json), http.RequestAborted);
+        return http.Response.WriteAsync(JsonSerializer.Serialize(Body(http, code, detail, errors, statusOverride), Json), http.RequestAborted);
     }
 }
 
@@ -157,7 +163,7 @@ public sealed class ProblemMiddleware(RequestDelegate next, ILogger<ProblemMiddl
             switch (ex)
             {
                 case ApiException api:
-                    await ProblemFactory.WriteAsync(http, api.Code, api.Message, api.Errors);
+                    await ProblemFactory.WriteAsync(http, api.Code, api.Message, api.Errors, api.Status);
                     break;
                 case BadHttpRequestException bad:
                     var code = bad.StatusCode == 415 ? ProblemCodes.UnsupportedMediaType : ProblemCodes.ValidationFailed;

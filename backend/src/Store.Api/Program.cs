@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Store.Api.Data;
 using Store.Api.Data.Seed;
 using Store.Api.Domain;
+using Store.Api.Features.Admin;
 using Store.Api.Features.Auth;
 using Store.Api.Features.Cart;
 using Store.Api.Features.Catalog;
@@ -12,6 +13,7 @@ using Store.Api.Features.Checkout;
 using Store.Api.Features.Health;
 using Store.Api.Features.Orders;
 using Store.Api.Features.Payments;
+using Store.Api.Features.Reviews;
 using Store.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -83,7 +85,7 @@ builder.Services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.Appli
             return Task.CompletedTask;
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(o => o.AddPolicy(AdminEndpoints.Policy, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin)));
 
 builder.Services.AddCors();
 builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((o, config) => o.AddDefaultPolicy(policy =>
@@ -105,6 +107,11 @@ builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IOrderPaymentService, OrderPaymentService>();
 builder.Services.AddScoped<IOrderQueryService, OrderQueryService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IAdminSummaryService, AdminSummaryService>();
+builder.Services.AddScoped<IAdminProductService, AdminProductService>();
+builder.Services.AddScoped<IAdminOrderService, AdminOrderService>();
+builder.Services.AddScoped<IAdminReviewService, AdminReviewService>();
 builder.Services.AddScoped<IPaymentGateway>(sp =>
     string.Equals(sp.GetRequiredService<IConfiguration>()["Payments:Provider"], "stripe", StringComparison.OrdinalIgnoreCase)
         ? ActivatorUtilities.CreateInstance<StripePaymentGateway>(sp)
@@ -120,6 +127,7 @@ var app = builder.Build();
 app.UseWhen(
     ctx => ctx.RequestServices.GetRequiredService<TrustedProxies>().IsTrusted(ctx.Connection.RemoteIpAddress),
     branch => branch.UseForwardedHeaders());
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseStoreProblems();
 app.UseCors();
@@ -136,6 +144,8 @@ app.MapCart();
 app.MapCheckout();
 app.MapPayments();
 app.MapOrders();
+app.MapReviews();
+app.MapAdmin();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("E2E"))
 {

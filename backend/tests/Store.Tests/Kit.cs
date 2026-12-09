@@ -34,9 +34,14 @@ public sealed class Client
 {
     private readonly HttpClient _http;
 
-    public Client(WebApplicationFactory<Program> factory, bool csrf = true)
+    public Client(WebApplicationFactory<Program> factory, bool csrf = true, string? rawCookie = null)
     {
-        _http = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
+        _http = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = rawCookie is null, AllowAutoRedirect = false });
+        if (rawCookie is not null)
+        {
+            _http.DefaultRequestHeaders.Add("Cookie", rawCookie);
+        }
+
         if (csrf)
         {
             _http.DefaultRequestHeaders.Add("X-Requested-With", "store");
@@ -72,6 +77,8 @@ public sealed class Client
     }
 
     public Task<Reply> Get(string url) => Send(HttpMethod.Get, url);
+
+    public Task<Reply> Put(string url, object body, Dictionary<string, string>? headers = null) => Send(HttpMethod.Put, url, body, null, headers);
 
     public Task<Reply> Post(string url, object? body = null, string? key = null) => Send(HttpMethod.Post, url, body ?? new { }, key);
 
