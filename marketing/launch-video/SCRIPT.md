@@ -2,7 +2,9 @@
 
 Purpose: a marketing film for Varno that doubles as a portfolio piece for the build, posted on social and a portfolio page.
 Masters: 16:9 at 1920x1080 (84 s) and a 9:16 cut at 1080x1920 (45 s).
-Voice: ElevenLabs, one natural, warm, mid-paced voice (about 150 words a minute), recorded line by line so each line can be retimed; no AI-announcer energy.
+Voice: ElevenLabs "George" (warm British storyteller, voice id `JBFqnCBsd6RMkjVDRZzb`, model `eleven_multilingual_v2`, stability 0.5, similarity 0.75, style 0.2), chosen by the owner from three samples; about 150 words a minute, recorded line by line so each line can be retimed; no AI-announcer energy.
+The key is read from the owner's user environment (`ELEVENLABS_API_KEY`) at render time and never written to the repo.
+Licence: the account is on ElevenLabs' free plan, so the build card carries the line "Voice: ElevenLabs" and the film is for non-commercial portfolio use.
 Music: a licence-free bed with a steady pulse near 96 BPM (a ticking, minimal electronic texture), ducked 10 dB under the voice, a lift at 0:50 and a clean button at the end.
 Captions: burned in, sentence case, 2 lines max, 42 characters a line, bottom third on 16:9 and center-lower on 9:16, white on a 60% `--stage` box.
 Source captures: the QA-passed v1.1.0 build on a clean demo database (seed only), browser at 1280 wide plus phone scenes at 390 wide, 60 fps, cursor slow and deliberate, hidden in scenes 1 and 2.
@@ -26,7 +28,7 @@ Honesty: Varno is a sample store, models are procedural stand-ins, payments run 
 | 12 | 1:10-1:16 | Admin: upload a product image, build a collection, ship an order with tracking. | Upload, curate, ship | upload images, curate collections and ship, | Cut |
 | 13 | 1:16-1:20 | Admin as admin: refund dialog ("Refund $120.00"), then the audit log row appearing. | Every change on record | while every refund and change lands in an audit log. | Cut |
 | 14 | 1:20-1:24 | End card on `--stage`: the assembled watch, wordmark, line "Turn it. Then buy it." | Varno. Turn it. Then buy it. | Varno. Turn it, then buy it. | Fade |
-| 15 | 1:24-1:28 | Build card (portfolio): "Full-stack build: ASP.NET Core 10, React 19, Three.js, PostgreSQL 17, Docker"; small line "Sample store. Procedural models. Test-mode payments." | Built end to end | (music button, no voice) | End |
+| 15 | 1:24-1:28 | Build card (portfolio): "Full-stack build: ASP.NET Core 10, React 19, Three.js, PostgreSQL 17, Docker"; small line "Sample store. Procedural models. Test-mode payments. Voice: ElevenLabs." | Built end to end | (music button, no voice) | End |
 
 Voiceover word count: about 170 words over 80 s of voice.
 

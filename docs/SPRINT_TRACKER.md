@@ -147,12 +147,12 @@ Contract: docs/02-system-design.md section 6.4 and section 7.7.
 ### Docs and launch (`[GTM]`)
 
 - [ ] `[GTM]` GTM-3.1 `docs/ADMIN.md` and a README "Store admin" section: reaching `/admin`, seeded credentials from `.env` `SEED__*`, roles, promoting with the CLI or the Team page, a screenshot tour
-- [ ] `[GTM]` GTM-3.2 Launch film script and storyboard (`marketing/launch-video/SCRIPT.md`): 3-second hook, 60-90 s, 16:9 master and 9:16 cut, music bed, captions, ElevenLabs voice
+- [x] `[GTM]` GTM-3.2 Launch film script and storyboard (`marketing/launch-video/SCRIPT.md`): 3-second hook, 60-90 s, 16:9 master and 9:16 cut, music bed, captions, ElevenLabs voice
 - [ ] `[GTM]` GTM-3.3 Launch film render with real captured screens of the QA-passed build
 
 ### Sprint audit (`[QA]`, Wave 2)
 
-- [ ] `[QA]` QA-3.1 Gemini security, edge-case and ux audits; Playwright UF-01 to UF-12 at 1280 and 360 on the isolated stack
+- [x] `[QA]` QA-3.1 Gemini security, edge-case and ux audits; Playwright UF-01 to UF-12 at 1280 and 360 on the isolated stack
 - [ ] `[QA]` QA-3.2 Fix every FAIL, P0 and P1; rerun the failed checks
 
 ### Acceptance criteria
