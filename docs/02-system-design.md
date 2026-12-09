@@ -685,6 +685,86 @@ Product page (1280):
 Toasts: bottom-center on mobile, bottom-right on desktop, 4 s, pause on hover, `role="status"`.
 Forms: labels above fields, 16px inputs on mobile (no zoom), errors below the field in `--danger` with an icon, `aria-describedby` wired.
 
+### 7.7 Sprint 3 screens (v1.1.0)
+
+Same world, tokens and motion as 7.1 to 7.6; no new tokens.
+Mode: Operate for account, wishlist, tracking, returns and admin; Read for collection stories and the strap and size guide; compare is Operate.
+The sweep stays the one bold thing: signal orange marks only the live or current step (the active tracking checkpoint, the selected analytics range underline, the chart's current-period line marker), never a fill or a button.
+Anti-default review: no avatar circles with initials, no settings cards in a 3-up grid, no KPI tiles with coloured icons, no pastel status pills, no gradient charts, no eyebrow labels over headings.
+
+#### Account area
+
+```
+1280: | Account (h1 "Hello, Marisol")                                   Sign out |
+      | full name, email (body, ink-muted)                                     |
+      |-----------------------------------------------------------------------|
+      | Overview      |  Section h2                                          |
+      | Orders        |  hairline-ruled rows: label (small, muted) / value /  |
+      | Returns       |  quiet "Edit" at the row end; edit expands inline     |
+      | Wishlist      |  (no modal) with Save (primary) and Cancel (quiet)    |
+      | Addresses     |                                                       |
+      | Preferences   |                                                       |
+      | Security      |                                                       |
+360:  h1, then a section list (full-width 56px rows with chevrons) that pushes each section as its own route; back link at the top.
+```
+
+- Section nav: 220px column, text links 44px tall, the current one in `--ink` weight 500 with a 2px `--ink` bar at its left; others `--ink-muted`. Routes `/account`, `/account/orders`, `/account/returns`, `/account/wishlist`, `/account/addresses`, `/account/preferences`, `/account/security`.
+- Overview: three ruled summary rows (latest order with status and tracking link, default address, wishlist count) plus "Store admin" as a quiet link row for staff and admins (also in the header account menu).
+- Addresses: a 2-column list of address blocks at 1280 (1 at 360) in 1px `--rule` panels radius 8; the default carries a "Default" text tag in `--ink-muted` (not a pill); actions Edit, Make default, Remove (destructive text). Add address opens the same inline form below the list. Limit reached shows the reason in place of the add button.
+- Preferences: three switch rows (label, one-line explanation, switch at the row end); saved optimistically with a toast; note that order and account emails are always sent.
+- Security: rows for Email (with pending-change notice and "Resend" when `pendingEmail`), Password, "Sign out everywhere", then a separated "Delete account" zone at the bottom: a `--danger` text button that opens a dialog requiring the current password and typing DELETE; the confirm button stays disabled until both are valid.
+- Every sensitive action asks for the current password in the expanded form, never on a separate page.
+- States: row skeletons; errors inline under the field; success toast; email change shows "Check {newEmail} for a confirmation link" inline.
+
+#### Collections and stories
+
+- `/collections`: an index of 4 collections as large alternating rows at 1280 (still 7 columns, text 5: h2 title, dek, product count, "Explore"), single column at 360. No card grid.
+- `/collections/{slug}`: Read mode. Hero: the hero product's still on `--surface-sunk` 16:9 (4:5 at 360) with the h1 title and dek beside it at 1280, below at 360; story paragraphs at 64ch with a drop of 48px between the story and the grid; then the product grid (existing cards); a "More collections" rail at the end.
+- Home gets a "Collections" section using the same rows (two shown) and rails for "New in" and "Recently viewed".
+
+#### Compare
+
+- A compare toggle ("Compare" checkbox-style quiet button) on cards and the product page; a bottom tray (Panel motion) shows up to 3 thumbnails, "Compare (n)" primary when n >= 2, "Clear" quiet; the 4th add shows an inline message in the tray.
+- `/compare?p=a,b,c`: sticky header row of products (still, name, price, Add to cart secondary); spec rows as a table with the row label column at 1280; differing values in `--ink` weight 500, equal values `--ink-muted`; "Show only differences" switch. At 360 the products become 2 visible columns with horizontal snap and the label as a row heading above each value pair.
+
+#### Strap and size guide
+
+- `/guide/straps-and-sizing`: Read mode, 64ch article with a table of lug widths per watch (tabular numerals), a case size explainer with a 1:1 scale diagram drawn in hairlines (SVG, `--rule-strong` and `--ink`), and "Find straps that fit" links that open `/c/straps` filtered by width.
+- Product pages show "Lug width 20 mm" in specs and a "Fits this watch" rail; strap pages show "Fits these watches".
+
+#### Wishlist
+
+- Heart toggle top-right on cards (44px target, Solar heart linear, filled `--ink` when saved; no red), and next to Add to cart on the product page; guests get a sign-in prompt popover with "Sign in to save".
+- `/account/wishlist`: the standard product grid with a quiet "Remove" under each card; empty state "Nothing saved yet" with a link to watches.
+
+#### Order tracking and returns
+
+- Order detail gains a vertical timeline: each checkpoint a 12px ring on a 1px `--rule-strong` line, done steps filled `--ink`, the current step a ring with the signal sweep (Sweep motion, static under reduced motion), future steps hollow `--ink-faint`; each row: status label, location, time (tabular). Carrier and tracking number with a copy button and an external "Track with UPS" quiet link. Exception events use `--warning` text with an icon.
+- "Request a return" secondary button while `returnableUntil` is in the future, with the date shown ("Returnable until 8 Jan").
+- Return flow `/orders/{number}/return`: one page with three ruled steps (items with quantity steppers, reason select plus optional note, review) and one primary "Submit return request"; confirmation shows the RT number and the next steps; `/account/returns` lists returns with status text (no pills) and a timeline of status changes.
+
+#### Admin (Operate, density high)
+
+- Sidebar groups: Overview (Dashboard, Analytics), Catalog (Products, Collections, Featured), Sales (Orders, Returns, Customers), Content (Reviews), Settings (Team, Audit log). Items an account cannot use are not shown (staff never see Team, Audit log or the refund action).
+- Analytics: a range segmented control (30 days, 90 days, 12 months) with a 2px signal underline on the active range; a KPI row of six plain figures (label small muted, value h2 tabular, delta vs previous period as "+12.4%" in `--success` or `--danger` text with an arrow glyph, never coloured tiles); a revenue line chart (current period `--ink` 2px, previous period `--ink-faint` 1px dashed, signal dot on the latest point), orders bars, a top-products ranked table with inline bar marks in `--ink` at 20% alpha, a category mix as a horizontal stacked bar with direct labels. Charts follow the `dataviz` skill: hairline gridlines `--rule`, no chart borders, tooltips with tabular numbers, a table toggle for every chart.
+- Tables (customers, returns, audit): 48px rows, hairline rules, sticky header, filters above as a single row of controls; row click opens a right-side detail panel at 1280 and a full page at 360.
+- Audit log: a reverse-chronological list grouped by day; each row: time, actor, a sentence summary, entity link; expanding shows the `changes` diff as two columns (before struck-through `--ink-muted`, after `--ink`).
+- Team: a list of staff and admins with role select and Remove; "Add team member" takes an existing customer email; the last-admin error is shown inline.
+- Product editor image upload: a drop zone (1px dashed `--rule-strong`, radius 8) with a file button; uploads show a per-file progress line (signal sweep), then the thumbnail; reorder by drag with keyboard alternatives (Move up / Move down); alt text required per image.
+- Refund dialog (admin only): amount prefilled to the refundable remainder, reason, the return to link; shows provider (Fake or Stripe test); confirm button reads "Refund $120.00".
+
+#### Required states (additions)
+
+| View | Loading | Empty | Error | Optimistic |
+| --- | --- | --- | --- | --- |
+| Account sections | Row skeletons | Addresses: "No saved addresses" + add | Inline field errors; `reauth_failed` under the password field | Preferences switches, wishlist hearts |
+| Collections | Hero still + skeleton grid | - | 404 with links to all collections | - |
+| Compare | Skeleton columns | "Pick two or three pieces to compare" + watches link | Retry | Tray adds instantly |
+| Tracking | Timeline skeleton | "Not shipped yet" with the expected dispatch note | Retry | - |
+| Returns | Row skeletons | "No returns" | `return_not_allowed` explained in place | - |
+| Analytics | Chart-shaped skeletons | "No sales in this range" with range switch | Retry | Range switch keeps the last data dimmed while loading |
+| Admin tables | Row skeletons | Contextual empty | Retry | Role changes and status moves roll back on error |
+
 ## 8. Non-Functional Requirements
 
 - Performance: LCP < 2.5 s and INP < 200 ms on mid mobile for catalog and product pages; route JS < 180 KB gzip excluding the 3D chunk; API p95 < 150 ms for catalog reads on seed data.
