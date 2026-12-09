@@ -1,7 +1,8 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
-import type { Category, Order, OrderSummary, Page, PaymentsConfig, ProductCard, ProductDetail, User } from "@/api/types";
+import type { Category, ListingFilters, NewReview, Order, OrderSummary, Page, PaymentsConfig, ProductCard, ProductDetail, ProductsPage, Review, ReviewSort, ReviewsPage, User } from "@/api/types";
+import { toApiQuery } from "@/lib/listingParams";
 
 export const PAGE_SIZE = 12;
 
@@ -14,6 +15,24 @@ export function useProducts(category?: string, limit = PAGE_SIZE) {
     queryKey: ["products", { category: category ?? null, limit }],
     queryFn: ({ pageParam }) =>
       api<Page<ProductCard>>("/products", { query: { category, cursor: pageParam || undefined, limit } }),
+    initialPageParam: "",
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export const LISTING_PAGE_SIZE = 24;
+
+/** Search and category listing. The key holds the filters, so a change refetches while the previous page and facets stay on screen. */
+export function useProductSearch(filters: ListingFilters, limit = LISTING_PAGE_SIZE, enabled = true) {
+  return useInfiniteQuery({
+    enabled,
+    // One quick retry for a network or 5xx blip; a 4xx can never succeed, so it is shown at once.
+    retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 1,
+    retryDelay: 400,
+    queryKey: ["products", "search", filters, limit],
+    queryFn: ({ pageParam, signal }) =>
+      api<ProductsPage>("/products", { query: { ...toApiQuery(filters), cursor: pageParam || undefined, limit }, signal }),
     initialPageParam: "",
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
@@ -107,5 +126,51 @@ export function useOrder(number: string, token: string | null, opts: { poll?: bo
     queryFn: () => api<Order>(`/orders/${encodeURIComponent(number)}`, { query: { t: token ?? undefined } }),
     refetchInterval: opts.poll ? 1500 : false,
     retry: (count, err) => !(err instanceof ApiError && [401, 404].includes(err.status)) && count < 2,
+  });
+}
+
+export function useReviews(slug: string, sort: ReviewSort) {
+  return useInfiniteQuery({
+    queryKey: ["reviews", slug, sort],
+    queryFn: ({ pageParam, signal }) =>
+      api<ReviewsPage>(`/products/${encodeURIComponent(slug)}/reviews`, { query: { sort, cursor: pageParam || undefined, limit: 10 }, signal }),
+    initialPageParam: "",
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Posts a review. The new row shows at the top at once, marked pending, and is rolled back if the server refuses it. */
+export function useCreateReview(slug: string, sort: ReviewSort, authorName: string) {
+  const qc = useQueryClient();
+  const key = ["reviews", slug, sort] as const;
+  return useMutation({
+    mutationFn: (b: NewReview) => api<Review>(`/products/${encodeURIComponent(slug)}/reviews`, { method: "POST", body: b }),
+    onMutate: async (b) => {
+      await qc.cancelQueries({ queryKey: ["reviews", slug] });
+      const previous = qc.getQueryData<InfiniteData<ReviewsPage>>(key);
+      if (previous) {
+        const optimistic: Review = { id: `pending-${Date.now()}`, ...b, authorName, createdAt: new Date().toISOString(), pending: true };
+        qc.setQueryData<InfiniteData<ReviewsPage>>(key, {
+          ...previous,
+          pages: previous.pages.map((p, i) =>
+            i === 0
+              ? { ...p, items: [optimistic, ...p.items], viewer: { canReview: false, reason: "review_exists" } }
+              : p,
+          ),
+        });
+      }
+      return { previous };
+    },
+    onError: (_e, _b, ctx) => {
+      if (ctx?.previous) qc.setQueryData(key, ctx.previous);
+    },
+    onSettled: (_d, e) => {
+      void qc.invalidateQueries({ queryKey: ["reviews", slug] });
+      if (!e) {
+        void qc.invalidateQueries({ queryKey: ["product", slug] });
+        void qc.invalidateQueries({ queryKey: ["products"] });
+      }
+    },
   });
 }

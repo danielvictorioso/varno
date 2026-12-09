@@ -127,9 +127,10 @@ export function buildStrap(params: Record<string, unknown>, options: Opts): Buil
       }
       loop.add(hole, rim);
     }
-    const hardware = metal("steel", "polished");
-    const keepMat = nylon ? hardware : (strapMaterial(key) as THREE.Material);
-    for (const a of [0.55, 0.95]) loop.add(keeper(width * 0.96, thick * 2, a, keepMat, nylon ? null : matte("#e6d8b8", 0.8), thick * 0.5));
+    // Keepers are woven or leather loops in the strap colour with a stitched box, never bare metal.
+    const keepMat = strapMaterial(key) as THREE.Material;
+    const keepThread = matte(nylon ? "#d9d3c4" : "#e6d8b8", 0.8);
+    for (const a of [0.55, 0.95]) loop.add(keeper(width * 0.96, thick * 2, a, keepMat, keepThread, thick * 0.5));
     loop.add(buckle(width, thick));
   }
   loop.rotation.set(0.62, -0.55, 0.05);

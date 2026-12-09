@@ -296,8 +296,9 @@ export function sampleFrames(frames: StripFrame[], s: number): { p: THREE.Vector
 export function braceletLinks(frames: StripFrame[], W: number, polishedMat: THREE.Material, brushedMat: THREE.Material, pitch = 0.4, from = 0.3): THREE.Mesh[] {
   const total = (frames[frames.length - 1] as StripFrame).s;
   const thick = 0.17;
-  const center = slab(pitch * 0.9, W * 0.44, 0.07, thick, 0.045, 3, 5);
-  const outer = slab(pitch * 0.9, W * 0.25, 0.06, thick * 0.92, 0.04, 3, 5);
+  // Rounded, domed links with a visible gap between them read as a hinged chain rather than a tyre tread.
+  const center = slab(pitch * 0.8, W * 0.42, Math.min(pitch * 0.4, W * 0.21), thick * 1.1, 0.07, 4, 8);
+  const outer = slab(pitch * 0.8, W * 0.27, Math.min(pitch * 0.4, W * 0.135), thick * 0.95, 0.06, 4, 8);
   const polished: THREE.BufferGeometry[] = [];
   const brushed: THREE.BufferGeometry[] = [];
   const place = (base: THREE.BufferGeometry, s: number, off: number, into: THREE.BufferGeometry[]) => {
@@ -311,7 +312,7 @@ export function braceletLinks(frames: StripFrame[], W: number, polishedMat: THRE
   for (let i = 0; i < n; i++) {
     const s = from + (i + 0.5) * pitch;
     place(center, s, 0, polished);
-    for (const o of [-0.37, 0.37]) place(outer, s + pitch / 2, o, brushed);
+    for (const o of [-0.365, 0.365]) place(outer, s + pitch / 2, o, brushed);
   }
   center.dispose();
   outer.dispose();

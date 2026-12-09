@@ -85,6 +85,8 @@ function Summary({ shipping, total }: { shipping: number; total: number }) {
 
 function FakePayment({ order, onPaid, onExpired }: { order: CheckoutResponse; onPaid: () => void; onExpired: () => void }) {
   const [card, setCard] = useState("");
+  const [exp, setExp] = useState("");
+  const [cvc, setCvc] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent) => {
@@ -105,23 +107,40 @@ function FakePayment({ order, onPaid, onExpired }: { order: CheckoutResponse; on
   };
   return (
     <form className="form" onSubmit={(e) => void submit(e)} noValidate>
-      <Input
-        label="Card number"
-        inputMode="numeric"
-        autoComplete="cc-number"
-        placeholder="4242 4242 4242 4242"
-        value={card}
-        onChange={(e) => setCard(e.target.value)}
-        error={error ?? undefined}
-        hint="Test mode. Use 4242 4242 4242 4242 to pay or 4000 0000 0000 0002 to see a decline."
-        disabled={busy}
-      />
+      <fieldset className="cardgroup" disabled={busy}>
+        <legend>Card details</legend>
+        <Input
+          label="Card number"
+          inputMode="numeric"
+          autoComplete="cc-number"
+          placeholder="4242 4242 4242 4242"
+          value={card}
+          onChange={(e) => setCard(e.target.value)}
+          error={error ?? undefined}
+        />
+        <div className="form__pair form__pair--tight">
+          <Input label="Expiry" inputMode="numeric" autoComplete="cc-exp" placeholder="MM / YY" maxLength={7} value={exp} onChange={(e) => setExp(e.target.value)} />
+          <Input label="CVC" inputMode="numeric" autoComplete="cc-csc" placeholder="123" maxLength={4} value={cvc} onChange={(e) => setCvc(e.target.value)} />
+        </div>
+        <p className="field__hint">Test mode. Use 4242 4242 4242 4242 to pay or 4000 0000 0000 0002 to see a decline. Expiry and CVC can be anything.</p>
+      </fieldset>
       <Button variant="primary" type="submit" loading={busy} disabled={card.replace(/\D/g, "").length < 12}>
         Pay {formatMoney(order.totalCents)}
       </Button>
     </form>
   );
 }
+
+/** Field-specific wording for the generic "required" message the API sends. */
+const REQUIRED: Record<string, string> = {
+  email: "Enter the email address for your receipt.",
+  fullName: "Enter the name for the delivery.",
+  line1: "Enter a street address.",
+  city: "Enter a city.",
+  region: "Enter a state or region.",
+  postalCode: "Enter a postal code.",
+  country: "Choose a country.",
+};
 
 const keepFieldVisible = (e: React.FocusEvent<HTMLFormElement>) => {
   const el = e.target;
@@ -142,6 +161,13 @@ export function CheckoutPage() {
   const [form, setForm] = useState<Form>(EMPTY);
   const [method, setMethod] = useState<ShippingMethod>("standard");
   const [error, setError] = useState<ApiError | null>(null);
+  const fe = (field: string): string | undefined => {
+    const m = error?.fieldMessage(field);
+    if (m === "This field is required.") return REQUIRED[field] ?? m;
+    if (field === "email" && m && !email.trim()) return REQUIRED.email;
+    if (field === "email" && m && /valid|format/i.test(m)) return "Enter an email address like name@example.com.";
+    return m;
+  };
   const [busy, setBusy] = useState(false);
   const [expired, setExpired] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -304,20 +330,20 @@ export function CheckoutPage() {
               ) : null}
               <fieldset className="fieldset" disabled={busy}>
                 <legend>Contact</legend>
-                <Input label="Email" type="email" autoComplete="email" value={email} onChange={set("email")} error={error?.fieldMessage("email")} required />
+                <Input label="Email" type="email" autoComplete="email" value={email} onChange={set("email")} error={fe("email")} required />
               </fieldset>
               <fieldset className="fieldset" disabled={busy}>
                 <legend>Shipping address</legend>
-                <Input label="Full name" autoComplete="name" value={form.fullName} onChange={set("fullName")} error={error?.fieldMessage("fullName")} required />
-                <Input label="Address" autoComplete="address-line1" value={form.line1} onChange={set("line1")} error={error?.fieldMessage("line1")} required />
-                <Input label="Apartment, suite (optional)" autoComplete="address-line2" value={form.line2} onChange={set("line2")} error={error?.fieldMessage("line2")} />
+                <Input label="Full name" autoComplete="name" value={form.fullName} onChange={set("fullName")} error={fe("fullName")} required />
+                <Input label="Address" autoComplete="address-line1" value={form.line1} onChange={set("line1")} error={fe("line1")} required />
+                <Input label="Apartment, suite (optional)" autoComplete="address-line2" value={form.line2} onChange={set("line2")} error={fe("line2")} />
                 <div className="form__pair">
-                  <Input label="City" autoComplete="address-level2" value={form.city} onChange={set("city")} error={error?.fieldMessage("city")} required />
-                  <Input label="State or region" autoComplete="address-level1" value={form.region} onChange={set("region")} error={error?.fieldMessage("region")} required />
+                  <Input label="City" autoComplete="address-level2" value={form.city} onChange={set("city")} error={fe("city")} required />
+                  <Input label="State or region" autoComplete="address-level1" value={form.region} onChange={set("region")} error={fe("region")} required />
                 </div>
                 <div className="form__pair">
-                  <Input label="Postal code" autoComplete="postal-code" value={form.postalCode} onChange={set("postalCode")} error={error?.fieldMessage("postalCode")} required />
-                  <Select label="Country" autoComplete="country" value={form.country} onChange={set("country")} error={error?.fieldMessage("country")}>
+                  <Input label="Postal code" autoComplete="postal-code" value={form.postalCode} onChange={set("postalCode")} error={fe("postalCode")} required />
+                  <Select label="Country" autoComplete="country" value={form.country} onChange={set("country")} error={fe("country")}>
                     {COUNTRIES.map(([v, n]) => (
                       <option key={v} value={v}>
                         {n}
@@ -325,7 +351,7 @@ export function CheckoutPage() {
                     ))}
                   </Select>
                 </div>
-                <Input label="Phone (optional)" type="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} error={error?.fieldMessage("phone")} />
+                <Input label="Phone (optional)" type="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} error={fe("phone")} />
               </fieldset>
               <fieldset className="fieldset" disabled={busy}>
                 <legend>Shipping method</legend>

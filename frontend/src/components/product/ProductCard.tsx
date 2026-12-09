@@ -1,21 +1,22 @@
 import { motion } from "motion/react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import type { ProductCard as Card } from "@/api/types";
+import { Icon } from "@/components/primitives/Icon";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { formatMoney } from "@/lib/format";
 
 export function ProductCardView({ product, index = 0, reveal = false, wide = false }: { product: Card; index?: number; reveal?: boolean; wide?: boolean }) {
+  // A CSS animation, not a motion `initial`: the route-level AnimatePresence (initial={false}) switches every descendant motion `initial` off.
   const shouldReveal = reveal && index < 8;
+  const rated = product.ratingCount > 0;
+  const rating = product.ratingAvg.toFixed(1);
+  const ratedLabel = rated ? `, rated ${rating} out of 5 from ${product.ratingCount} ${product.ratingCount === 1 ? "review" : "reviews"}` : "";
   return (
-    <motion.li
-      className={`card${wide ? " card--wide" : ""}`}
-      initial={shouldReveal ? { opacity: 0, y: 16 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1], delay: shouldReveal ? index * 0.04 : 0 }}
-    >
-      <Link to={`/p/${product.slug}`} className="card__link" aria-label={`${product.name}, from ${formatMoney(product.fromPriceCents)}`}>
+    <li className={`card${wide ? " card--wide" : ""}${shouldReveal ? " card--reveal" : ""}`} style={shouldReveal ? ({ "--i": index } as CSSProperties) : undefined}>
+      <Link to={`/p/${product.slug}`} className="card__link" aria-label={`${product.name}, from ${formatMoney(product.fromPriceCents)}${ratedLabel}`}>
         <motion.div className="card__media" layoutId={`media-${product.slug}`} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
-          <img src={product.image.url} alt={product.image.alt} width={800} height={1000} loading={index < 4 ? "eager" : "lazy"} />
+          <img src={product.image.url} alt={product.image.alt} width={800} height={1000} loading={index < 4 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
           {!product.inStock ? <span className="card__flag">Sold out</span> : null}
         </motion.div>
         <div className="card__text">
@@ -23,13 +24,20 @@ export function ProductCardView({ product, index = 0, reveal = false, wide = fal
             {product.name}
           </h3>
           <p className="card__tagline clamp-2">{product.tagline}</p>
+          {rated ? (
+            <p className="card__rating tabular" aria-hidden="true">
+              <Icon name="starFill" size={16} />
+              <span>{rating}</span>
+              <span className="card__ratingcount">({product.ratingCount})</span>
+            </p>
+          ) : null}
           <p className="card__price tabular">
             <span className="card__from">From</span> {formatMoney(product.fromPriceCents)}
             {product.compareAtCents ? <s> {formatMoney(product.compareAtCents)}</s> : null}
           </p>
         </div>
       </Link>
-    </motion.li>
+    </li>
   );
 }
 
@@ -48,6 +56,7 @@ export function ProductCardSkeleton() {
   );
 }
 
-export function ProductGrid({ children }: { children: React.ReactNode }) {
-  return <ul className="grid">{children}</ul>;
+/** `fill` is the number of items when they are all on screen: two or three cards widen to fill the row instead of leaving it short. */
+export function ProductGrid({ children, fill }: { children: React.ReactNode; fill?: number }) {
+  return <ul className={`grid${fill === 2 || fill === 3 ? ` grid--fill-${fill}` : ""}`}>{children}</ul>;
 }

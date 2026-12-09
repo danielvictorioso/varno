@@ -1,16 +1,20 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router";
-import { useProducts } from "@/api/hooks";
-import { Skeleton } from "@/components/primitives/Skeleton";
+import { useProduct, useProducts } from "@/api/hooks";
+import { Collections } from "@/components/home/Collections";
+import { HeroStage } from "@/components/home/HeroStage";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
-import { ProductListing } from "@/routes/category/ProductListing";
 
 export function HomePage() {
   useDocumentTitle(undefined);
-  const q = useProducts("watches", 1);
-  const hero = q.data?.pages[0]?.items[0];
+  const list = useProducts("watches", 1);
+  const heroSlug = list.data?.pages[0]?.items[0]?.slug ?? "";
+  const hero = useProduct(heroSlug);
+  const [section, setSection] = useState<HTMLElement | null>(null);
+  const tick = useRef<HTMLDivElement>(null);
   return (
     <>
-      <section className="hero">
+      <section className="hero" ref={setSection}>
         <div className="container hero__grid">
           <div className="hero__copy">
             <h1 className="hero__title">Time, measured precisely.</h1>
@@ -19,21 +23,16 @@ export function HomePage() {
               <span className="btn__label">Shop watches</span>
             </Link>
           </div>
-          <div className="hero__media">
-            {hero ? (
-              <Link to={`/p/${hero.slug}`} aria-label={`${hero.name}, featured`}>
-                <img src={hero.image.url} alt={hero.image.alt} width={800} height={1000} fetchPriority="high" />
-              </Link>
-            ) : (
-              <Skeleton width="100%" height="100%" />
-            )}
-          </div>
+          <HeroStage
+            product={heroSlug ? hero.data : undefined}
+            trigger={section}
+            tick={tick}
+            error={list.isError || hero.isError || (list.isSuccess && !heroSlug)}
+            onRetry={() => void (list.isError ? list.refetch() : hero.refetch())}
+          />
         </div>
       </section>
-      <section className="container section">
-        <h2 className="section__title">Featured</h2>
-        <ProductListing limit={8} featuredWide />
-      </section>
+      <Collections />
     </>
   );
 }

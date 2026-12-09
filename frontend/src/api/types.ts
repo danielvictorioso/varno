@@ -97,3 +97,40 @@ export type CheckoutResponse = {
   reservationExpiresAt: string;
 };
 export type PaymentsConfig = { provider: "stripe" | "fake"; publishableKey: string | null };
+
+export type FacetCount<T> = { value: T; count: number };
+export type Facets = {
+  materials: FacetCount<string>[];
+  caseSizes: FacetCount<number>[];
+  priceRange: { min: Money; max: Money };
+};
+export type ProductsPage = Page<ProductCard> & { total: number; facets?: Facets };
+export type SortKey = "featured" | "newest" | "price_asc" | "price_desc" | "rating";
+export type ListingFilters = {
+  q: string;
+  category: string;
+  priceMin: number | null;
+  priceMax: number | null;
+  material: string[];
+  caseSize: number[];
+  inStock: boolean;
+  sort: SortKey | null;
+};
+
+export type ReviewRating = 1 | 2 | 3 | 4 | 5;
+export type Review = {
+  id: string;
+  rating: ReviewRating;
+  title: string;
+  body: string;
+  authorName: string;
+  createdAt: string;
+  status?: "published" | "hidden";
+  /** Client only: a review that has not been confirmed by the server yet. */
+  pending?: boolean;
+};
+export type ReviewSort = "newest" | "rating_desc" | "rating_asc";
+export type ReviewSummary = { avg: number; count: number; distribution: Record<"1" | "2" | "3" | "4" | "5", number> };
+export type ReviewReason = "not_signed_in" | "not_verified_buyer" | "review_exists" | null;
+export type ReviewsPage = Page<Review> & { summary: ReviewSummary; viewer: { canReview: boolean; reason: ReviewReason } };
+export type NewReview = { rating: ReviewRating; title: string; body: string };

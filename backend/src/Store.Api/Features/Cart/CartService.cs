@@ -181,25 +181,39 @@ public sealed class CartService(StoreDbContext db, IHttpContextAccessor accessor
             return;
         }
 
-        var guest = await db.Carts.Include(c => c.Items)
-            .FirstOrDefaultAsync(c => c.Token == token && c.UserId == null && c.Status == CartStatus.Active, ct);
-        if (guest is null)
+        var guestId = await db.Carts.AsNoTracking()
+            .Where(c => c.Token == token && c.UserId == null && c.Status == CartStatus.Active)
+            .Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct);
+        if (guestId is null)
         {
             Http.Response.Cookies.Delete(CookieName);
             return;
         }
 
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
         var mine = await UserCartAsync(userId, ct);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+        // One conditional flip claims the guest cart: it takes the row lock, so a second concurrent login waits here,
+        // re-evaluates the WHERE after the first commits, matches nothing and merges nothing.
+        var claimed = await db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE carts SET status = 'merged', updated_at = now() WHERE id = {guestId} AND status = 'active' AND user_id IS NULL", ct);
+        if (claimed == 0)
+        {
+            await tx.RollbackAsync(ct);
+            Http.Response.Cookies.Delete(CookieName);
+            return;
+        }
+
         await LockAsync(mine.Id, ct);
         await db.Entry(mine).Collection(c => c.Items).LoadAsync(ct);
+        var guestItems = await db.CartItems.AsNoTracking().Where(i => i.CartId == guestId).ToListAsync(ct);
 
-        var guestVariantIds = guest.Items.Select(i => i.VariantId).ToList();
+        var guestVariantIds = guestItems.Select(i => i.VariantId).ToList();
         var activeVariants = (await db.ProductVariants
             .Where(v => guestVariantIds.Contains(v.Id) && v.IsActive && v.Product.Status == ProductStatus.Active)
             .Select(v => v.Id).ToListAsync(ct)).ToHashSet();
 
-        foreach (var item in guest.Items.OrderBy(i => i.AddedAt))
+        foreach (var item in guestItems.OrderBy(i => i.AddedAt))
         {
             if (!activeVariants.Contains(item.VariantId))
             {
@@ -218,8 +232,6 @@ public sealed class CartService(StoreDbContext db, IHttpContextAccessor accessor
             }
         }
 
-        guest.Status = CartStatus.Merged;
-        guest.UpdatedAt = DateTimeOffset.UtcNow;
         mine.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
