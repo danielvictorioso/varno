@@ -15,7 +15,7 @@ public sealed class AdminSummaryService(StoreDbContext db) : IAdminSummaryServic
     public const int LowStockThreshold = 3;
     public const int Days = 30;
     internal static readonly string[] AllStatuses =
-        [OrderStatus.PendingPayment, OrderStatus.Paid, OrderStatus.Fulfilled, OrderStatus.Shipped, OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Expired, OrderStatus.Refunded];
+        [OrderStatus.PendingPayment, OrderStatus.Paid, OrderStatus.Fulfilled, OrderStatus.Shipped, OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Expired];
 
     internal sealed class DayRow
     {

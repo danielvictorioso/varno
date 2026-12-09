@@ -20,6 +20,7 @@ public class AddressConfiguration : IEntityTypeConfiguration<Address>
         b.Property(a => a.PostalCode).HasMaxLength(20).IsRequired();
         b.Property(a => a.Country).HasColumnType("char(2)").IsRequired();
         b.Property(a => a.Phone).HasMaxLength(30);
+        b.Property(a => a.IsDefaultShipping).HasDefaultValue(false).ValueGeneratedNever();
         b.Property(a => a.CreatedAt).HasDefaultValueSql("now()");
         b.Property(a => a.UpdatedAt).HasDefaultValueSql("now()");
         b.HasIndex(a => a.UserId);
