@@ -203,7 +203,7 @@ export function ShipmentCard({ order }: { order: AdminOrderFull }) {
             </div>
           </dl>
           <ol className="adm-timeline" aria-label="Shipment timeline">
-            {[...s.events].reverse().map((e, i) => (
+            {s.events.map((e, i) => (
               <li key={`${e.occurredAt}-${i}`}>
                 <span className="adm-timeline__dot" aria-hidden="true" />
                 <div>

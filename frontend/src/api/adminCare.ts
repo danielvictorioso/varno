@@ -213,11 +213,11 @@ export function useProductIndex() {
 
 /* ---------- Featured ---------- */
 
-/** The featured product ids in storefront order, from `GET /admin/merchandising/featured`. */
+/** The featured product ids in rank order (drafts included), from `GET /admin/merchandising/featured`. */
 export function useFeatured() {
   const q = useQuery({
     queryKey: [...careKeys.featured, "ids"],
-    queryFn: async () => (await api<{ productIds: string[] }>("/admin/merchandising/featured")).productIds,
+    queryFn: async () => (await api<{ id: string; featuredRank: number | null }[]>("/admin/merchandising/featured")).map((p) => p.id),
     retry: retryNot4xx,
     staleTime: 0,
   });
