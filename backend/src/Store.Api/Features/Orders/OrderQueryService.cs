@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Store.Api.Data;
 using Store.Api.Domain;
+using Store.Api.Features.Care;
 using Store.Api.Infrastructure;
 
 namespace Store.Api.Features.Orders;
@@ -18,6 +19,8 @@ public interface IOrderQueryService
 
 public sealed class OrderQueryService(StoreDbContext db) : IOrderQueryService
 {
+    public const int ReturnWindowDays = 30;
+
     public async Task<Page<OrderSummaryDto>> ListAsync(Guid userId, string? cursor, int? limit, CancellationToken ct)
     {
         var take = Cursor.Limit(limit);
@@ -74,21 +77,35 @@ public sealed class OrderQueryService(StoreDbContext db) : IOrderQueryService
             .OrderBy(i => i.Position).ToListAsync(ct);
         var slugs = await db.Products.AsNoTracking().Where(p => productIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Slug, ct);
 
+        var shipment = await db.Shipments.AsNoTracking().Include(s => s.Events).FirstOrDefaultAsync(s => s.OrderId == id, ct);
+        var returns = await db.ReturnRequests.AsNoTracking().Where(r => r.OrderId == id).OrderBy(r => r.CreatedAt)
+            .Select(r => new { r.Number, r.Status }).ToListAsync(ct);
+        var returned = await db.ReturnItems.AsNoTracking()
+            .Where(ri => ri.Return.OrderId == id && ri.Return.Status != ReturnStatus.Rejected && ri.Return.Status != ReturnStatus.Cancelled)
+            .GroupBy(ri => ri.OrderItemId).Select(g => new { g.Key, Quantity = g.Sum(x => x.Quantity) })
+            .ToDictionaryAsync(x => x.Key, x => x.Quantity, ct);
+
         var items = order.Items.OrderBy(i => i.ProductName).ThenBy(i => i.VariantName).Select(i =>
         {
             var image = images.FirstOrDefault(x => x.ProductId == i.ProductId && x.VariantId == i.VariantId)
                         ?? images.FirstOrDefault(x => x.ProductId == i.ProductId);
             return new OrderItemDto(
-                slugs.GetValueOrDefault(i.ProductId, string.Empty), i.ProductName, i.VariantName, i.Sku,
+                i.Id, slugs.GetValueOrDefault(i.ProductId, string.Empty), i.ProductName, i.VariantName, i.Sku,
                 image is null ? null : new ImageDto(image.Url, image.Alt, image.VariantId),
-                i.UnitPriceCents, i.Quantity, i.LineTotalCents);
+                i.UnitPriceCents, i.Quantity, i.LineTotalCents, Math.Max(0, i.Quantity - returned.GetValueOrDefault(i.Id)));
         }).ToList();
+
+        var deliveredAt = order.Status == OrderStatus.Delivered
+            ? order.Events.Where(e => e.Status == OrderStatus.Delivered).Select(e => (DateTimeOffset?)e.CreatedAt).Max()
+            : null;
 
         return new OrderDto(
             order.Id, order.Number, order.Status, order.TotalCents, order.Items.Sum(i => i.Quantity), order.CreatedAt,
             order.Email, items, JsonDocs.Parse(order.ShippingAddress), order.ShippingMethod,
             order.SubtotalCents, order.ShippingCents, order.TaxCents,
             [.. order.Events.OrderBy(e => e.CreatedAt).Select(e => new OrderEventDto(e.Status, e.Note, e.CreatedAt))],
-            order.Status == OrderStatus.PendingPayment ? order.ReservationExpiresAt : null, order.PaidAt);
+            order.Status == OrderStatus.PendingPayment ? order.ReservationExpiresAt : null, order.PaidAt,
+            order.RefundedCents, shipment is null ? null : Carriers.ToDto(shipment),
+            [.. returns.Select(r => new OrderReturnRefDto(r.Number, r.Status))], deliveredAt?.AddDays(ReturnWindowDays));
     }
 }
