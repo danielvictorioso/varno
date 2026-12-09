@@ -186,7 +186,7 @@ function Detail({ order }: { order: AdminOrderFull }) {
               Timeline
             </h2>
             <ol className="adm-timeline">
-              {[...order.events].reverse().map((e, i) => (
+              {order.events.map((e, i) => (
                 <li key={`${e.createdAt}-${i}`}>
                   <span className="adm-timeline__dot" aria-hidden="true" />
                   <div>
