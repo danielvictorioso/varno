@@ -9,6 +9,8 @@ import { Button } from "@/components/primitives/Button";
 import { Select } from "@/components/primitives/Field";
 import { Icon } from "@/components/primitives/Icon";
 import { Skeleton } from "@/components/primitives/Skeleton";
+import { Reviews } from "@/components/reviews/Reviews";
+import { Stars } from "@/components/reviews/Stars";
 import { Swatch } from "@/components/primitives/Swatch";
 import { useToast } from "@/components/primitives/Toast";
 import { useCartUi } from "@/features/cart/CartUi";
@@ -154,6 +156,13 @@ function Loaded({ product }: { product: ProductDetail }) {
             {product.name}
           </h1>
           <p className="pdp__tagline">{product.tagline}</p>
+          {product.ratingCount > 0 ? (
+            <a className="pdp__rating" href="#reviews" aria-label={`Rated ${product.ratingAvg.toFixed(1)} out of 5 from ${product.ratingCount} ${product.ratingCount === 1 ? "review" : "reviews"}`}>
+              <Stars value={product.ratingAvg} size={18} />
+              <span className="tabular">{product.ratingAvg.toFixed(1)}</span>
+              <span className="muted tabular">({product.ratingCount})</span>
+            </a>
+          ) : null}
           <Price v={variant} />
           <div className="pdp__options">
             {groups.map((g) => {
@@ -204,7 +213,6 @@ function Loaded({ product }: { product: ProductDetail }) {
           </div>
           <StockLabel v={variant} />
           <p className="pdp__ship">Free standard shipping over $250. Ships within two business days.</p>
-          <p className="pdp__desc">{product.description}</p>
           <h2 className="pdp__h2">Specifications</h2>
           <dl className="specs">
             {Object.entries(product.specs).map(([k, v]) => (
@@ -219,6 +227,15 @@ function Loaded({ product }: { product: ProductDetail }) {
             </div>
           </dl>
         </div>
+      </div>
+      <div className="pdp__below">
+        <section className="pdp__about" aria-labelledby="about-h">
+          <h2 className="pdp__h2" id="about-h">
+            Description
+          </h2>
+          <p className="pdp__desc">{product.description}</p>
+        </section>
+        <Reviews slug={product.slug} />
       </div>
       <div ref={bar} className={`stickybar${barVisible ? " stickybar--on" : ""}`} aria-hidden={!barVisible}>
         <div className="stickybar__text">

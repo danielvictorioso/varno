@@ -17,3 +17,5 @@ docker-compose.override.yml
 
 # Playwright MCP session artifacts
 .playwright-mcp/
+
+.claude/worktrees/

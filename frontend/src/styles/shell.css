@@ -117,7 +117,7 @@
   place-items: center;
   min-width: 20px;
   height: 20px;
-  padding: 0 5px;
+  padding: 0 var(--space-1);
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--ink);
@@ -208,8 +208,10 @@
 .fly {
   position: fixed;
   z-index: 95;
+  top: 0;
+  left: 0;
   width: 56px;
-  height: 70px;
+  height: 72px;
   border: var(--border);
   border-radius: var(--radius-control);
   object-fit: cover;

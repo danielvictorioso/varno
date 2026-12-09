@@ -5,7 +5,7 @@ export const API_BASE = "/api/v1";
 export type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
-  query?: Record<string, string | number | undefined | null>;
+  query?: Record<string, string | number | boolean | undefined | null | readonly (string | number)[]>;
   headers?: Record<string, string>;
   signal?: AbortSignal;
 };
@@ -14,7 +14,10 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
   const url = `${API_BASE}${path}`;
   if (!query) return url;
   const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+  for (const [k, v] of Object.entries(query)) {
+    if (Array.isArray(v)) for (const item of v) params.append(k, String(item));
+    else if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+  }
   const qs = params.toString();
   return qs ? `${url}?${qs}` : url;
 }

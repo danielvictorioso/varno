@@ -31,6 +31,11 @@ export function AccountPage() {
         <Link to="/account/orders" className="btn btn--primary">
           <span className="btn__label">View orders</span>
         </Link>
+        {me.data.roles.includes("admin") ? (
+          <Link to="/admin" className="btn btn--secondary">
+            <span className="btn__label">Admin</span>
+          </Link>
+        ) : null}
         <Button variant="secondary" loading={logout.isPending} onClick={() => logout.mutate()}>
           Sign out
         </Button>

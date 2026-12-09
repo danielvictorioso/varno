@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router";
 import { useCategories, useMe } from "@/api/hooks";
 import { Icon } from "@/components/primitives/Icon";
 import { Drawer } from "@/components/primitives/Overlay";
-import { useToast } from "@/components/primitives/Toast";
+import { SearchPanel } from "@/components/shell/SearchPanel";
 import { useCartUi } from "@/features/cart/CartUi";
 import { useCart } from "@/features/cart/useCart";
 
@@ -25,8 +25,22 @@ export function Header() {
   const me = useMe();
   const cart = useCart();
   const { openDrawer } = useCartUi();
-  const toast = useToast();
   const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      // Never stack a second focus trap on an open dialog, drawer or sheet.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      e.preventDefault();
+      setSearch(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  const isAdmin = !!me.data?.roles.includes("admin");
   const count = cart.data?.itemCount ?? 0;
   const links = categories.data ?? [];
   return (
@@ -46,7 +60,12 @@ export function Header() {
           ))}
         </nav>
         <div className="header__tools">
-          <button type="button" className="icon-btn" aria-label="Search" onClick={() => toast.show("Search is coming soon.")}>
+          {isAdmin ? (
+            <Link to="/admin" className="header__admin">
+              Admin
+            </Link>
+          ) : null}
+          <button type="button" className="icon-btn" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/" onClick={() => setSearch(true)}>
             <Icon name="search" size={24} />
           </button>
           <Link to={me.data ? "/account" : "/signin"} className="icon-btn" aria-label={me.data ? "Account" : "Sign in"}>
@@ -58,6 +77,7 @@ export function Header() {
           </button>
         </div>
       </div>
+      <SearchPanel open={search} onClose={() => setSearch(false)} />
       <Drawer open={menu} onClose={() => setMenu(false)} label="Menu" side="left">
         <nav className="menu-links" aria-label="Menu">
           {links.map((c) => (
@@ -68,6 +88,11 @@ export function Header() {
           <Link to={me.data ? "/account" : "/signin"} onClick={() => setMenu(false)}>
             {me.data ? "Account" : "Sign in"}
           </Link>
+          {isAdmin ? (
+            <Link to="/admin" onClick={() => setMenu(false)}>
+              Admin
+            </Link>
+          ) : null}
           <Link to="/cart" onClick={() => setMenu(false)}>
             Cart
           </Link>

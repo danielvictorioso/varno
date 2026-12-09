@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import { useCategories } from "@/api/hooks";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { NotFoundPage } from "@/routes/NotFoundPage";
-import { ProductListing } from "@/routes/category/ProductListing";
+import { Listing } from "@/routes/search/Listing";
 
 export function CategoryPage() {
   const { slug = "" } = useParams();
@@ -10,10 +10,5 @@ export function CategoryPage() {
   const category = categories.data?.find((c) => c.slug === slug);
   useDocumentTitle(category?.name);
   if (categories.isSuccess && !category) return <NotFoundPage />;
-  return (
-    <div className="container page">
-      <h1 className="page__title">{category?.name ?? " "}</h1>
-      <ProductListing category={slug} />
-    </div>
-  );
+  return <Listing key={slug} lockedCategory={slug} title={() => category?.name ?? " "} />;
 }

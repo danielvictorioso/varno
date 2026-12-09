@@ -216,6 +216,13 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   const root = new THREE.Group();
   const watch = new THREE.Group();
   root.add(watch);
+  // Each part records how far it sits along the case axis (dz) and sideways (dy) when the hero pulls the watch apart.
+  const put = (dz: number, dy: number, ...objs: THREE.Object3D[]) => {
+    for (const o of objs) {
+      o.userData.explode = { dz, dy };
+      watch.add(o);
+    }
+  };
 
   // Case middle: flat brushed flank, rounded under-chamfer, lugs and crown merged so the case is one body.
   const midProfile = filletProfile(
@@ -256,7 +263,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
       g.translate(sx * (lugW / 2 + lugT / 2), 0, 0);
       caseGeos.push(g);
     }
-  watch.add(new THREE.Mesh(mergeGeos(caseGeos), brushedMat));
+  put(-1.8, 0, new THREE.Mesh(mergeGeos(caseGeos), brushedMat));
 
   // Bezel: polished, chamfered, with a dark ceramic insert on the tool bezels and fluting on the dive and faceted kinds.
   const ring = latheZ(
@@ -273,7 +280,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
       5,
     ),
   );
-  watch.add(new THREE.Mesh(ring, polishedMat));
+  put(2.2, 0, new THREE.Mesh(ring, polishedMat));
   const flutes = bezel === "faceted" ? 48 : bezel === "unidirectional-120" ? 120 : 0;
   if (flutes > 0) {
     const geo = new THREE.BoxGeometry(R * (bezel === "faceted" ? 0.05 : 0.022), 0.03, 0.07);
@@ -284,7 +291,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
       m.makeRotationZ(-a).setPosition(Math.sin(a) * R * 1.0, Math.cos(a) * R * 1.0, 0.115);
       inst.setMatrixAt(i, m);
     }
-    watch.add(inst);
+    put(2.2, 0, inst);
   }
   if (toolBezel) {
     const insert = latheZ(
@@ -300,7 +307,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
       ),
     );
     const ceramic = new THREE.MeshPhysicalMaterial({ color: "#14171c", roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
-    watch.add(new THREE.Mesh(insert, ceramic));
+    put(2.2, 0, new THREE.Mesh(insert, ceramic));
     const count = bezel === "unidirectional-120" ? 60 : bezel === "bidirectional-24h" ? 24 : 48;
     const tick = new THREE.InstancedMesh(new THREE.BoxGeometry(R * 0.02, R * 0.06, 0.006), matte("#e8e4c8", 0.5), count);
     const m = new THREE.Matrix4();
@@ -311,7 +318,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
       m.makeRotationZ(-a).setPosition(Math.sin(a) * R * 0.9, Math.cos(a) * R * 0.9, 0.2495).multiply(sc);
       tick.setMatrixAt(i, m);
     }
-    watch.add(tick);
+    put(2.2, 0, tick);
   }
 
   // Dial with a soft sunburst vignette, minute track, applied indices.
@@ -320,7 +327,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   dialMat.map = sunburst();
   const dial = new THREE.Mesh(new THREE.CircleGeometry(R * 0.82, SEG), dialMat);
   dial.position.z = 0.1;
-  watch.add(dial);
+  put(-0.6, 0, dial);
   const markMat = lightDial ? matte("#262a31", 0.45) : lume();
   const track: THREE.BufferGeometry[] = [];
   const tickGeo = new THREE.PlaneGeometry(R * 0.012, R * 0.04);
@@ -330,11 +337,11 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
     track.push(tickGeo.clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(-a).setPosition(Math.sin(a) * R * 0.77, Math.cos(a) * R * 0.77, 0.1015)));
   }
   tickGeo.dispose();
-  watch.add(new THREE.Mesh(mergeGeos(track), markMat));
+  put(0.4, 0, new THREE.Mesh(mergeGeos(track), markMat));
   const { metalGeo, lumeGeo } = indices(idx, R);
   const indexMat = metal(accent, "polished");
-  watch.add(new THREE.Mesh(metalGeo, indexMat));
-  watch.add(new THREE.Mesh(lumeGeo, lightDial ? matte("#1c1f25", 0.5) : lume()));
+  put(0.4, 0, new THREE.Mesh(metalGeo, indexMat));
+  put(0.4, 0, new THREE.Mesh(lumeGeo, lightDial ? matte("#1c1f25", 0.5) : lume()));
 
   // Sapphire crystal: a shallow dome.
   const dome: THREE.Vector2[] = [];
@@ -343,7 +350,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
     const r = rc * (1 - i / 24);
     dome.push(new THREE.Vector2(r, 0.215 + 0.075 * (1 - (r / rc) * (r / rc))));
   }
-  watch.add(new THREE.Mesh(latheZ(dome, 96), glass()));
+  put(3.4, 0, new THREE.Mesh(latheZ(dome, 96), glass()));
 
   // Hands
   const handMat = lightDial
@@ -351,7 +358,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
     : metal(accent, "polished");
   const pivot = new THREE.Group();
   pivot.position.z = 0.118;
-  watch.add(pivot);
+  put(1.5, 0, pivot);
   const hour = new THREE.Group();
   const minute = new THREE.Group();
   const second = new THREE.Group();
@@ -388,7 +395,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   if (bracelet) {
     const brM = metal(strapKey.startsWith("titanium") ? "titanium" : "steel", "brushed");
     const plM = metal(strapKey.startsWith("titanium") ? "titanium" : "steel", "polished");
-    for (const dir of [1, -1] as const) watch.add(...braceletLinks(strapSpine(dir * y0, -0.12, dir, lens[dir === 1 ? 0 : 1], curl, width, 0.15), wTop, plM, brM));
+    for (const dir of [1, -1] as const) put(-3, dir * 1.1, ...braceletLinks(strapSpine(dir * y0, -0.12, dir, lens[dir === 1 ? 0 : 1], curl, width, 0.15), wTop, plM, brM));
   } else {
     const base = strapMaterial(strapKey);
     const isRubber = strapKey === "rubber";
@@ -402,8 +409,8 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
     const thread = matte(darker(optionColor(strapKey), 2.2), 0.8);
     for (const dir of [1, -1] as const) {
       const frames = strapSpine(dir * y0, -0.12 - thick / 2, dir, lens[dir === 1 ? 0 : 1], curl, width, thick);
-      watch.add(new THREE.Mesh(sweep(frames, { corner: 5, tip: 0.04 }), mat));
-      if (!isRubber) watch.add(stitchStrip(frames, thread, 0.1, 0.06, 0.94));
+      put(-3, dir * 1.1, new THREE.Mesh(sweep(frames, { corner: 5, tip: 0.04 }), mat));
+      if (!isRubber) put(-3, dir * 1.1, stitchStrip(frames, thread, 0.1, 0.06, 0.94));
       if (dir === -1) {
         // adjustment holes along the tail half
         const holeGeo = new THREE.CircleGeometry(0.05, 14);
@@ -415,7 +422,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
           m.makeBasis(f.w, f.t, f.n).setPosition(q);
           holes.setMatrixAt(i, m);
         }
-        watch.add(holes);
+        put(-3, dir * 1.1, holes);
       }
     }
   }
