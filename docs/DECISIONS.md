@@ -20,6 +20,7 @@ Phase 5 (Retro Sync) distills these into `~/.claude/PLAYBOOK.md`.
 | D-013 | 2026-12-09 | Admin product edits use optimistic concurrency via `ETag`/`If-Match` on the row `xmin`, new error code `concurrent_edit` (409); search with `q` and no `sort` orders by text rank | Version field in the body; last write wins | The contract required a 409 on concurrent edit but gave the client no way to send a version | Brain |
 | D-014 | 2026-12-09 | The 250 KB gzip budget applies to the shared 3D viewer chunk (246 KB); the home hero's GSAP + ScrollTrigger chunk (45 KB) is a separate lazy chunk loaded only on home after first paint | Drop GSAP and scrub the scene with a scroll listener | Spec 7.3 assigns the hero scroll to GSAP; it does not block LCP since the hero shows the still first | Brain |
 | D-015 | 2026-12-09 | Admin renders outside the storefront shell through an early return in `App.tsx` for `/admin*`, in its own lazy chunk (16 KB gzip) | A nested route inside the shell | Admin has its own sidebar layout; keeps the shell and its cart queries off admin pages | Brain |
+| D-016 | 2026-12-09 | Ship v1.0.0 with emulated mobile LCP at 2.3-2.4 s on product pages and 2.8-3.2 s on home and search (1.6 Mbps, 150 ms, 4x CPU, no Lighthouse run); `public/early.js` preloads the first still; a smaller entry chunk (Motion `LazyMotion`) is the logged follow-up | Block the release on a cross-cutting bundle refactor | Product pages meet the budget; the rest is an emulated figure, not field data, and the fix touches every animated component | Brain |
 
 ## Retro Notes
 

@@ -75,13 +75,13 @@ function Shell({ children }: { children: ReactNode }) {
 function Forbidden() {
   useDocumentTitle("Staff only");
   return (
-    <div className="adm-forbidden">
+    <main id="main" className="adm-forbidden">
       <h1 className="adm-title">This area is for store staff</h1>
       <p className="adm-lede">Your account does not have access to the admin tools. If you think it should, ask the store owner.</p>
       <Link to="/" className="btn btn--primary">
         <span className="btn__label">Back to the shop</span>
       </Link>
-    </div>
+    </main>
   );
 }
 
