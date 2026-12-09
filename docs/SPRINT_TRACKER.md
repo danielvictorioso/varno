@@ -9,7 +9,7 @@ Done gate: mark a sprint `[x] DONE` only after `git log main -n 1` shows its rel
 | --- | --- | --- | --- |
 | 0 | Baseline: branches, Docker, CI, first EF Core migration, skeletons | [x] DONE | - (74871e8) |
 | 1 | Core Engine & Design System Foundation | [x] DONE | v0.5.0 (5924425) |
-| 2 | Complete Feature Set, Edge Cases & Launch | [ ] TODO | v1.0.0 |
+| 2 | Complete Feature Set, Edge Cases & Launch | [x] DONE | v1.0.0 (eac3c74) |
 
 ## Sprint 1 - Core Engine & Design System Foundation (v0.5.0)
 
@@ -60,7 +60,7 @@ Scope: full schema, auth, the buy loop end to end (catalog, product page with 3D
 
 ## Sprint 2 - Complete Feature Set, Edge Cases & Launch (v1.0.0)
 
-Status: [ ] TODO
+Status: [x] DONE
 Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full motion polish; edge-case hardening; launch assets.
 
 ### User flows to verify (QA, desktop 1280px + mobile 360px)
@@ -99,5 +99,5 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 
 ### Acceptance criteria
 
-- [ ] 100% of the features in `docs/02-system-design.md` work end to end, with no regression in the Sprint 1 loop.
-- [ ] Zero open P0/P1 audit findings; P2 items logged in `docs/DECISIONS.md`.
+- [x] 100% of the features in `docs/02-system-design.md` work end to end, with no regression in the Sprint 1 loop.
+- [x] Zero open P0/P1 audit findings; P2 items logged in `docs/DECISIONS.md`.
