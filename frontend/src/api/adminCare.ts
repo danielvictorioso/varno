@@ -184,7 +184,7 @@ export function useSaveCollection(id: string | null) {
 export function useDeleteCollection() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api<void>(`/admin/collections/${encodeURIComponent(id)}`, { method: "DELETE" }),
+    mutationFn: (id: string) => api<undefined>(`/admin/collections/${encodeURIComponent(id)}`, { method: "DELETE" }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: careKeys.collections }),
   });
 }

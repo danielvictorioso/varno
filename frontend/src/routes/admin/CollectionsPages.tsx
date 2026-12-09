@@ -143,8 +143,7 @@ function CollectionEditor({ collection }: { collection: AdminCollection | null }
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => {
       if (!(k in e)) return e;
-      const { [k]: _gone, ...rest } = e;
-      return rest;
+      return Object.fromEntries(Object.entries(e).filter(([key]) => key !== k));
     });
   };
 
