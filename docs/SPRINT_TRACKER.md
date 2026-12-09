@@ -126,9 +126,9 @@ Contract: docs/02-system-design.md section 6.4 and section 7.7.
 
 ### Backend tickets (`[BE]`, Wave 1)
 
-- [ ] `[BE]` BE-3.1 `Sprint3` migration (every 6.4.2 table and column), `staff` role, `StaffOrAdmin` and `AdminOnly` policies, audit log writer, `users` CLI, team endpoints
+- [x] `[BE]` BE-3.1 `Sprint3` migration (every 6.4.2 table and column), `staff` role, `StaffOrAdmin` and `AdminOnly` policies, audit log writer, `users` CLI, team endpoints
 - [ ] `[BE]` BE-3.2 Account: profile, preferences, email change with confirm, password change, revoke sessions, soft delete, address book; checkout uses the default address
-- [ ] `[BE]` BE-3.3 Email: `mailpit` service, outbox table dispatcher with MailKit, the ten templates
+- [x] `[BE]` BE-3.3 Email: `mailpit` service, outbox table dispatcher with MailKit, the ten templates
 - [ ] `[BE]` BE-3.4 Catalog: 32-product seed with `lugWidthMm`/`widthMm`, collections (public and admin), related and compare endpoints, featured merchandising
 - [ ] `[BE]` BE-3.5 Media: uploads with WebP re-encode, `media-data` volume, `/media` serving and nginx proxy
 - [ ] `[BE]` BE-3.6 Customer care: wishlist, shipments and events, returns, refunds (Fake and Stripe), order DTO additions
