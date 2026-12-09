@@ -15,6 +15,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
+    public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), "varno-media-" + Guid.NewGuid().ToString("N"));
+
     public string ConnectionString => _postgres.GetConnectionString();
 
     async Task IAsyncLifetime.InitializeAsync()
@@ -46,6 +48,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:CustomerPassword", "test-customer-password");
         builder.UseSetting("Payments:Provider", "fake");
         builder.UseSetting("Stripe:WebhookSecret", WebhookSecret);
+        builder.UseSetting("Media:Root", MediaRoot);
         builder.UseSetting("Web:Origin", "http://localhost:8088");
         builder.UseSetting("RateLimits:AuthPerMinute", "100000");
         builder.UseSetting("RateLimits:CartPerMinute", "100000");
