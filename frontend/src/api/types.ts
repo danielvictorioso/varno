@@ -1,5 +1,6 @@
 export type Money = number;
-export type User = { id: string; email: string; displayName: string; roles: ("customer" | "admin")[] };
+export type Role = "customer" | "staff" | "admin";
+export type User = { id: string; email: string; displayName: string; roles: Role[] };
 export type Category = { id: string; slug: string; name: string };
 export type VariantOptions = { finish?: string; dial?: string; strap?: string; color?: string; size?: string };
 export type Variant = {
@@ -59,6 +60,10 @@ export type ShippingAddress = {
   country: string;
   phone?: string;
 };
+export type Address = ShippingAddress & { id: string; label: string | null; isDefaultShipping: boolean };
+export type AddressInput = ShippingAddress & { label?: string; isDefaultShipping?: boolean };
+export type Preferences = { newsletter: boolean; newArrivals: boolean; reviewReminders: boolean };
+export type Profile = User & { createdAt: string; preferences: Preferences; pendingEmail: string | null };
 export type ShippingMethod = "standard" | "express";
 export type OrderStatus = "pending_payment" | "paid" | "fulfilled" | "shipped" | "delivered" | "cancelled" | "expired";
 export type OrderItem = {

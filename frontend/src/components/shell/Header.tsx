@@ -6,6 +6,8 @@ import { Icon } from "@/components/primitives/Icon";
 import { Drawer } from "@/components/primitives/Overlay";
 import { SearchPanel } from "@/components/shell/SearchPanel";
 import { useCartUi } from "@/features/cart/CartUi";
+import { AccountMenu } from "@/features/account/AccountMenu";
+import { isStaff } from "@/features/account/api";
 import { useCart } from "@/features/cart/useCart";
 
 function Count({ n }: { n: number }) {
@@ -40,7 +42,7 @@ export function Header() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
-  const isAdmin = !!me.data?.roles.includes("admin");
+  const staff = isStaff(me.data?.roles);
   const count = cart.data?.itemCount ?? 0;
   const links = categories.data ?? [];
   return (
@@ -60,17 +62,16 @@ export function Header() {
           ))}
         </nav>
         <div className="header__tools">
-          {isAdmin ? (
-            <Link to="/admin" className="header__admin">
-              Admin
-            </Link>
-          ) : null}
           <button type="button" className="icon-btn" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/" onClick={() => setSearch(true)}>
             <Icon name="search" size={24} />
           </button>
-          <Link to={me.data ? "/account" : "/signin"} className="icon-btn" aria-label={me.data ? "Account" : "Sign in"}>
-            <Icon name="user" size={24} />
-          </Link>
+          {me.data ? (
+            <AccountMenu user={me.data} />
+          ) : (
+            <Link to="/signin" className="icon-btn" aria-label="Sign in">
+              <Icon name="user" size={24} />
+            </Link>
+          )}
           <button type="button" className="icon-btn" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`} onClick={openDrawer} data-cart-target>
             <Icon name="cart" size={24} />
             {count > 0 ? <Count n={count} /> : null}
@@ -88,9 +89,19 @@ export function Header() {
           <Link to={me.data ? "/account" : "/signin"} onClick={() => setMenu(false)}>
             {me.data ? "Account" : "Sign in"}
           </Link>
-          {isAdmin ? (
+          {me.data ? (
+            <>
+              <Link to="/account/orders" onClick={() => setMenu(false)}>
+                Orders
+              </Link>
+              <Link to="/account/wishlist" onClick={() => setMenu(false)}>
+                Wishlist
+              </Link>
+            </>
+          ) : null}
+          {staff ? (
             <Link to="/admin" onClick={() => setMenu(false)}>
-              Admin
+              Store admin
             </Link>
           ) : null}
           <Link to="/cart" onClick={() => setMenu(false)}>

@@ -56,7 +56,7 @@ const SESSION_FLAG = "varno.session";
 function hasSession(): boolean {
   return localStorage.getItem(SESSION_FLAG) === "1";
 }
-function markSession(on: boolean) {
+export function markSession(on: boolean) {
   if (on) localStorage.setItem(SESSION_FLAG, "1");
   else localStorage.removeItem(SESSION_FLAG);
 }
