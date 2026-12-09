@@ -56,6 +56,27 @@ public sealed class Sprint3CatalogTests(ApiFactory f)
     }
 
     [Fact]
+    public async Task Complication_watches_carry_their_model_param()
+    {
+        var expected = new Dictionary<string, string>
+        {
+            ["cinder-chrono"] = "chronograph", ["ledger-chrono-39"] = "chronograph", ["meridian-gmt"] = "gmt", ["vesper-moonphase"] = "moonphase", ["nocturne-date-37"] = "date",
+        };
+        var rows = await f.Db(db => db.Products.Where(p => expected.Keys.Contains(p.Slug)).ToListAsync());
+        Assert.Equal(expected.Count, rows.Count);
+        foreach (var p in rows)
+        {
+            var model = JsonDocument.Parse(p.Model).RootElement;
+            Assert.Equal(expected[p.Slug], model.GetProperty("complication").GetString());
+            Assert.Equal("watch", model.GetProperty("type").GetString());
+            if (expected[p.Slug] == "chronograph")
+            {
+                Assert.Equal(2, model.GetProperty("registers").GetInt32());
+            }
+        }
+    }
+
+    [Fact]
     public async Task Public_collections_list_published_only_with_cards()
     {
         var admin = await f.Admin();

@@ -135,6 +135,7 @@ public static class DatabaseSeeder
         }
 
         await BackfillFitSpecsAsync(db, ct);
+        await BackfillComplicationsAsync(db, ct);
         await db.SaveChangesAsync(ct);
         await SeedCollectionsAsync(db, ct);
     }
@@ -159,6 +160,38 @@ public static class DatabaseSeeder
             {
                 specs[key] = value.DeepClone();
                 product.Specs = specs.ToJsonString(Json);
+            }
+        }
+    }
+
+    /// <summary>Databases seeded before the complications ticket lack the model's complication and registers; add them without touching other model keys.</summary>
+    private static async Task BackfillComplicationsAsync(StoreDbContext db, CancellationToken ct)
+    {
+        var seeds = CatalogData.Products.ToDictionary(p => p.Slug);
+        var slugs = seeds.Keys.ToArray();
+        var rows = await db.Products.Where(p => slugs.Contains(p.Slug) && p.Kind == "watch").ToListAsync(ct);
+        foreach (var product in rows)
+        {
+            var wanted = JsonSerializer.SerializeToNode(seeds[product.Slug].Model, Json) as JsonObject;
+            if (wanted?["complication"] is null)
+            {
+                continue;
+            }
+
+            var model = JsonNode.Parse(product.Model) as JsonObject ?? [];
+            var changed = false;
+            foreach (var key in new[] { "complication", "registers" })
+            {
+                if (wanted[key] is { } value && !model.ContainsKey(key))
+                {
+                    model[key] = value.DeepClone();
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                product.Model = model.ToJsonString(Json);
             }
         }
     }
