@@ -32,26 +32,8 @@ builder.Services.AddDbContext<StoreDbContext>((sp, options) =>
     DbContextConfiguration.Configure(options, connection);
 });
 
-// X-Forwarded-* is honoured only from the API's own container network (where nginx lives) plus any extra
-// CIDRs in ForwardedHeaders:KnownNetworks. The published host port is bound to 127.0.0.1 in compose, so an
-// outside client can never reach the API directly and pick its own rate-limit partition.
-var trustedNetworks = (builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? []).ToList();
-foreach (var nic in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-{
-    if (nic.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up
-        || nic.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
-    {
-        continue;
-    }
-
-    foreach (var unicast in nic.GetIPProperties().UnicastAddresses)
-    {
-        if (unicast.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && unicast.PrefixLength is > 0 and <= 32)
-        {
-            trustedNetworks.Add($"{MaskToNetwork(unicast.Address, unicast.PrefixLength)}/{unicast.PrefixLength}");
-        }
-    }
-}
+// X-Forwarded-* is honoured only when the direct peer is a named proxy container (see TrustedProxies).
+builder.Services.AddSingleton<TrustedProxies>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
@@ -59,10 +41,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
     o.ForwardLimit = 1;
     o.KnownIPNetworks.Clear();
     o.KnownProxies.Clear();
-    foreach (var network in trustedNetworks.Where(n => !string.IsNullOrWhiteSpace(n)))
-    {
-        o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network.Trim()));
-    }
 });
 
 builder.Services
@@ -138,7 +116,10 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<IdempotencyKeySwee
 
 var app = builder.Build();
 
-app.UseForwardedHeaders();
+// Empty KnownProxies/KnownIPNetworks make the inner middleware trust its caller; the gate is the peer check.
+app.UseWhen(
+    ctx => ctx.RequestServices.GetRequiredService<TrustedProxies>().IsTrusted(ctx.Connection.RemoteIpAddress),
+    branch => branch.UseForwardedHeaders());
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseStoreProblems();
 app.UseCors();
@@ -163,17 +144,5 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("E2E"))
 }
 
 await app.RunAsync();
-
-static System.Net.IPAddress MaskToNetwork(System.Net.IPAddress address, int prefixLength)
-{
-    var bytes = address.GetAddressBytes();
-    for (var i = 0; i < bytes.Length; i++)
-    {
-        var bits = Math.Clamp(prefixLength - i * 8, 0, 8);
-        bytes[i] &= (byte)(0xFF << (8 - bits));
-    }
-
-    return new System.Net.IPAddress(bytes);
-}
 
 public partial class Program;
