@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { useAuthActions, useMe } from "@/api/hooks";
 import { Button } from "@/components/primitives/Button";
@@ -18,7 +18,7 @@ export const SECTIONS = [
 ] as const;
 
 /** At 1280 a 220px section nav sits beside the content; at 360 the nav is the index page and each section is its own route. */
-export function AccountLayout() {
+export function AccountLayout({ children }: { children?: ReactNode } = {}) {
   const me = useMe();
   const { logout } = useAuthActions();
   const { pathname } = useLocation();
@@ -61,7 +61,7 @@ export function AccountLayout() {
           </ul>
         </nav>
         <section className="account__content">
-          <Outlet />
+          {children ?? <Outlet />}
         </section>
       </div>
     </div>

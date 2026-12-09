@@ -11,6 +11,7 @@ import "@/styles/shell.css";
 import "@/styles/pages.css";
 import "@/styles/listing.css";
 import "@/styles/catalog.css";
+import "@/styles/care.css";
 import { App } from "@/App";
 import { ToastProvider } from "@/components/primitives/Toast";
 import { CartUiProvider } from "@/features/cart/CartUi";

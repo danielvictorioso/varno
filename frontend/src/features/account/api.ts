@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { markSession } from "@/api/hooks";
 import type { Address, AddressInput, Preferences, Profile, Role, User } from "@/api/types";
+import { WISHLIST_IDS_KEY } from "@/features/care/api";
 import { useToast } from "@/components/primitives/Toast";
 
 export const isStaff = (roles: readonly Role[] | undefined): boolean => !!roles && (roles.includes("staff") || roles.includes("admin"));
@@ -19,8 +20,9 @@ export function useAddresses(enabled = true) {
   return useQuery({ queryKey: ADDRESSES_KEY, enabled, queryFn: () => api<Address[]>("/account/addresses") });
 }
 
+
 export function useWishlistCount(enabled = true) {
-  return useQuery({ queryKey: ["wishlist", "ids"], enabled, retry: false, queryFn: async () => (await api<string[]>("/wishlist/ids")).length });
+  return useQuery({ queryKey: WISHLIST_IDS_KEY, enabled, retry: false, queryFn: () => api<string[]>("/wishlist/ids"), select: (ids) => ids.length });
 }
 
 export function useUpdateProfile() {

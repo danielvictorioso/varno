@@ -17,7 +17,7 @@ import { ProductPage } from "@/routes/product/ProductPage";
 const AccountRoutes = lazy(() => import("@/routes/account/AccountRoutes").then((m) => ({ default: m.AccountRoutes })));
 const CheckoutPage = lazy(() => import("@/routes/checkout/CheckoutPage").then((m) => ({ default: m.CheckoutPage })));
 const ConfirmationPage = lazy(() => import("@/routes/checkout/ConfirmationPage").then((m) => ({ default: m.ConfirmationPage })));
-const OrdersListPage = lazy(() => import("@/routes/orders/OrdersPages").then((m) => ({ default: m.OrdersListPage })));
+const ReturnFlowPage = lazy(() => import("@/routes/orders/ReturnFlowPage").then((m) => ({ default: m.ReturnFlowPage })));
 const OrderDetailPage = lazy(() => import("@/routes/orders/OrdersPages").then((m) => ({ default: m.OrderDetailPage })));
 
 const CollectionsPage = lazy(() => import("@/routes/collections/CollectionsPage").then((m) => ({ default: m.CollectionsPage })));
@@ -76,9 +76,9 @@ export function App() {
                 <Route path="/checkout/confirmation/:number" element={<ConfirmationPage />} />
                 <Route path="/signin" element={<AuthPage mode="signin" />} />
                 <Route path="/register" element={<AuthPage mode="register" />} />
-                <Route path="/account/orders" element={<OrdersListPage />} />
                 <Route path="/account/*" element={<AccountRoutes />} />
                 <Route path="/orders/:number" element={<OrderDetailPage />} />
+                <Route path="/orders/:number/return" element={<ReturnFlowPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>

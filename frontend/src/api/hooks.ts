@@ -105,6 +105,9 @@ export function useAuthActions() {
       qc.setQueryData(["me"], null);
       qc.removeQueries({ queryKey: ["orders"] });
       qc.removeQueries({ queryKey: ["order"] });
+      qc.removeQueries({ queryKey: ["wishlist"] });
+      qc.removeQueries({ queryKey: ["returns"] });
+      qc.removeQueries({ queryKey: ["return"] });
       void qc.invalidateQueries({ queryKey: ["cart"] });
     },
   });
