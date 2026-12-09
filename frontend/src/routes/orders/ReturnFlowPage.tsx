@@ -120,7 +120,7 @@ export function ReturnFlowPage() {
 
   const open = isReturnOpen(order);
   const back = (
-    <Link to={`/orders/${order.number}`} className="account__back rback">
+    <Link to={`/orders/${order.number}`} className="rback">
       <Icon name="left" size={20} />
       <span>Order {order.number}</span>
     </Link>
