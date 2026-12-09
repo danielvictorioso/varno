@@ -19,6 +19,12 @@ export function Footer() {
                   <Link to={`/c/${c.slug}`}>{c.name}</Link>
                 </li>
               ))}
+              <li>
+                <Link to="/collections">Collections</Link>
+              </li>
+              <li>
+                <Link to="/guide/straps-and-sizing">Strap and size guide</Link>
+              </li>
             </ul>
           </nav>
           <nav aria-label="Account">

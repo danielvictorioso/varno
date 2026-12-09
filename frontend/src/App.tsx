@@ -6,6 +6,7 @@ import { Header } from "@/components/shell/Header";
 import { CartDrawer } from "@/features/cart/CartDrawer";
 import { AuthPage } from "@/routes/auth/AuthForm";
 import { CartPage } from "@/routes/cart/CartPage";
+import { CompareTray } from "@/components/catalog/CompareTray";
 import { CategoryPage } from "@/routes/category/CategoryPage";
 import { HomePage } from "@/routes/home/HomePage";
 import { NotFoundPage } from "@/routes/NotFoundPage";
@@ -18,6 +19,11 @@ const CheckoutPage = lazy(() => import("@/routes/checkout/CheckoutPage").then((m
 const ConfirmationPage = lazy(() => import("@/routes/checkout/ConfirmationPage").then((m) => ({ default: m.ConfirmationPage })));
 const OrdersListPage = lazy(() => import("@/routes/orders/OrdersPages").then((m) => ({ default: m.OrdersListPage })));
 const OrderDetailPage = lazy(() => import("@/routes/orders/OrdersPages").then((m) => ({ default: m.OrderDetailPage })));
+
+const CollectionsPage = lazy(() => import("@/routes/collections/CollectionsPage").then((m) => ({ default: m.CollectionsPage })));
+const CollectionPage = lazy(() => import("@/routes/collections/CollectionPage").then((m) => ({ default: m.CollectionPage })));
+const ComparePage = lazy(() => import("@/routes/compare/ComparePage").then((m) => ({ default: m.ComparePage })));
+const SizingGuidePage = lazy(() => import("@/routes/guide/SizingGuidePage").then((m) => ({ default: m.SizingGuidePage })));
 
 const RenderRoute = lazy(() => import("@/three/RenderRoute").then((m) => ({ default: m.RenderRoute })));
 
@@ -59,6 +65,10 @@ export function App() {
               <Routes location={location}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/c/:slug" element={<CategoryPage />} />
+                <Route path="/collections" element={<CollectionsPage />} />
+                <Route path="/collections/:slug" element={<CollectionPage />} />
+                <Route path="/compare" element={<ComparePage />} />
+                <Route path="/guide/straps-and-sizing" element={<SizingGuidePage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/p/:slug" element={<ProductPage />} />
                 <Route path="/cart" element={<CartPage />} />
@@ -76,6 +86,7 @@ export function App() {
         </AnimatePresence>
       </main>
       <Footer />
+      <CompareTray />
       <CartDrawer />
     </div>
   );
