@@ -186,6 +186,7 @@
 }
 .crumbs {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) 0 var(--space-4);
   font-size: var(--text-small);
@@ -952,7 +953,7 @@
   content: "";
   position: absolute;
   left: 7px;
-  top: 14px;
+  top: 16px;
   bottom: 0;
   width: 1px;
   background: var(--rule-strong);
@@ -961,9 +962,9 @@
   display: none;
 }
 .timeline__dot {
-  width: 9px;
-  height: 9px;
-  margin: 5px 0 0 3px;
+  width: 8px;
+  height: 8px;
+  margin: 6px 0 0 4px;
   border-radius: 50%;
   background: var(--ink);
 }
@@ -1066,5 +1067,43 @@
 @media (max-width: 767px) {
   body.has-stickybar {
     padding-bottom: var(--stickybar-h, 0px);
+  }
+}
+
+/* Card rating line and first-paint reveal (420 ms, 40 ms stagger, first 8 cards) */
+.card__rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+  line-height: 1;
+}
+.card__rating svg {
+  flex: none;
+}
+.card__ratingcount {
+  color: var(--ink-muted);
+}
+.card--reveal {
+  animation: card-reveal var(--dur-reveal) var(--ease-reveal) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes card-reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card--reveal {
+    animation-name: card-reveal-fade !important;
+    animation-duration: var(--dur-reveal) !important;
+    animation-delay: 0s !important;
   }
 }

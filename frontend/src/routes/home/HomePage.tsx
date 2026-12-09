@@ -23,7 +23,13 @@ export function HomePage() {
               <span className="btn__label">Shop watches</span>
             </Link>
           </div>
-          <HeroStage product={heroSlug ? hero.data : undefined} trigger={section} tick={tick} />
+          <HeroStage
+            product={heroSlug ? hero.data : undefined}
+            trigger={section}
+            tick={tick}
+            error={list.isError || hero.isError || (list.isSuccess && !heroSlug)}
+            onRetry={() => void (list.isError ? list.refetch() : hero.refetch())}
+          />
         </div>
       </section>
       <Collections />

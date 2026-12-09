@@ -41,10 +41,10 @@ export function CartUiProvider({ children }: { children: ReactNode }) {
             className="fly"
             src={f.src}
             alt=""
-            initial={{ left: f.from.left + f.from.width / 2 - 28, top: f.from.top + f.from.height / 2 - 35, scale: 1, opacity: 1 }}
+            initial={{ x: f.from.left + f.from.width / 2 - 28, y: f.from.top + f.from.height / 2 - 36, scale: 1, opacity: 1 }}
             animate={{
-              left: [f.from.left + f.from.width / 2 - 28, f.from.left + f.from.width / 2 - 28, f.to.left + f.to.width / 2 - 28],
-              top: [f.from.top + f.from.height / 2 - 35, f.from.top - 90, f.to.top + f.to.height / 2 - 35],
+              x: [f.from.left + f.from.width / 2 - 28, f.from.left + f.from.width / 2 - 28, f.to.left + f.to.width / 2 - 28],
+              y: [f.from.top + f.from.height / 2 - 36, f.from.top - 90, f.to.top + f.to.height / 2 - 36],
               scale: [1, 1, 0.2],
               opacity: [1, 1, 0],
             }}
