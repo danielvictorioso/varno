@@ -12,11 +12,9 @@
 .adm-nav__label {
   margin: 0;
   padding: 0 var(--space-3) var(--space-1);
-  color: var(--ink-faint);
-  font-size: var(--text-micro);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 @media (min-width: 1280px) {
   .adm-side {
@@ -153,7 +151,12 @@
   min-width: 0;
 }
 .adm-facts--tight {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.adm-track {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .adm-list {
   list-style: none;
@@ -228,7 +231,7 @@
 }
 .adm-picker__rank {
   width: 20px;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   font-size: var(--text-small);
   text-align: right;
 }

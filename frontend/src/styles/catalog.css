@@ -378,10 +378,23 @@ body.has-compare {
   container-type: inline-size;
   margin: 0 calc(-1 * var(--gutter));
   padding: 0 var(--gutter);
-  overflow-x: auto;
+  /* One scroll container on both axes below 768px so the product header stays pinned while the specs scroll. */
+  overflow: auto;
+  max-height: calc(100dvh - 160px);
+  overscroll-behavior: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
+}
+.cmp__head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--ground);
+}
+.cmp__actions .btn {
+  min-height: 44px;
+  min-width: 44px;
 }
 .cmp__scroll::-webkit-scrollbar {
   display: none;
@@ -480,6 +493,7 @@ body.has-compare {
 @media (min-width: 768px) {
   .cmp__scroll {
     overflow: visible;
+    max-height: none;
     margin: 0;
     padding: 0;
     scroll-snap-type: none;

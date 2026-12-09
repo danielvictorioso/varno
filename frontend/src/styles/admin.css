@@ -815,7 +815,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   font-size: var(--text-small);
   text-align: center;
   pointer-events: none;

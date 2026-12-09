@@ -72,7 +72,7 @@ export function CompareTable({ products, onRemove }: { products: ProductDetail[]
         </span>
       </div>
       <div className="cmp" style={{ "--n": n } as React.CSSProperties}>
-        <div className="cmp__scroll" role="region" aria-label="Comparison table">
+        <div className="cmp__scroll" role="region" aria-label="Comparison table" tabIndex={0}>
           <div className="cmp__table" role="table" aria-label="Product comparison">
             <div className="cmp__head" role="row">
               <div className="cmp__corner" role="columnheader" aria-label="Specification" />
@@ -132,7 +132,7 @@ export function ComparePage() {
   if (slugs.length < 2) {
     body = (
       <div className="state">
-        <h2>Pick at least two products</h2>
+        <h2>Pick two or three pieces to compare</h2>
         <p>Use the Compare button on a product to add it, then open the comparison from the tray.</p>
         <Link to="/c/watches" className="btn btn--secondary">
           <span className="btn__label">Shop watches</span>

@@ -70,12 +70,13 @@ export function useReturn(number: string, enabled = true) {
 }
 
 /** `key` is the Idempotency-Key: the page keeps one per attempt so a double submit creates one return. */
-export function useCreateReturn(orderNumber: string) {
+export function useCreateReturn(orderNumber: string, onCreated?: (r: ReturnRequest) => void) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ body, key }: { body: NewReturn; key: string }) =>
       api<ReturnRequest>(`/orders/${encodeURIComponent(orderNumber)}/returns`, { method: "POST", body, headers: { "Idempotency-Key": key } }),
-    onSuccess: () => {
+    onSuccess: (r) => {
+      onCreated?.(r);
       void qc.invalidateQueries({ queryKey: ["returns"] });
       void qc.invalidateQueries({ queryKey: ["order"] });
     },

@@ -187,7 +187,7 @@ export function ShipmentCard({ order }: { order: AdminOrderFull }) {
             </div>
             <div>
               <dt>Tracking</dt>
-              <dd className="tabular adm-cell-wrap">
+              <dd className="tabular adm-track" title={s.trackingNumber}>
                 {s.trackingUrl ? (
                   <a className="adm-link" href={s.trackingUrl} target="_blank" rel="noreferrer">
                     {s.trackingNumber}
@@ -304,7 +304,7 @@ function RefundBody({ order, onClose }: { order: AdminOrderFull; onClose: () => 
       <Textarea
         label="Reason"
         rows={2}
-        maxLength={300}
+        maxLength={280}
         value={reason}
         error={errors.reason}
         onChange={(e) => {

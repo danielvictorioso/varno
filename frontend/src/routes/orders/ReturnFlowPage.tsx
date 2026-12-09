@@ -80,11 +80,12 @@ export function ReturnFlowPage() {
   useDocumentTitle(`Return items from ${number}`);
   const me = useMe();
   const q = useOrder(number, null);
-  const create = useCreateReturn(number);
+  const [done, setDone] = useState<ReturnRequest | null>(null);
+  const create = useCreateReturn(number, setDone);
+  const inFlight = useRef(false);
   const [qty, setQty] = useState<Record<string, number>>({});
   const [reason, setReason] = useState<ReturnReason | "">("");
   const [note, setNote] = useState("");
-  const [done, setDone] = useState<ReturnRequest | null>(null);
   const key = useRef(crypto.randomUUID());
   const bannerRef = useRef<HTMLParagraphElement>(null);
 
@@ -158,11 +159,15 @@ export function ReturnFlowPage() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!ready || create.isPending) return;
+    // The ref blocks a second submit in the same tick, before the pending state has rendered.
+    if (!ready || create.isPending || inFlight.current) return;
+    inFlight.current = true;
     create.mutate(
       { body: buildReturnBody(order, qty, reason, note), key: key.current },
       {
-        onSuccess: setDone,
+        onSettled: () => {
+          inFlight.current = false;
+        },
         onError: (error) => {
           // A stored 4xx is replayed for the same key, so a retry after one starts a new attempt.
           if (error instanceof ApiError && error.status >= 400 && error.status < 500) key.current = crypto.randomUUID();
@@ -258,7 +263,7 @@ export function ReturnFlowPage() {
               </dl>
             )}
             <p className="muted rreview__note">The final amount is confirmed when we receive the items.</p>
-            <Button variant="primary" type="submit" loading={create.isPending} disabled={!ready}>
+            <Button variant="primary" type="submit" loading={create.isPending} disabled={!ready || create.isPending}>
               Submit return request
             </Button>
           </div>

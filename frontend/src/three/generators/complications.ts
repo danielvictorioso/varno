@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { mergeGeos, slab } from "@/three/generators/parts";
 
 const TAU = Math.PI * 2;
-const SIGNAL = "#e4571e";
+/** The `--signal` token, read once from the document; the fallback only applies where there is no DOM (tests). */
+const SIGNAL = (typeof document !== "undefined" && getComputedStyle(document.documentElement).getPropertyValue("--signal").trim()) || "#e4571e";
 
 export type CompCtx = {
   R: number;
