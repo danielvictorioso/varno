@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { Icon } from "@/components/primitives/Icon";
 
 type FieldShell = { label: string; error?: string; hint?: string };
@@ -69,6 +69,29 @@ export function Select({
       >
         {children}
       </select>
+    </Shell>
+  );
+}
+
+export function Textarea({
+  label,
+  error,
+  hint,
+  id,
+  className,
+  ...rest
+}: FieldShell & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const auto = useId();
+  const fid = id ?? auto;
+  return (
+    <Shell id={fid} label={label} error={error} hint={hint}>
+      <textarea
+        {...rest}
+        id={fid}
+        className={`input textarea ${className ?? ""}`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(fid, error, hint)}
+      />
     </Shell>
   );
 }

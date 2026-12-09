@@ -48,6 +48,7 @@ export function ProductCardSkeleton() {
   );
 }
 
-export function ProductGrid({ children }: { children: React.ReactNode }) {
-  return <ul className="grid">{children}</ul>;
+/** `fill` is the number of items when they are all on screen: two or three cards widen to fill the row instead of leaving it short. */
+export function ProductGrid({ children, fill }: { children: React.ReactNode; fill?: number }) {
+  return <ul className={`grid${fill === 2 || fill === 3 ? ` grid--fill-${fill}` : ""}`}>{children}</ul>;
 }
