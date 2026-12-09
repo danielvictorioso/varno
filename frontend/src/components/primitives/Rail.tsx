@@ -51,7 +51,7 @@ export function Rail({ label, head, children }: { label: string; head?: (control
 
   const fade = edges.canPrev && edges.canNext ? "both" : edges.canPrev ? "start" : edges.canNext ? "end" : "none";
   const controls = (
-    <div className="rail__controls">
+    <div className="rail__controls" hidden={!edges.canPrev && !edges.canNext}>
       <Button variant="secondary" className="rail__btn" aria-label="Previous" disabled={!edges.canPrev} onClick={() => page(-1)}>
         <Icon name="arrowLeft" size={20} />
       </Button>

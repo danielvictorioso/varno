@@ -236,7 +236,7 @@
   gap: var(--space-2);
 }
 @media (min-width: 768px) {
-  .rail__controls {
+  .rail__controls:not([hidden]) {
     display: flex;
   }
 }
