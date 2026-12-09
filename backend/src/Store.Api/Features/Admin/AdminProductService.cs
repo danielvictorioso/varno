@@ -436,7 +436,8 @@ public sealed partial class AdminProductService(StoreDbContext db, IAuditLog aud
 
             var p = $"variants[{i}]";
             var sku = x.Sku?.Trim();
-            v.Require(sku is { Length: >= 1 and <= 40 }, $"{p}.sku", "is required (up to 40 characters)")
+            v.Require(!string.IsNullOrEmpty(sku), $"{p}.sku", "is required")
+                .Require(sku is null or { Length: <= 40 }, $"{p}.sku", "must be 40 characters or fewer")
                 .Require(sku is null || seen.Add(sku), $"{p}.sku", "appears twice in this request")
                 .Text(x.Name, $"{p}.name", 1, 120)
                 .Require(x.PriceCents is > 0, $"{p}.priceCents", "must be greater than zero")

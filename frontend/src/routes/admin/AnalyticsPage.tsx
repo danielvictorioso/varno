@@ -36,10 +36,12 @@ export function Kpis({ totals, previous }: { totals: AnalyticsTotals; previous: 
               ) : null}
               <span aria-hidden="true">{d.text}</span>
               <span className="sr-only">{d.spoken}</span>
-              <span className="adm-delta__vs" aria-hidden="true">
-                {" "}
-                vs previous
-              </span>
+              {d.noPrevious ? null : (
+                <span className="adm-delta__vs" aria-hidden="true">
+                  {" "}
+                  vs previous
+                </span>
+              )}
             </dd>
           </div>
         );

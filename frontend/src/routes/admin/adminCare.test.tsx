@@ -189,8 +189,23 @@ describe("image upload", () => {
     expect(await screen.findByText(/too large\. Use a file under 8 MB/)).toBeInTheDocument();
     pick(new File(["x"], "doc.pdf", { type: "application/pdf" }));
     expect(await screen.findByText(/not a JPEG, PNG or WebP/)).toBeInTheDocument();
-    expect(screen.getByText("big.png")).toBeInTheDocument();
+    expect(screen.getByText("doc.pdf")).toBeInTheDocument();
     expect(screen.getByTestId("count")).toHaveTextContent("0");
+  });
+
+  it("keeps one error at a time, replaced by the newest and cleared by a success", async () => {
+    uploadImage.mockRejectedValueOnce(new ApiError({ status: 413, code: "payload_too_large", title: "Too large" }));
+    uploadImage.mockRejectedValueOnce(new ApiError({ status: 413, code: "payload_too_large", title: "Too large" }));
+    uploadImage.mockResolvedValueOnce({ url: "/media/ok.webp", width: 1, height: 1 });
+    wrap(<Host />);
+    pick(new File(["x"], "a.png", { type: "image/png" }));
+    await screen.findByText("a.png");
+    pick(new File(["x"], "b.png", { type: "image/png" }));
+    await waitFor(() => expect(screen.queryByText("a.png")).not.toBeInTheDocument());
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    pick(new File(["x"], "c.webp", { type: "image/webp" }));
+    await waitFor(() => expect(screen.getByTestId("count")).toHaveTextContent("1"));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("adds a thumbnail row with required alt text on success", async () => {

@@ -108,6 +108,11 @@
     grid-template-columns: 240px minmax(0, 1fr);
   }
   .adm-side {
+    display: block;
+    background: var(--surface);
+    border-right: var(--border);
+  }
+  .adm-side__in {
     position: sticky;
     top: 0;
     display: flex;
@@ -115,8 +120,6 @@
     gap: var(--space-5);
     height: 100dvh;
     padding: var(--space-5) var(--space-3);
-    background: var(--surface);
-    border-right: var(--border);
   }
   .adm-side .adm-brand {
     padding: 0 var(--space-3);
@@ -1099,5 +1102,12 @@ body:has(.adm) .toasts {
   min-height: 44px;
 }
 .adm-crumb {
+  min-height: 44px;
+}
+.adm-toolbar__search {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+.adm-toolbar__search .input {
   min-height: 44px;
 }

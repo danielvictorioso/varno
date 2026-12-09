@@ -2,20 +2,20 @@ import type { AnalyticsTotals, AuditEntry } from "@/api/adminInsights";
 
 export type KpiKey = keyof AnalyticsTotals;
 export type DeltaTone = "good" | "bad" | "flat" | "none";
-export type Delta = { text: string; tone: DeltaTone; arrow: "up" | "down" | null; spoken: string };
+export type Delta = { text: string; tone: DeltaTone; arrow: "up" | "down" | null; spoken: string; noPrevious?: true };
 
 /** Metrics where a rise is bad news, so the colour flips. */
 const LOWER_IS_BETTER: KpiKey[] = ["refundedCents", "returnRate"];
 
 /**
  * Change versus the previous period as signed text. Rises on cost-like metrics (refunds, return rate) read as `bad`.
- * With nothing to compare against there is no percentage: "New" when the figure appeared, nothing when both are zero.
+ * With nothing to compare against there is no percentage: "None in the previous period" when the figure appeared, nothing when both are zero.
  */
 export function kpiDelta(key: KpiKey, current: number, previous: number): Delta {
   if (previous === 0) {
     return current === 0
       ? { text: "No change", tone: "none", arrow: null, spoken: "No change from the previous period" }
-      : { text: "New", tone: "none", arrow: null, spoken: "No sales in the previous period to compare with" };
+      : { text: "None in the previous period", tone: "none", arrow: null, spoken: "No sales in the previous period to compare with", noPrevious: true };
   }
   const pct = ((current - previous) / previous) * 100;
   const rounded = Math.round(pct * 10) / 10;

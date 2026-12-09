@@ -21,7 +21,9 @@ test("a stale cart tab refetches the server cart after a 404", async ({ browser 
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
   const a = await ctx.newPage();
   await a.goto("/p/harbor-39");
+  const added = a.waitForResponse((r) => r.url().includes("/cart/items") && r.request().method() === "POST" && r.ok());
   await a.locator(".pdp__cta").getByRole("button", { name: "Add to cart" }).click();
+  await added;
   await expect(a.getByRole("dialog", { name: "Your cart" })).toBeVisible();
   await a.keyboard.press("Escape");
   await a.goto("/cart");

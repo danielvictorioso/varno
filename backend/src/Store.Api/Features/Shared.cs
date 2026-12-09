@@ -45,7 +45,17 @@ public sealed class Validator
     public Validator Text(string? value, string field, int min, int max)
     {
         var length = value?.Trim().Length ?? 0;
-        return Require(length >= min && length <= max, field, min == 1 ? $"is required (up to {max} characters)" : $"must be {min}-{max} characters");
+        if (min == 1 && length == 0)
+        {
+            return Require(false, field, "is required");
+        }
+
+        if (length > max)
+        {
+            return Require(false, field, $"must be {max} characters or fewer");
+        }
+
+        return Require(length >= min, field, $"must be {min}-{max} characters");
     }
 
     /// <summary>Rejects CR, LF, tab and every other control character (single-line text).</summary>
