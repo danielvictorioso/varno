@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminKeys, useAdminProducts, type AdminProduct, type AdminProductRow } from "@/api/admin";
+import { adminKeys, type AdminProduct, type AdminProductRow } from "@/api/admin";
 import { api, API_BASE } from "@/api/client";
 import { ApiError, networkError, parseProblem } from "@/api/errors";
 import type { Address, Image, Money, Order, OrderItem, OrderSummary, Page, ProductCard } from "@/api/types";
@@ -347,4 +347,3 @@ export function useIssueRefund(id: string) {
   });
 }
 
-export { useAdminProducts };

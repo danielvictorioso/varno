@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { api, API_BASE } from "@/api/client";
+import type { AdminOrderFull } from "@/api/adminCare";
 import { ApiError, networkError, parseProblem } from "@/api/errors";
 import type {
   Category,
@@ -186,7 +187,7 @@ export function useAdminOrder(id: string | undefined) {
   return useQuery({
     queryKey: adminKeys.order(id ?? ""),
     enabled: !!id,
-    queryFn: () => api<Order>(`/admin/orders/${encodeURIComponent(id ?? "")}`),
+    queryFn: () => api<AdminOrderFull>(`/admin/orders/${encodeURIComponent(id ?? "")}`),
     retry: retryNot4xx,
   });
 }
