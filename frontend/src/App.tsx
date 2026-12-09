@@ -18,11 +18,19 @@ import { ProductPage } from "@/routes/product/ProductPage";
 
 const RenderRoute = lazy(() => import("@/three/RenderRoute").then((m) => ({ default: m.RenderRoute })));
 
+const AdminApp = lazy(() => import("@/routes/admin/AdminApp").then((m) => ({ default: m.AdminApp })));
+
 export function App() {
   const location = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
+  if (location.pathname === "/admin" || location.pathname.startsWith("/admin/"))
+    return (
+      <Suspense fallback={null}>
+        <AdminApp />
+      </Suspense>
+    );
   if (location.pathname === "/__render")
     return (
       <Suspense fallback={null}>
