@@ -1106,3 +1106,8 @@
     order: -1;
   }
 }
+.form__alt a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
