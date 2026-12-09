@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 /** Query text kept in the URL (replace, never push); a draft mirror keeps the input responsive while typing. */
-export function useUrlSearch(delay = 400) {
+export function useUrlSearch(delay = 400, param = "q") {
   const [params, setParams] = useSearchParams();
-  const urlValue = params.get("q") ?? "";
+  const urlValue = params.get(param) ?? "";
   const [draft, setDraft] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
@@ -13,15 +13,15 @@ export function useUrlSearch(delay = 400) {
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (value.trim()) next.set("q", value);
-          else next.delete("q");
+          if (value.trim()) next.set(param, value);
+          else next.delete(param);
           return next;
         },
         { replace: true },
       );
       setDraft(null);
     },
-    [setParams],
+    [setParams, param],
   );
 
   const onChange = useCallback(

@@ -2,7 +2,11 @@ import { Link, Route, Routes } from "react-router";
 import { AdminGate } from "@/components/admin/AdminLayout";
 import "@/styles/admin.css";
 import "@/styles/admin-care.css";
-import { AdminOnlyRoute, ComingSoonPage } from "@/routes/admin/ComingSoon";
+import "@/styles/admin-insights.css";
+import { AdminOnlyRoute } from "@/routes/admin/AdminOnlyRoute";
+import { AnalyticsPage } from "@/routes/admin/AnalyticsPage";
+import { AuditPage } from "@/routes/admin/AuditPage";
+import { TeamPage } from "@/routes/admin/TeamPage";
 import { CollectionEditorPage, CollectionsPage } from "@/routes/admin/CollectionsPages";
 import { CustomersPage } from "@/routes/admin/CustomersPage";
 import { FeaturedPage } from "@/routes/admin/FeaturedPage";
@@ -32,7 +36,7 @@ export function AdminApp() {
     <AdminGate>
       <Routes>
         <Route path="/admin" element={<SummaryPage />} />
-        <Route path="/admin/analytics" element={<ComingSoonPage title="Analytics" />} />
+        <Route path="/admin/analytics" element={<AnalyticsPage />} />
         <Route path="/admin/products" element={<ProductsPage />} />
         <Route path="/admin/products/new" element={<ProductEditorPage />} />
         <Route path="/admin/products/:id" element={<ProductEditorPage />} />
@@ -51,7 +55,7 @@ export function AdminApp() {
           path="/admin/team"
           element={
             <AdminOnlyRoute title="Team">
-              <ComingSoonPage title="Team" />
+              <TeamPage />
             </AdminOnlyRoute>
           }
         />
@@ -59,7 +63,7 @@ export function AdminApp() {
           path="/admin/audit"
           element={
             <AdminOnlyRoute title="Audit log">
-              <ComingSoonPage title="Audit log" />
+              <AuditPage />
             </AdminOnlyRoute>
           }
         />

@@ -37,7 +37,7 @@ public sealed class WishlistTests(ApiFactory f)
         var userId = user.GetProperty("id").GetGuid();
         await f.Db(async db =>
         {
-            var ids = await db.Products.Select(p => p.Id).Take(100).ToListAsync();
+            var ids = await db.Products.Where(p => p.Status == ProductStatus.Active).OrderBy(p => p.Id).Select(p => p.Id).Take(100).ToListAsync();
             while (ids.Count < 100)
             {
                 ids.Add(await f.ProductIdOf(await f.NewVariant(1)));

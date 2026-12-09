@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useAdminSummary, type AdminSummary } from "@/api/admin";
 import { RevenueChart, StatusBar } from "@/components/admin/RevenueChart";
 import { StockEdit } from "@/components/admin/StockEdit";
@@ -86,9 +87,14 @@ export function SummaryPage() {
         <>
           <Stats s={s} />
           <section className="adm-section" aria-labelledby="rev-h">
-            <h2 className="adm-h2" id="rev-h">
-              Revenue
-            </h2>
+            <div className="adm-section__head">
+              <h2 className="adm-h2" id="rev-h">
+                Revenue
+              </h2>
+              <Link to="/admin/analytics" className="adm-link">
+                Open analytics
+              </Link>
+            </div>
             <RevenueChart data={s.revenueByDay} />
           </section>
           <section className="adm-section" aria-labelledby="status-h">
