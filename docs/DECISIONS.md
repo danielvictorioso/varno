@@ -28,6 +28,7 @@ Phase 5 (Retro Sync) distills these into `~/.claude/PLAYBOOK.md`.
 | D-021 | 2026-12-09 | Uploaded images are re-encoded to WebP and stored in a `media-data` Docker volume served by the API under `/media` | MinIO | One fewer service; the re-encode strips metadata and blocks polyglot files; the storage interface allows S3 later | Brain |
 | D-022 | 2026-12-09 | Transactional email goes through an `email_outbox` table and a background dispatcher to Mailpit in compose | Send inline in the request | Mail never blocks or fails a checkout, retries survive restarts | Brain |
 | D-023 | 2026-12-09 | `image` is nullable on cards, cart lines and order items; the UI shows a designed fallback, never a fabricated URL | Always return a placeholder URL | Admin-created products may have no still yet | Brain |
+| D-024 | 2026-12-10 | Contract additions found by the admin frontend: `GET /admin/merchandising/featured`, `GET /admin/returns/{id}` and `featuredRank` on admin product rows; FE-3.7 added watch complications (chronograph, GMT, moonphase, small seconds, date) as a `complication` model param so every watch renders as named | Client-side workarounds (paging returns, reading the storefront sort) | Workarounds hid draft featured products and scanned pages; a "Chrono" without registers misrepresents the product | Brain |
 
 ## Retro Notes
 
