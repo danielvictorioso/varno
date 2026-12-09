@@ -13,6 +13,7 @@ import { ConfirmationPage } from "@/routes/checkout/ConfirmationPage";
 import { HomePage } from "@/routes/home/HomePage";
 import { NotFoundPage } from "@/routes/NotFoundPage";
 import { OrderDetailPage, OrdersListPage } from "@/routes/orders/OrdersPages";
+import { SearchPage } from "@/routes/search/SearchPage";
 import { ProductPage } from "@/routes/product/ProductPage";
 
 const RenderRoute = lazy(() => import("@/three/RenderRoute").then((m) => ({ default: m.RenderRoute })));
@@ -46,6 +47,7 @@ export function App() {
             <Routes location={location}>
               <Route path="/" element={<HomePage />} />
               <Route path="/c/:slug" element={<CategoryPage />} />
+              <Route path="/search" element={<SearchPage />} />
               <Route path="/p/:slug" element={<ProductPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
