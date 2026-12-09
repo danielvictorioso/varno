@@ -17,6 +17,8 @@ async function register(page: Page, email: string) {
   await expect(page.getByRole("heading", { level: 1, name: "Harbor 39" })).toBeVisible();
 }
 
+const TITLE = `Easy to live with ${Date.now()}`;
+
 test("a signed-in non-buyer sees the buyers-only line, a buyer can post and see it", async ({ page }) => {
   await register(page, `review-${Date.now()}@example.com`);
   const reviews = page.locator("#reviews");
@@ -43,11 +45,11 @@ test("a signed-in non-buyer sees the buyers-only line, a buyer can post and see 
   await expect(reviews.getByText(/Title needs at least 3/)).toBeVisible();
 
   await reviews.getByRole("radio", { name: "5 stars" }).click();
-  await reviews.getByLabel("Title").fill("Easy to live with");
+  await reviews.getByLabel("Title").fill(TITLE);
   await reviews.getByLabel("Review", { exact: true }).fill("Slim, light and the dial reads well in any light. Strap is comfortable.");
   await reviews.getByRole("button", { name: "Post review" }).click();
 
-  await expect(reviews.getByRole("heading", { name: "Easy to live with" })).toBeVisible();
+  await expect(reviews.getByRole("heading", { name: TITLE })).toHaveCount(1);
   await expect(reviews.getByText("You reviewed this piece.")).toBeVisible();
   await expect(reviews.getByRole("heading", { level: 3 }).first()).toBeVisible();
   await expect(page.locator(".pdp__rating")).toBeVisible();

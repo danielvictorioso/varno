@@ -171,7 +171,9 @@ export function Reviews({ slug }: { slug: string }) {
 
   const first = q.data?.pages[0];
   const viewer = first?.viewer;
-  const items = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const all = q.data?.pages.flatMap((p) => p.items) ?? [];
+  // A pending row is dropped once the confirmed copy of the same review is in the list.
+  const items = all.filter((r) => !r.pending || !all.some((o) => !o.pending && o.title === r.title && o.authorName === r.authorName));
 
   const submit = () => {
     const found = validateReview(draft);
