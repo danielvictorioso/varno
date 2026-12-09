@@ -9,7 +9,7 @@ import { GroundShadow, Studio } from "@/three/env";
 
 type Common = { model: ModelParams; options: VariantOptions };
 
-function useBuilt(model: ModelParams, options: VariantOptions): BuiltModel | null {
+export function useBuilt(model: ModelParams, options: VariantOptions): BuiltModel | null {
   const [built, setBuilt] = useState<BuiltModel | null>(null);
   useEffect(() => {
     let live = true;
