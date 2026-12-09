@@ -7,7 +7,7 @@ Done gate: mark a sprint `[x] DONE` only after `git log main -n 1` shows its rel
 
 | Sprint | Goal | Status | Release tag |
 | --- | --- | --- | --- |
-| 0 | Baseline: branches, Docker, CI, first EF Core migration, skeletons | [ ] TODO | - |
+| 0 | Baseline: branches, Docker, CI, first EF Core migration, skeletons | [x] DONE | - (74871e8) |
 | 1 | Core Engine & Design System Foundation | [ ] TODO | v0.5.0 |
 | 2 | Complete Feature Set, Edge Cases & Launch | [ ] TODO | v1.0.0 |
 
