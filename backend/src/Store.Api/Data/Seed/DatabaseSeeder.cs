@@ -21,6 +21,11 @@ public static class DatabaseSeeder
         await SeedUserAsync(services, logger, config["Seed:StaffEmail"], config["Seed:StaffPassword"], "Staff", Roles.Staff);
         await SeedUserAsync(services, logger, config["Seed:CustomerEmail"], config["Seed:CustomerPassword"], "Customer", Roles.Customer);
         await SeedCatalogAsync(db, ct);
+        if (config.GetValue("Seed:DemoHistory", true))
+        {
+            await DemoHistorySeeder.RunAsync(services, config, logger, ct);
+        }
+
         logger.LogInformation("Seed complete");
     }
 
