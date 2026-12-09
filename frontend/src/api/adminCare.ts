@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { adminKeys, type AdminProduct, type AdminProductRow } from "@/api/admin";
 import { api, API_BASE } from "@/api/client";
 import { ApiError, networkError, parseProblem } from "@/api/errors";
@@ -298,9 +298,39 @@ export function useReturnStatus() {
       api<AdminReturn>(`/admin/returns/${encodeURIComponent(v.id)}/status`, { method: "POST", body: { status: v.status, resolutionNote: v.resolutionNote || undefined } }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: careKeys.returnsAll });
+      void qc.invalidateQueries({ queryKey: ["admin", "return-one"] });
       void qc.invalidateQueries({ queryKey: adminKeys.ordersAll });
       void qc.invalidateQueries({ queryKey: ["admin", "order"] });
     },
+  });
+}
+
+/** One return by id. The admin API only lists returns, so this reads the cached lists first and pages through until it finds it. */
+export function useAdminReturn(id: string | undefined) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ["admin", "return-one", id ?? ""],
+    enabled: !!id,
+    placeholderData: () => {
+      for (const [, data] of qc.getQueriesData<InfiniteData<Page<AdminReturn>>>({ queryKey: careKeys.returnsAll })) {
+        const hit = data?.pages.flatMap((p) => p.items).find((r) => r.id === id);
+        if (hit) return hit;
+      }
+      return undefined;
+    },
+    queryFn: async (): Promise<AdminReturn> => {
+      let cursor = "";
+      for (let i = 0; i < 20; i++) {
+        const page = await api<Page<AdminReturn>>("/admin/returns", { query: { cursor: cursor || undefined, limit: 48 } });
+        const hit = page.items.find((r) => r.id === id);
+        if (hit) return hit;
+        if (!page.nextCursor) break;
+        cursor = page.nextCursor;
+      }
+      throw new ApiError({ status: 404, code: "not_found", title: "Return not found", detail: "There is no return with that id." });
+    },
+    retry: retryNot4xx,
+    staleTime: 0,
   });
 }
 
