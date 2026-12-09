@@ -148,8 +148,8 @@ export function SecurityPage() {
           <Row label="Password" open={open === "password"} onOpen={() => setOpen("password")} actionLabel="Change" editor={<PasswordEditor onDone={close} />}>
             <span className="muted">Use a long password you don't use anywhere else.</span>
           </Row>
-          <Row label="Sessions" open={open === "revoke"} onOpen={() => setOpen("revoke")} actionLabel="Sign out everywhere" editor={<RevokeEditor onDone={close} />}>
-            <span className="muted">Sign out of every browser and device where you're signed in.</span>
+          <Row label="Sign out everywhere" open={open === "revoke"} onOpen={() => setOpen("revoke")} actionLabel="Sign out" editor={<RevokeEditor onDone={close} />}>
+            <span className="muted">Ends your session on every browser and device, including this one.</span>
           </Row>
         </ul>
       )}

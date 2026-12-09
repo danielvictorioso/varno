@@ -117,12 +117,13 @@ export function useSecurityActions() {
   const navigate = useNavigate();
 
   const endSession = (to: string, message: string) => {
+    // Leave the account area first so its guard never sees the signed-out state.
+    navigate(to, { replace: true });
     markSession(false);
     qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
     qc.setQueryData(["me"], null);
     void qc.invalidateQueries({ queryKey: ["cart"] });
     toast.show(message, "info");
-    navigate(to, { replace: true });
   };
 
   const changeEmail = useMutation({

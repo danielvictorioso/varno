@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { useAuthActions, useMe } from "@/api/hooks";
 import { Button } from "@/components/primitives/Button";
@@ -21,6 +22,9 @@ export function AccountLayout() {
   const me = useMe();
   const { logout } = useAuthActions();
   const { pathname } = useLocation();
+  // Signing out from inside the account area lands on home; a visitor who was never signed in is sent to sign in.
+  const [wasSignedIn, setWasSignedIn] = useState(false);
+  if (me.data && !wasSignedIn) setWasSignedIn(true);
   const isIndex = pathname.replace(/\/$/, "") === "/account";
   if (me.isPending)
     return (
@@ -28,7 +32,7 @@ export function AccountLayout() {
         <Skeleton width="50%" height={44} />
       </div>
     );
-  if (!me.data) return <Navigate to={`/signin?next=${encodeURIComponent(pathname)}`} replace />;
+  if (!me.data) return <Navigate to={wasSignedIn ? "/" : `/signin?next=${encodeURIComponent(pathname)}`} replace />;
   return (
     <div className={`container page account${isIndex ? " account--index" : ""}`}>
       <header className="account__head">

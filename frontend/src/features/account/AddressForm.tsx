@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "@/api/errors";
 import type { Address, AddressInput } from "@/api/types";
 import { Input, Select } from "@/components/primitives/Field";
@@ -66,15 +66,29 @@ export function AddressForm({ address, isFirst, saving, error, onSubmit, onCance
       : EMPTY,
   );
   const [local, setLocal] = useState<Record<string, string>>({});
-  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setV((x) => ({ ...x, [k]: e.target.value }));
+    setLocal((l) => (k in l ? Object.fromEntries(Object.entries(l).filter(([key]) => key !== k)) : l));
+  };
   const fe = (field: string): string | undefined => {
     const m = local[field] ?? error?.fieldMessage(field);
     return m === "This field is required." ? (REQUIRED[field] ?? m) : m;
   };
+  const form = useRef<HTMLFormElement>(null);
+  const focusInvalid = useRef(false);
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>("input")?.focus({ preventScroll: false });
+  }, []);
+  useEffect(() => {
+    if (!focusInvalid.current) return;
+    focusInvalid.current = false;
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [local]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (saving) return;
     const errors = validateAddress(v);
+    focusInvalid.current = true;
     setLocal(errors);
     if (Object.keys(errors).length > 0) return;
     onSubmit(toInput(v));
@@ -82,7 +96,7 @@ export function AddressForm({ address, isFirst, saving, error, onSubmit, onCance
   const banner = error && error.errors.length === 0 ? (error.code === "address_limit" ? "You can save up to 10 addresses. Remove one to add another." : (error.detail ?? error.title)) : null;
   const lockedDefault = isFirst || !!address?.isDefaultShipping;
   return (
-    <form className="aform" onSubmit={submit} noValidate aria-busy={saving} aria-label={address ? "Edit address" : "Add address"}>
+    <form ref={form} className="aform" onSubmit={submit} noValidate aria-busy={saving} aria-label={address ? "Edit address" : "Add address"}>
       {banner ? <InlineError>{banner}</InlineError> : null}
       <Input label="Label (optional)" placeholder="Home, Work" maxLength={40} value={v.label} onChange={set("label")} error={fe("label")} />
       <Input label="Full name" autoComplete="name" value={v.fullName} onChange={set("fullName")} error={fe("fullName")} required />

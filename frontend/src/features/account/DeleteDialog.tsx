@@ -32,7 +32,7 @@ function Body({ onClose, onConfirm, pending, passwordError, generalError }: Omit
     <form className="aform adelete" onSubmit={submit} noValidate>
       <h2 className="adelete__title">Delete your account</h2>
       <p className="adelete__text">
-        This signs you out everywhere and removes your saved addresses, wishlist and preferences. Your past orders are kept for our records, without your name on them. This can't be undone.
+        This signs you out everywhere and removes your saved addresses, wishlist and cart. Your orders and reviews stay on record under the name Former customer. This can't be undone.
       </p>
       {generalError ? (
         <p className="banner banner--error" role="alert">
