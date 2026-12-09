@@ -26,3 +26,33 @@ Phase 5 (Retro Sync) distills these into `~/.claude/PLAYBOOK.md`.
 ## Retro Notes
 
 <!-- After each sprint: what went well, what broke (QA failures, agy fallbacks, merge conflicts), what to change. -->
+
+### Retro - v1.0.0 (2026-12-09)
+
+Shipped: search with facets, reviews, admin (summary, products with ETag concurrency, orders, moderation), home 3D hero, motion and a11y polish, Sprint 1 render carry-over, launch copy and a 72 s launch film.
+Released `eac3c74` tag `v1.0.0`; every Pre-Promotion gate passed (CI skipped: no remote).
+
+What went well:
+- The backend resume from a stopped builder's uncommitted work finished in one pass (181 then 186 tests, zero warnings).
+- Splitting the frontend wave into two builders on disjoint folders (storefront in the checkout, admin in a git worktree) roughly halved wall time with one trivial tracker conflict.
+- QA round 1 found 4 P1s and 17 P2s; one fix round cleared every P1 and most P2s; the rerun and the smoke pass were clean.
+
+What broke:
+- Three of five builder runs hit the 120-turn limit (multi-ticket frontend waves) and needed a resume; one more was stopped by the usage limit. Nothing was lost because each resume started with a WIP commit.
+- Agent worktrees live under `.claude/worktrees/` inside the repo and showed as untracked, a gitlink risk for `git add -A`; now ignored.
+- The permission classifier denied the QA runner's branch, commit and `docker compose down`; the user approved the brain doing them. `merge-to-dev.ps1` refuses any untracked file, so untracked QA reports blocked merges until they were committed.
+- The card reveal never played: a route-level `AnimatePresence initial={false}` disables every descendant `initial`. Only frame sampling in QA caught it.
+- The e2e suite drained shared seed stock (Harbor 39 sold out) and coupled runs through the cart rate limit; fixed with a restocking global setup.
+- agy was barely used: builders wrote tests directly, and the security audit's first model run failed with no output (the rerun on the default model was clean).
+- Mobile LCP was only measured under emulation (no Lighthouse installed); product pages meet 2.5 s, home and search do not (D-016).
+
+Estimates vs actuals: Sprint 2 planned 1 backend, 1 frontend, 1 QA and 1 fix worker; it took 2 backend-or-fix-adjacent, 2 frontend, 2 fix, 1 media and 3 QA runs.
+
+Token split (Claude workers from `.git/studio/worker-usage.jsonl`; agy runs on its own quota):
+- Sprint 0: researcher 87.7k, builder 188.5k.
+- Sprint 1: builder 1,030.0k, qa-runner 303.7k.
+- Sprint 2: builder 1,181.0k (backend 148.8k, storefront 310.7k, admin 279.8k, fixes 275.3k, media 166.4k), qa-runner 464.7k; agy copy 199.0k (not Claude).
+- Total Claude worker tokens: about 3.26M.
+- Brain: not measured cumulatively; this session's context reached about 244k tokens at release, and earlier brain sessions were not metered.
+- No all-Opus baseline was run, so the saving versus the old setup is not measured; the ledger only shows where the work went.
+
