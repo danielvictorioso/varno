@@ -18,11 +18,11 @@ Scope: full schema, auth, the buy loop end to end (catalog, product page with 3D
 
 ### User flows to verify (QA, desktop 1280px + mobile 360px)
 
-- [ ] UF-01: Browse a category, open a product, switch variants, rotate the 3D model; WebGL-off fallback.
-- [ ] UF-02: Cart add, update, remove, limits and out-of-stock rollback, drawer and header count.
-- [ ] UF-03: Register, sign in, sign out, lockout, guest cart merge.
-- [ ] UF-04: Checkout with reservation, pay (fake gateway decline then success; Stripe test card when a key is configured), double submit, price change, expired reservation.
-- [ ] UF-05: Order history and detail with timeline; guest order via access token; someone else's order is not found.
+- [x] UF-01: Browse a category, open a product, switch variants, rotate the 3D model; WebGL-off fallback.
+- [x] UF-02: Cart add, update, remove, limits and out-of-stock rollback, drawer and header count.
+- [x] UF-03: Register, sign in, sign out, lockout, guest cart merge.
+- [x] UF-04: Checkout with reservation, pay (fake gateway decline then success; Stripe test card when a key is configured), double submit, price change, expired reservation.
+- [x] UF-05: Order history and detail with timeline; guest order via access token; someone else's order is not found.
 
 ### Backend tickets (`[BE]`, Wave 1)
 
@@ -51,12 +51,12 @@ Scope: full schema, auth, the buy loop end to end (catalog, product page with 3D
 
 ### Sprint audit (`[QA]`, Wave 2)
 
-- [ ] AW-1.1: Sprint Audit Mode - visual/UX craft and security/architecture/edge cases; every P0/P1 fixed before release.
+- [x] AW-1.1: Sprint Audit Mode - visual/UX craft and security/architecture/edge cases; every P0/P1 fixed before release.
 
 ### Acceptance criteria
 
-- [ ] A real user can complete the buy loop end to end on a fresh database, on desktop and mobile.
-- [ ] Every data view in scope uses the locked design tokens and has its empty, loading, error and optimistic states.
+- [x] A real user can complete the buy loop end to end on a fresh database, on desktop and mobile.
+- [x] Every data view in scope uses the locked design tokens and has its empty, loading, error and optimistic states.
 
 ## Sprint 2 - Complete Feature Set, Edge Cases & Launch (v1.0.0)
 
@@ -83,6 +83,7 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 - [ ] FE-2.3: Admin: layout with sidebar, summary with revenue chart and low stock, products table and editor (variants, images, model params with live 3D preview), orders table and detail with status actions, reviews moderation.
 - [ ] FE-2.4: Home 3D hero (exploded watch assembles on scroll with GSAP ScrollTrigger + R3F), curated collections.
 - [ ] FE-2.5: Full motion and craft polish pass against 7.3, reduced-motion audit, accessibility pass, performance budgets.
+- [ ] FE-2.6: Sprint 1 P2 carry-over (docs/qa/sprint-1-wave2-rerun.md): leather roll still render (real rolled leather with tie and flap), bracelet links less tread-like, NATO keepers with stitching, product grid with fewer items than columns fills the row, offline add-to-cart under real offline, stage sweep loader visible on slow 3G, 360 keyboard check of the checkout fields, checkout validation copy and card field grouping, confirmation country name everywhere, live 3D at 60 fps and < 150 draw calls measured.
 
 ### Launch copy (`[GTM]`, Wave 1)
 
