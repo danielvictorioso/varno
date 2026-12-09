@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useProductSearch } from "@/api/hooks";
 import type { ListingFilters } from "@/api/types";
+import { Button } from "@/components/primitives/Button";
 import { ProductCardSkeleton, ProductCardView } from "@/components/product/ProductCard";
 import { toSearchParams } from "@/lib/listingParams";
 
@@ -32,7 +33,7 @@ function Row({ row }: { row: (typeof ROWS)[number] }) {
   const items = q.data?.pages[0]?.items ?? [];
   const total = q.data?.pages[0]?.total;
   const href = `/search?${toSearchParams(row.filters).toString()}`;
-  if (q.isError || (q.isSuccess && items.length === 0)) return null;
+  if (q.isSuccess && items.length === 0) return null;
   return (
     <section className="collection" aria-labelledby={`col-${row.key}`}>
       <div className="collection__head">
@@ -46,11 +47,20 @@ function Row({ row }: { row: (typeof ROWS)[number] }) {
           {total !== undefined ? `See all ${total}` : "See all"}
         </Link>
       </div>
+      {q.isError ? (
+        <div className="collection__error" role="alert">
+          <p>Couldn&rsquo;t load this row.</p>
+          <Button variant="secondary" size="sm" loading={q.isFetching} onClick={() => void q.refetch()}>
+            Retry
+          </Button>
+        </div>
+      ) : (
       <ul className="collection__row">
         {q.isPending
           ? Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)
           : items.map((p, i) => <ProductCardView key={p.id} product={p} index={i} />)}
       </ul>
+      )}
     </section>
   );
 }

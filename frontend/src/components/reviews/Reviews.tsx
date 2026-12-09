@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router";
 import { useCreateReview, useMe, useReviews } from "@/api/hooks";
 import { ApiError } from "@/api/errors";
@@ -20,7 +20,10 @@ function Summary({ summary }: { summary: ReviewSummary }) {
   return (
     <div className="rsum">
       <div className="rsum__score">
-        <h3 className="rsum__avg tabular">{summary.avg.toFixed(1)}</h3>
+        <p className="rsum__avg tabular">
+          {summary.avg.toFixed(1)}
+          <span className="sr-only"> out of 5</span>
+        </p>
         <Stars value={summary.avg} size={20} />
         <p className="rsum__count tabular">
           {summary.count} {summary.count === 1 ? "review" : "reviews"}
@@ -33,7 +36,7 @@ function Summary({ summary }: { summary: ReviewSummary }) {
             <li key={n} className="rsum__bar">
               <span className="rsum__star tabular">{n} {n === 1 ? "star" : "stars"}</span>
               <span className="rsum__track" aria-hidden="true">
-                <span className="rsum__fill" style={{ width: `${(c / max) * 100}%` }} />
+                <span className="rsum__fill" style={{ transform: `scaleX(${c / max})` }} />
               </span>
               <span className="rsum__n tabular">{c}</span>
             </li>
@@ -106,8 +109,14 @@ function ReviewForm({
   onSubmit: () => void;
   onCancel: () => void;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  // Opening the form moves focus to the rating group (its selected, or first, star).
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('.starinput [tabindex="0"]')?.focus();
+  }, []);
   return (
     <form
+      ref={formRef}
       className="rform"
       noValidate
       aria-label="Write a review"
@@ -136,9 +145,9 @@ function ReviewForm({
   );
 }
 
-function ReviewRow({ review }: { review: Review }) {
+function ReviewRow({ review, focusRef }: { review: Review; focusRef?: (el: HTMLLIElement | null) => void }) {
   return (
-    <li className={`review${review.pending ? " review--pending" : ""}`}>
+    <li className={`review${review.pending ? " review--pending" : ""}`} ref={focusRef} tabIndex={focusRef ? -1 : undefined}>
       <div className="review__top">
         <Stars value={review.rating} size={16} />
         <span className="sr-only">{review.rating} out of 5 stars</span>
@@ -168,6 +177,10 @@ export function Reviews({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ReviewDraft>(emptyDraft);
   const [errors, setErrors] = useState<ReviewErrors>({});
+  const [invalidTick, setInvalidTick] = useState(0);
+  const [cancelTick, setCancelTick] = useState(0);
+  const [postedTitle, setPostedTitle] = useState<string | null>(null);
+  const postedRow = useRef<HTMLLIElement | null>(null);
 
   const first = q.data?.pages[0];
   const viewer = first?.viewer;
@@ -175,10 +188,29 @@ export function Reviews({ slug }: { slug: string }) {
   // A pending row is dropped once the confirmed copy of the same review is in the list.
   const items = all.filter((r) => !r.pending || !all.some((o) => !o.pending && o.title === r.title && o.authorName === r.authorName));
 
+  const target = postedTitle === null ? undefined : items.find((r) => r.title === postedTitle);
+  const targetId = target?.id;
+
+  // Focus follows the action: first invalid field after a failed submit, the trigger after Cancel, the new review after a post.
+  useEffect(() => {
+    if (invalidTick === 0) return;
+    document.querySelector<HTMLElement>('#review-form .field--error input, #review-form .field--error textarea, #review-form .field--error .starinput [tabindex="0"]')?.focus();
+  }, [invalidTick]);
+  useEffect(() => {
+    if (cancelTick > 0) document.getElementById("review-trigger")?.focus();
+  }, [cancelTick]);
+  useEffect(() => {
+    if (targetId) postedRow.current?.focus();
+  }, [targetId]);
+
   const submit = () => {
     const found = validateReview(draft);
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0) {
+      setInvalidTick((t) => t + 1);
+      return;
+    }
+    setPostedTitle(draft.title.trim());
     setOpen(false);
     create.mutate(toNewReview(draft), {
       onSuccess: () => {
@@ -186,7 +218,9 @@ export function Reviews({ slug }: { slug: string }) {
         toast.show("Thanks, your review is up.", "success");
       },
       onError: (err) => {
+        setPostedTitle(null);
         setOpen(true);
+        setInvalidTick((t) => t + 1);
         if (err instanceof ApiError) {
           setErrors({
             rating: err.fieldMessage("rating"),
@@ -218,7 +252,7 @@ export function Reviews({ slug }: { slug: string }) {
     else if (viewer.reason === "review_exists") eligibility = <p className="muted">You reviewed this piece.</p>;
     else if (viewer.canReview && !open)
       eligibility = (
-        <Button variant="secondary" aria-expanded={false} aria-controls="review-form" onClick={() => setOpen(true)}>
+        <Button variant="secondary" id="review-trigger" aria-expanded={false} aria-controls="review-form" onClick={() => setOpen(true)}>
           Write a review
         </Button>
       );
@@ -252,7 +286,11 @@ export function Reviews({ slug }: { slug: string }) {
           <div className="reviews__eligibility">{eligibility}</div>
           {open && viewer?.canReview ? (
             <div id="review-form">
-              <ReviewForm draft={draft} setDraft={setDraft} errors={errors} onSubmit={submit} onCancel={() => setOpen(false)} />
+              <ReviewForm draft={draft} setDraft={setDraft} errors={errors} onSubmit={submit} onCancel={() => {
+                  setOpen(false);
+                  setCancelTick((t) => t + 1);
+                }}
+              />
             </div>
           ) : null}
           {items.length === 0 ? (
@@ -279,7 +317,7 @@ export function Reviews({ slug }: { slug: string }) {
               </div>
               <ul className="reviews__list">
                 {items.map((r) => (
-                  <ReviewRow key={r.id} review={r} />
+                  <ReviewRow key={r.id} review={r} focusRef={r.id === targetId ? (el) => void (postedRow.current = el) : undefined} />
                 ))}
               </ul>
               {q.hasNextPage ? (

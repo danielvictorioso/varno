@@ -9,7 +9,9 @@ import { FilterChips } from "@/components/search/FilterChips";
 import { FilterControls, type FilterPatch } from "@/components/search/FilterControls";
 import { ProductCardSkeleton, ProductCardView, ProductGrid } from "@/components/product/ProductCard";
 import { formatMoney } from "@/lib/format";
-import { activeFilterCount, clearedFilters, filterChips, parseListing, SORTS, toSearchParams } from "@/lib/listingParams";
+import { ApiError } from "@/api/errors";
+import type { Facets } from "@/api/types";
+import { activeFilterCount, clearedFilters, filterChips, parseListing, priceRangeInvalid, SORTS, toSearchParams } from "@/lib/listingParams";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 
 function SortSelect({ filters, onChange }: { filters: ListingFilters; onChange: (s: SortKey | null) => void }) {
@@ -35,6 +37,12 @@ function SortSelect({ filters, onChange }: { filters: ListingFilters; onChange: 
       </select>
     </label>
   );
+}
+
+/** The API's own field messages ("q: ...") joined into one sentence; a generic line when it sent none. */
+function fieldProblem(err: ApiError): string {
+  const msgs = [...new Set(err.errors.map((e) => err.fieldMessage(e.field) ?? e.message))];
+  return msgs.length > 0 ? msgs.join(" ") : "One of the filters isn't valid. Clear the filters and try again.";
 }
 
 function EmptyState({ filters, onClear }: { filters: ListingFilters; onClear: () => void }) {
@@ -75,7 +83,8 @@ export function Listing({ lockedCategory, title }: { lockedCategory?: string; ti
   const [sp, setSp] = useSearchParams();
   const filters = useMemo(() => parseListing(sp, lockedCategory), [sp, lockedCategory]);
   const categories = useCategories();
-  const q = useProductSearch(filters);
+  const rangeInvalid = priceRangeInvalid(filters);
+  const q = useProductSearch(filters, undefined, !rangeInvalid);
   const wide = useMediaQuery("(min-width: 1280px)");
   const [sheet, setSheet] = useState(false);
   const [firstPaint, setFirstPaint] = useState(true);
@@ -99,7 +108,10 @@ export function Listing({ lockedCategory, title }: { lockedCategory?: string; ti
   const clear = () => setSp(toSearchParams(clearedFilters(filters), lockedCategory), { replace: true });
 
   const first = q.data?.pages[0];
-  const facets = first?.facets;
+  // Facets keep their last values while a refetch is failing or a range is being fixed.
+  const [keptFacets, setKeptFacets] = useState<Facets | undefined>(undefined);
+  if (first?.facets && first.facets !== keptFacets) setKeptFacets(first.facets);
+  const facets = first?.facets ?? keptFacets;
   const total = first?.total;
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   const count = activeFilterCount(filters, lockedCategory);
@@ -149,7 +161,12 @@ export function Listing({ lockedCategory, title }: { lockedCategory?: string; ti
             onRemove={(c) => update(c.remove)}
             onClear={clear}
           />
-          {q.isPending ? (
+          {rangeInvalid ? (
+            <div className="state" role="status">
+              <h2>Check the price range</h2>
+              <p>The minimum is above the maximum. Change one of them to see results.</p>
+            </div>
+          ) : q.isPending ? (
             <ProductGrid>
               {Array.from({ length: 8 }, (_, i) => (
                 <ProductCardSkeleton key={i} />
@@ -157,11 +174,17 @@ export function Listing({ lockedCategory, title }: { lockedCategory?: string; ti
             </ProductGrid>
           ) : q.isError && !q.data ? (
             <div className="state" role="alert">
-              <h2>{"title" in q.error ? String((q.error as { title: string }).title) : "Something went wrong"}</h2>
-              <p>{q.error.message}</p>
-              <Button variant="secondary" onClick={() => void q.refetch()}>
-                Retry
-              </Button>
+              <h2>{q.error instanceof ApiError ? q.error.title : "Something went wrong"}</h2>
+              <p>{q.error instanceof ApiError && q.error.status === 400 ? fieldProblem(q.error) : q.error.message}</p>
+              {q.error instanceof ApiError && q.error.status >= 400 && q.error.status < 500 ? (
+                <Button variant="secondary" onClick={clear}>
+                  Clear filters
+                </Button>
+              ) : (
+                <Button variant="secondary" onClick={() => void q.refetch()}>
+                  Retry
+                </Button>
+              )}
             </div>
           ) : items.length === 0 ? (
             <EmptyState filters={filters} onClear={clear} />
@@ -176,17 +199,18 @@ export function Listing({ lockedCategory, title }: { lockedCategory?: string; ti
                 <p className="more__note tabular">
                   Showing {items.length} of {total ?? items.length}
                 </p>
+                {q.isFetchNextPageError ? (
+                  <p className="field__error" role="alert">
+                    <Icon name="alert" size={16} />
+                    <span>Couldn&rsquo;t load more.</span>
+                  </p>
+                ) : null}
                 {q.hasNextPage ? (
                   <Button variant="secondary" loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
-                    Show more
+                    {q.isFetchNextPageError ? "Retry" : "Show more"}
                   </Button>
                 ) : null}
               </div>
-              {q.isFetchNextPageError ? (
-                <p className="field__error" role="alert">
-                  Couldn&rsquo;t load more. Try again.
-                </p>
-              ) : null}
             </div>
           )}
         </section>

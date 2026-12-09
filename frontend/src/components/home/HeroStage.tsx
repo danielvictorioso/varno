@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import type { ProductDetail } from "@/api/types";
+import { Button } from "@/components/primitives/Button";
 import { formatMoney } from "@/lib/format";
 import { webglAvailable } from "@/three/ProductStage";
 
@@ -30,7 +31,11 @@ export function HeroStage({
   product,
   trigger,
   tick,
+  error,
+  onRetry,
 }: {
+  error?: boolean;
+  onRetry?: () => void;
   product: ProductDetail | undefined;
   trigger: HTMLElement | null;
   tick: RefObject<HTMLDivElement | null>;
@@ -47,6 +52,15 @@ export function HeroStage({
       <div className={`herostage__frame${ready ? " herostage__frame--live" : ""}`}>
         {product ? (
           <img className="herostage__still" src={product.image.url} alt={product.image.alt} width={800} height={1000} fetchPriority="high" />
+        ) : error ? (
+          <div className="herostage__error state" role="alert">
+            <p>The featured watch didn&rsquo;t load.</p>
+            {onRetry ? (
+              <Button variant="secondary" size="sm" onClick={onRetry}>
+                Retry
+              </Button>
+            ) : null}
+          </div>
         ) : (
           <div className="herostage__still herostage__still--empty skeleton" aria-hidden="true" />
         )}

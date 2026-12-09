@@ -51,6 +51,7 @@ test("a signed-in non-buyer sees the buyers-only line, a buyer can post and see 
 
   await expect(reviews.getByRole("heading", { name: TITLE })).toHaveCount(1);
   await expect(reviews.getByText("You reviewed this piece.")).toBeVisible();
-  await expect(reviews.getByRole("heading", { level: 3 }).first()).toBeVisible();
+  await expect(reviews.locator(".rsum__avg")).toBeVisible();
+  await expect(reviews.locator(".review", { hasText: TITLE })).toBeFocused();
   await expect(page.locator(".pdp__rating")).toBeVisible();
 });

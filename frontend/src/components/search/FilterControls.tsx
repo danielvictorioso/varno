@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Icon } from "@/components/primitives/Icon";
 import type { Category, Facets, ListingFilters } from "@/api/types";
 import { centsToDollars, dollarsToCents } from "@/lib/listingParams";
 import { useDebouncedCallback } from "@/lib/useDebouncedCallback";
@@ -30,6 +31,7 @@ function PriceFilter({ filters, facets, onChange }: Pick<Props, "filters" | "fac
   const commit = (a: string, b: string) => {
     const x = dollarsToCents(a);
     const y = dollarsToCents(b);
+    if ((a.trim() !== "" && x === null) || (b.trim() !== "" && y === null)) return;
     if (x !== null && y !== null && x > y) return;
     if (x === filters.priceMin && y === filters.priceMax) return;
     onChange({ priceMin: x, priceMax: y });
@@ -46,7 +48,11 @@ function PriceFilter({ filters, facets, onChange }: Pick<Props, "filters" | "fac
 
   const lo = dollarsToCents(min);
   const hi = dollarsToCents(max);
-  const invalid = lo !== null && hi !== null && lo > hi;
+  const rangeInvalid = lo !== null && hi !== null && lo > hi;
+  const minBad = min.trim() !== "" && lo === null;
+  const maxBad = max.trim() !== "" && hi === null;
+  const message = minBad || maxBad ? "Enter a price in dollars, for example 120." : rangeInvalid ? "The minimum is above the maximum." : null;
+  const invalid = message !== null;
 
   const type = (which: "min" | "max", value: string) => {
     const a = which === "min" ? value : min;
@@ -70,7 +76,7 @@ function PriceFilter({ filters, facets, onChange }: Pick<Props, "filters" | "fac
               autoComplete="off"
               value={min}
               placeholder={hasRange ? centsToDollars(range.min) : "0"}
-              aria-invalid={invalid || undefined}
+              aria-invalid={rangeInvalid || minBad || undefined}
               aria-describedby={invalid ? errId : undefined}
               onChange={(e) => type("min", e.target.value)}
               onBlur={() => flush(min, max)}
@@ -91,7 +97,7 @@ function PriceFilter({ filters, facets, onChange }: Pick<Props, "filters" | "fac
               autoComplete="off"
               value={max}
               placeholder={hasRange ? centsToDollars(range.max) : "0"}
-              aria-invalid={invalid || undefined}
+              aria-invalid={rangeInvalid || maxBad || undefined}
               aria-describedby={invalid ? errId : undefined}
               onChange={(e) => type("max", e.target.value)}
               onBlur={() => flush(min, max)}
@@ -102,7 +108,8 @@ function PriceFilter({ filters, facets, onChange }: Pick<Props, "filters" | "fac
       </div>
       {invalid ? (
         <p className="field__error" id={errId} role="alert">
-          Minimum is above the maximum.
+          <Icon name="alert" size={16} />
+          <span>{message}</span>
         </p>
       ) : null}
     </div>
@@ -113,6 +120,7 @@ export function FilterControls({ filters, facets, categories, lockedCategory, on
   const materials = withSelected(facets?.materials ?? [], filters.material);
   const sizes = withSelected(facets?.caseSizes ?? [], filters.caseSize);
   const catName = useId();
+  const stockId = useId();
   return (
     <div className="filters">
       {lockedCategory ? null : (
@@ -169,12 +177,12 @@ export function FilterControls({ filters, facets, categories, lockedCategory, on
         </fieldset>
       ) : null}
       <div className="filters__group filters__switchrow">
-        <span id="instock-label">In stock</span>
+        <span id={stockId}>In stock</span>
         <button
           type="button"
           role="switch"
           aria-checked={filters.inStock}
-          aria-labelledby="instock-label"
+          aria-labelledby={stockId}
           className="switch"
           onClick={() => onChange({ inStock: !filters.inStock })}
         >

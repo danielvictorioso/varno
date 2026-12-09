@@ -57,6 +57,11 @@ export function toApiQuery(f: ListingFilters) {
   };
 }
 
+/** True when both bounds are set and the minimum is above the maximum; the API would answer 400, so no request is sent. */
+export function priceRangeInvalid(f: ListingFilters): boolean {
+  return f.priceMin !== null && f.priceMax !== null && f.priceMin > f.priceMax;
+}
+
 export function activeFilterCount(f: ListingFilters, lockedCategory?: string): number {
   return (
     (f.category && !lockedCategory ? 1 : 0) +

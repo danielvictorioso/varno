@@ -24,8 +24,12 @@ export function useProducts(category?: string, limit = PAGE_SIZE) {
 export const LISTING_PAGE_SIZE = 24;
 
 /** Search and category listing. The key holds the filters, so a change refetches while the previous page and facets stay on screen. */
-export function useProductSearch(filters: ListingFilters, limit = LISTING_PAGE_SIZE) {
+export function useProductSearch(filters: ListingFilters, limit = LISTING_PAGE_SIZE, enabled = true) {
   return useInfiniteQuery({
+    enabled,
+    // One quick retry for a network or 5xx blip; a 4xx can never succeed, so it is shown at once.
+    retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 1,
+    retryDelay: 400,
     queryKey: ["products", "search", filters, limit],
     queryFn: ({ pageParam, signal }) =>
       api<ProductsPage>("/products", { query: { ...toApiQuery(filters), cursor: pageParam || undefined, limit }, signal }),
