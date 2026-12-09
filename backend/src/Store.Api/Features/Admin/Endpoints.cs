@@ -1,14 +1,13 @@
 using Store.Api.Features.Orders;
+using Store.Api.Infrastructure;
 
 namespace Store.Api.Features.Admin;
 
 public static class AdminEndpoints
 {
-    public const string Policy = "admin";
-
     public static IEndpointRouteBuilder MapAdmin(this IEndpointRouteBuilder app)
     {
-        var admin = app.MapGroup("/api/v1/admin").RequireAuthorization(Policy);
+        var admin = app.MapGroup("/api/v1/admin").RequireAuthorization(Policies.StaffOrAdmin);
 
         admin.MapGet("/summary", async (IAdminSummaryService summary, CancellationToken ct) => Results.Ok(await summary.GetAsync(ct)));
 
@@ -33,6 +32,7 @@ public static class AdminEndpoints
             Results.Ok(await reviews.ListAsync(status, cursor, limit, ct)));
         admin.MapPatch("/reviews/{id:guid}", async (Guid id, ReviewStatusRequest request, IAdminReviewService reviews, CancellationToken ct) =>
             Results.Ok(await reviews.SetStatusAsync(id, request, ct)));
+        admin.MapTeam();
         return app;
     }
 

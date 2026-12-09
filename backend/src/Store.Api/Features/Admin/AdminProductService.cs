@@ -24,7 +24,7 @@ public interface IAdminProductService
     Task<AdminVariantDto> SetStockAsync(Guid variantId, StockRequest request, CancellationToken ct);
 }
 
-public sealed partial class AdminProductService(StoreDbContext db) : IAdminProductService
+public sealed partial class AdminProductService(StoreDbContext db, IAuditLog audit) : IAdminProductService
 {
     private const int JsonLimitBytes = 8 * 1024;
     private static readonly string[] Kinds = ["watch", "strap", "case", "leather"];
@@ -143,8 +143,12 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
 
         ReplaceImages(product, request, variantsBySku);
         await CheckDuplicatesAsync(request, null, ct);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
         db.Products.Add(product);
         await SaveAsync(request, ct);
+        await audit.WriteAsync("product.create", "product", product.Id.ToString(), $"Created product {product.Name} ({product.Slug}) with {product.Variants.Count} variant(s)",
+            AuditDiff.Between(new Dictionary<string, object?>(), Snapshot(product)), ct);
+        await tx.CommitAsync(ct);
         return await GetAsync(product.Id, ct);
     }
 
@@ -181,6 +185,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
 
         var product = await db.Products.Include(p => p.Variants).Include(p => p.Images).FirstAsync(p => p.Id == id, ct);
         await CheckDuplicatesAsync(request, id, ct);
+        var before = Snapshot(product);
         Apply(product, request);
 
         var bySku = product.Variants.ToDictionary(v => v.Sku, StringComparer.Ordinal);
@@ -232,6 +237,8 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         try
         {
             await SaveAsync(request, ct);
+            await audit.WriteAsync("product.update", "product", id.ToString(), $"Updated product {product.Name} ({product.Slug})",
+                AuditDiff.Between(before, Snapshot(product)), ct);
             await tx.CommitAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
@@ -248,6 +255,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         new Validator().Require(request.StockOnHand is >= 0, "stockOnHand", "must be zero or more").ThrowIfInvalid();
         var n = request.StockOnHand!.Value;
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var old = await db.ProductVariants.AsNoTracking().Where(x => x.Id == variantId).Select(x => new { x.Sku, x.StockOnHand }).FirstOrDefaultAsync(ct);
         var rows = await db.Database.ExecuteSqlInterpolatedAsync(
             $"UPDATE product_variants SET stock_on_hand = {n} WHERE id = {variantId} AND stock_reserved <= {n}", ct);
         if (rows == 0)
@@ -261,6 +269,8 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         // Bumps the product row so an editor holding an older ETag gets concurrent_edit instead of overwriting this stock.
         await db.Database.ExecuteSqlInterpolatedAsync(
             $"UPDATE products SET updated_at = now() WHERE id = (SELECT product_id FROM product_variants WHERE id = {variantId})", ct);
+        await audit.WriteAsync("stock.set", "variant", variantId.ToString(), $"Set stock of {old!.Sku} to {n} (was {old.StockOnHand})",
+            new Dictionary<string, object?[]> { ["stockOnHand"] = [old.StockOnHand, n] }, ct);
         await tx.CommitAsync(ct);
         var v = await db.ProductVariants.AsNoTracking().FirstAsync(x => x.Id == variantId, ct);
         return new AdminVariantDto(
@@ -279,6 +289,32 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         Position = r.Position ?? 0,
         IsActive = r.IsActive ?? true,
     };
+
+    private static Dictionary<string, object?> Snapshot(Product p)
+    {
+        var s = new Dictionary<string, object?>
+        {
+            ["slug"] = p.Slug,
+            ["name"] = p.Name,
+            ["tagline"] = p.Tagline,
+            ["description"] = p.Description,
+            ["categoryId"] = p.CategoryId.ToString(),
+            ["kind"] = p.Kind,
+            ["status"] = p.Status,
+            ["featuredRank"] = p.FeaturedRank,
+            ["images"] = p.Images.Count,
+        };
+        foreach (var v in p.Variants)
+        {
+            s[$"variant {v.Sku}.name"] = v.Name;
+            s[$"variant {v.Sku}.priceCents"] = v.PriceCents;
+            s[$"variant {v.Sku}.compareAtCents"] = v.CompareAtCents;
+            s[$"variant {v.Sku}.stockOnHand"] = v.StockOnHand;
+            s[$"variant {v.Sku}.isActive"] = v.IsActive;
+        }
+
+        return s;
+    }
 
     private static void Apply(Product p, AdminProductRequest r)
     {

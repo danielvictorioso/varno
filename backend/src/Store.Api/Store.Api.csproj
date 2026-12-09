@@ -14,5 +14,6 @@
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Stripe.net" />
+    <PackageReference Include="MailKit" />
   </ItemGroup>
 </Project>

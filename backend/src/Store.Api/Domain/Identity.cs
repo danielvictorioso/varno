@@ -8,6 +8,10 @@ public class AppUser : IdentityUser<Guid>
 
     public string DisplayName { get; set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? DeletedAt { get; set; }
+    public bool PrefNewsletter { get; set; }
+    public bool PrefNewArrivals { get; set; }
+    public bool PrefReviewReminders { get; set; } = true;
 }
 
 public class AppRole : IdentityRole<Guid>
@@ -20,5 +24,6 @@ public class AppRole : IdentityRole<Guid>
 public static class Roles
 {
     public const string Customer = "customer";
+    public const string Staff = "staff";
     public const string Admin = "admin";
 }
