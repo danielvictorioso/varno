@@ -30,6 +30,35 @@ public sealed class Sprint3QaFixTests(ApiFactory f)
     private async Task<string> AuditSummary(string action, string entityId) =>
         await f.Db(db => db.AuditLog.AsNoTracking().Where(a => a.Action == action && a.EntityId == entityId).OrderByDescending(a => a.CreatedAt).Select(a => a.Summary).FirstAsync());
 
+
+    [Fact]
+    public async Task Too_long_text_says_so_and_only_empty_text_says_required()
+    {
+        var (client, _, _) = await Kit.SignedIn(f);
+        var tooLong = await client.Post("/api/v1/account/addresses", Address(161));
+        tooLong.AssertProblem(HttpStatusCode.BadRequest, "validation_failed");
+        var messages = tooLong["errors"].EnumerateArray().Select(e => e.GetProperty("message").GetString()).ToList();
+        Assert.Contains("must be 160 characters or fewer", messages);
+        Assert.DoesNotContain(messages, m => m!.Contains("is required", StringComparison.Ordinal));
+
+        var empty = await client.Post("/api/v1/account/addresses", Address(0));
+        empty.AssertProblem(HttpStatusCode.BadRequest, "validation_failed");
+        Assert.Contains("is required", empty["errors"].EnumerateArray().Select(e => e.GetProperty("message").GetString()));
+    }
+
+    [Fact]
+    public async Task Role_audit_changes_store_the_roles_as_before_and_after_arrays()
+    {
+        var admin = await f.Admin();
+        var (_, email, user) = await Kit.SignedIn(f);
+        var id = user.GetProperty("id").GetString()!;
+        (await admin.Post("/api/v1/admin/team", new { email, role = "staff" })).AssertStatus(HttpStatusCode.OK);
+        var raw = await f.Db(db => db.AuditLog.AsNoTracking().Where(a => a.Action == "role.grant" && a.EntityId == id).Select(a => a.Changes).FirstAsync());
+        var roles = JsonDocument.Parse(raw!).RootElement.GetProperty("roles");
+        Assert.Equal(JsonValueKind.Array, roles[0].ValueKind);
+        Assert.Equal(["customer"], roles[0].EnumerateArray().Select(r => r.GetString()));
+        Assert.Equal(["customer", "staff"], roles[1].EnumerateArray().Select(r => r.GetString()));
+    }
     [Fact]
     public async Task P1_2_address_lines_up_to_160_characters_are_saved_and_longer_ones_are_a_400_never_a_500()
     {
