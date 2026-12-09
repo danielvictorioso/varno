@@ -143,6 +143,7 @@ export function Listing({ lockedCategory, title }: { lockedCategory?: string; ti
           </aside>
         ) : null}
         <section className="listing__main" aria-busy={q.isFetching || undefined} aria-label="Results">
+          <h2 className="sr-only">Products</h2>
           <FilterChips
             chips={chips}
             onRemove={(c) => update(c.remove)}
@@ -166,7 +167,7 @@ export function Listing({ lockedCategory, title }: { lockedCategory?: string; ti
             <EmptyState filters={filters} onClear={clear} />
           ) : (
             <div className={`listing__results${stale ? " listing__results--stale" : ""}`}>
-              <ProductGrid>
+              <ProductGrid fill={q.hasNextPage ? undefined : items.length}>
                 {items.map((p, i) => (
                   <ProductCardView key={p.id} product={p} index={i} reveal={firstPaint} />
                 ))}

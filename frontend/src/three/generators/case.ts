@@ -92,64 +92,81 @@ function walnutBox(color: string, slots: number): THREE.Group {
   return root;
 }
 
-function canvasRoll(color: string): THREE.Group {
+/** Flat spiral of rolled leather seen from the open end: layers wind outward from the core. */
+function spiralEnd(rOuter: number, turns: number, thick: number): THREE.ExtrudeGeometry {
+  const rIn = 0.07;
+  const pitch = (rOuter - rIn) / (turns * Math.PI * 2);
+  const steps = Math.round(turns * 72);
+  const out: THREE.Vector2[] = [];
+  const inn: THREE.Vector2[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const th = (i / steps) * turns * Math.PI * 2;
+    const rc = rIn + pitch * th;
+    out.push(new THREE.Vector2(Math.cos(th) * (rc + thick * 0.5), Math.sin(th) * (rc + thick * 0.5)));
+    inn.push(new THREE.Vector2(Math.cos(th) * (rc - thick * 0.5), Math.sin(th) * (rc - thick * 0.5)));
+  }
+  const shape = new THREE.Shape([...out, ...inn.reverse()]);
+  return new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
+}
+
+/** Watch roll: leather rolled round a cushion, an overlapping flap, and a tie wrapped twice with a bow. */
+function leatherRoll(color: string): THREE.Group {
   const root = new THREE.Group();
   const len = 3.4;
-  const r = 0.88;
-  const canvas = leather(color);
-  canvas.bumpMap = patternTexture("leather", [4, 2]);
-  canvas.bumpScale = 1.2;
-  const tan = leather("#8a5a35");
-  tan.bumpMap = patternTexture("leather", [2, 2]);
-  tan.bumpScale = 0.5;
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 72, 1), canvas);
-  body.rotation.z = Math.PI / 2;
-  root.add(body);
-  // Visible spiral edge of the wrapped canvas on each end plus leather end discs.
+  const r = 0.86;
+  const hide = leather(color);
+  hide.bumpMap = patternTexture("leather", [4, 2]);
+  hide.bumpScale = 0.9;
+  const dark = leather(new THREE.Color(color).multiplyScalar(0.62).getStyle());
+  const cord = leather(new THREE.Color(color).lerp(new THREE.Color("#c89a62"), 0.55).getStyle());
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.98, r * 0.98, len, 72, 1), dark);
+  core.rotation.z = Math.PI / 2;
+  root.add(core);
+  // Open ends: the wound layers of the roll, set slightly proud so they read as edges.
   for (const s of [-1, 1]) {
-    const disc = new THREE.Mesh(ring(r + 0.015, 0.02, 0.1, 0.03), tan);
-    disc.rotation.y = Math.PI / 2;
-    disc.position.x = s * (len / 2 + 0.03);
-    root.add(disc);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.86, 0.022, 10, 72), canvas);
-    rim.rotation.y = Math.PI / 2;
-    rim.position.x = s * (len / 2 + 0.085);
-    root.add(rim);
-    const rim2 = new THREE.Mesh(new THREE.TorusGeometry(r * 0.62, 0.02, 10, 72), canvas);
-    rim2.rotation.y = Math.PI / 2;
-    rim2.position.x = s * (len / 2 + 0.075);
-    root.add(rim2);
+    const geo = spiralEnd(r * 0.99, 3.2, 0.14);
+    geo.translate(0, 0, -0.025);
+    const end = new THREE.Mesh(geo, dark);
+    end.rotation.y = s * Math.PI / 2;
+    end.position.x = s * (len / 2 + 0.005);
+    root.add(end);
   }
-  // Two leather straps with buckles
-  for (const x of [-0.95, 0.95]) {
-    const band = new THREE.Mesh(ring(r + 0.045, r + 0.0, 0.3, 0.012), tan);
-    band.rotation.y = Math.PI / 2;
-    band.position.x = x;
-    root.add(band);
-    const tail = new THREE.Mesh(ringSegment(r + 0.085, r + 0.04, Math.PI - 0.1, Math.PI + 0.95, 0.27), tan);
-    tail.rotation.y = Math.PI / 2;
-    tail.position.x = x;
+  // Outer flap: a thick sheet wrapping over the front with a rounded free edge.
+  const flap = new THREE.Mesh(ringSegment(r + 0.1, r + 0.0, Math.PI * 0.3, Math.PI * 1.05, len * 0.985), hide);
+  flap.rotation.y = Math.PI / 2;
+  root.add(flap);
+  const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, len * 0.985, 14), hide);
+  lip.rotation.z = Math.PI / 2;
+  lip.position.set(0, Math.sin(Math.PI * 1.05) * (r + 0.05), -Math.cos(Math.PI * 1.05) * (r + 0.05));
+  root.add(lip);
+  // Tie: two turns of flat cord around the roll, a knot, and two tails.
+  for (const x of [-0.12, 0.12]) {
+    const wrap = new THREE.Mesh(ring(r + 0.2, r + 0.12, 0.16, 0.012), cord);
+    wrap.rotation.y = Math.PI / 2;
+    wrap.position.x = x;
+    root.add(wrap);
+  }
+  const knotPos = new THREE.Vector3(0, (r + 0.2) * Math.sin(Math.PI * 1.05), -(r + 0.2) * Math.cos(Math.PI * 1.05));
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), cord);
+  knot.scale.set(1.5, 1, 1);
+  knot.position.copy(knotPos);
+  root.add(knot);
+  for (const [dx, rz] of [[-0.17, 0.22], [0.17, -0.2]] as const) {
+    const tail = new THREE.Mesh(slab(0.2, 0.8, 0.06, 0.05, 0.015), cord);
+    tail.position.set(dx, knotPos.y - 0.36, knotPos.z + 0.03);
+    tail.rotation.set(-0.12, 0, rz);
     root.add(tail);
-    const bk = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 8, 24), metal("steel"));
-    bk.position.set(x, (r + 0.08) * Math.sin(0.22), (r + 0.08) * Math.cos(0.22));
-    bk.rotation.x = -0.22;
-    root.add(bk);
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8), metal("steel"));
-    pin.rotation.z = Math.PI / 2;
-    pin.position.copy(bk.position);
-    root.add(pin);
   }
-  // Leather luggage tag
-  const tag = new THREE.Mesh(slab(0.5, 0.22, 0.04, 0.04, 0.012), tan);
-  tag.position.set(-len / 2 - 0.12, 0.1, 0.1);
-  tag.rotation.set(0, 0, -0.5);
-  root.add(tag);
-  root.rotation.set(0.35, -0.5, 0.12);
+  const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 20), metal("bronze"));
+  stud.rotation.x = Math.PI * 0.8 - Math.PI / 2 + Math.PI / 2;
+  stud.position.set(0, (r + 0.14) * Math.sin(Math.PI * 0.8), -(r + 0.14) * Math.cos(Math.PI * 0.8));
+  root.add(stud);
+  root.rotation.set(0.3, -0.55, 0.08);
   return root;
 }
 
 export function buildCase(params: Record<string, unknown>, options: Opts): BuiltModel {
   const color = optionColor(options.finish, "#b98e5c");
   const slots = Number(params.slots ?? 3);
-  return { group: params.shape === "box" ? walnutBox(color, slots) : canvasRoll(color) };
+  return { group: params.shape === "box" ? walnutBox(color, slots) : leatherRoll(color) };
 }

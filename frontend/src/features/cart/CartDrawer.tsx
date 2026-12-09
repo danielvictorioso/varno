@@ -56,7 +56,7 @@ export function EmptyCart({ onNavigate }: { onNavigate?: () => void }) {
   const items = featured.data?.pages[0]?.items ?? [];
   return (
     <div className="state">
-      <h3>Your cart is empty</h3>
+      <h2 className="state__title">Your cart is empty</h2>
       <p>Pick something to start. Watches ship free over $250.</p>
       <Link to="/c/watches" className="btn btn--primary" onClick={onNavigate}>
         <span className="btn__label">Shop watches</span>

@@ -852,3 +852,38 @@
 .starinput__btn:hover {
   background: var(--surface-sunk);
 }
+
+/* Two or three results fill the row at the four-column breakpoint */
+@media (min-width: 1280px) {
+  .grid--fill-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid--fill-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Checkout card fields grouped as one block */
+.cardgroup {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  min-width: 0;
+}
+.cardgroup legend {
+  padding: 0 var(--space-2);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.form__pair--tight {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.state .state__title {
+  font-size: var(--text-h3);
+}
