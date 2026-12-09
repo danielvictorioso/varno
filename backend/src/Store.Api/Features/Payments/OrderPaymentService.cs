@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Store.Api.Data;
 using Store.Api.Domain;
+using Store.Api.Infrastructure.Email;
 
 namespace Store.Api.Features.Payments;
 
@@ -13,7 +14,7 @@ public interface IOrderPaymentService
     Task<bool> ExpireAsync(Guid orderId, string note, CancellationToken ct = default);
 }
 
-public sealed class OrderPaymentService(StoreDbContext db) : IOrderPaymentService
+public sealed class OrderPaymentService(StoreDbContext db, IEmailOutbox outbox) : IOrderPaymentService
 {
     public Task<bool> MarkPaidAsync(Guid orderId, string? paymentIntentId, CancellationToken ct = default) =>
         InTransactionAsync(async () =>
@@ -41,6 +42,10 @@ public sealed class OrderPaymentService(StoreDbContext db) : IOrderPaymentServic
                  WHERE id = (SELECT cart_id FROM orders WHERE id = {orderId})
                  """, ct);
             await AddEventAsync(orderId, OrderStatus.Paid, null, ct);
+            var placed = await db.Orders.AsNoTracking().Where(o => o.Id == orderId)
+                .Select(o => new { o.Email, o.Number, o.AccessToken, o.TotalCents, Items = o.Items.Select(i => new EmailLine(i.ProductName, i.VariantName, i.Quantity, i.UnitPriceCents)).ToList() })
+                .FirstAsync(ct);
+            await outbox.OrderPlaced(placed.Email, placed.Number, placed.AccessToken, placed.TotalCents, placed.Items, ct);
             return true;
         }, ct);
 

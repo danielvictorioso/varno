@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Store.Api.Cli;
 using Store.Api.Data;
 using Store.Api.Data.Seed;
 using Store.Api.Domain;
@@ -15,6 +16,7 @@ using Store.Api.Features.Orders;
 using Store.Api.Features.Payments;
 using Store.Api.Features.Reviews;
 using Store.Api.Infrastructure;
+using Store.Api.Infrastructure.Email;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -85,7 +87,7 @@ builder.Services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.Appli
             return Task.CompletedTask;
         };
     });
-builder.Services.AddAuthorization(o => o.AddPolicy(AdminEndpoints.Policy, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin)));
+builder.Services.AddAuthorization(o => o.AddStorePolicies());
 
 builder.Services.AddCors();
 builder.Services.AddOptions<CorsOptions>().Configure<IConfiguration>((o, config) => o.AddDefaultPolicy(policy =>
@@ -112,6 +114,13 @@ builder.Services.AddScoped<IAdminSummaryService, AdminSummaryService>();
 builder.Services.AddScoped<IAdminProductService, AdminProductService>();
 builder.Services.AddScoped<IAdminOrderService, AdminOrderService>();
 builder.Services.AddScoped<IAdminReviewService, AdminReviewService>();
+builder.Services.AddScoped<ITeamService, TeamService>();
+builder.Services.AddScoped<IAuditLog, AuditLog>();
+builder.Services.AddScoped<IEmailOutbox, EmailOutbox>();
+builder.Services.AddOptions<EmailOptions>().Bind(builder.Configuration.GetSection("Email"));
+builder.Services.AddSingleton<IEmailSender, MailKitEmailSender>();
+builder.Services.AddSingleton<EmailDispatcher>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<EmailDispatcher>());
 builder.Services.AddScoped<IPaymentGateway>(sp =>
     string.Equals(sp.GetRequiredService<IConfiguration>()["Payments:Provider"], "stripe", StringComparison.OrdinalIgnoreCase)
         ? ActivatorUtilities.CreateInstance<StripePaymentGateway>(sp)
@@ -122,6 +131,12 @@ builder.Services.AddSingleton<IdempotencyKeySweeper>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<IdempotencyKeySweeper>());
 
 var app = builder.Build();
+
+// CLI mode: `dotnet Store.Api.dll users ...` runs a command against the database instead of starting the web host.
+if (args is ["users", ..])
+{
+    return await UserCli.RunAsync(app.Services, args[1..], Console.Out, Console.Error);
+}
 
 // Empty KnownProxies/KnownIPNetworks make the inner middleware trust its caller; the gate is the peer check.
 app.UseWhen(
@@ -154,5 +169,6 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("E2E"))
 }
 
 await app.RunAsync();
+return 0;
 
 public partial class Program;

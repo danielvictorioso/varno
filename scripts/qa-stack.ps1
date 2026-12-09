@@ -9,13 +9,14 @@ Set-Location $root
 $env:API_PORT = '18080'
 $env:WEB_PORT = '18088'
 $env:WEB__ORIGIN = 'http://localhost:18088'
+$env:MAILPIT_UI_PORT = '18025'
 $project = 'varno-qa'
 
 switch ($Action) {
   'up' {
     docker compose -p $project up -d --build --wait
     if ($LASTEXITCODE -ne 0) { throw "QA stack failed to start (exit $LASTEXITCODE)" }
-    Write-Output "QA stack up: web http://localhost:18088, api http://localhost:18080 (project $project)"
+    Write-Output "QA stack up: web http://localhost:18088, api http://localhost:18080, mail http://localhost:18025 (project $project)"
     Write-Output 'Run Playwright with E2E_BASE_URL=http://localhost:18088'
   }
   'down' {

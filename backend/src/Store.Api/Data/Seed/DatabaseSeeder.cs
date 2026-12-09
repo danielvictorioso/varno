@@ -17,6 +17,7 @@ public static class DatabaseSeeder
 
         await SeedRolesAsync(services);
         await SeedUserAsync(services, logger, config["Seed:AdminEmail"], config["Seed:AdminPassword"], "Admin", Roles.Admin);
+        await SeedUserAsync(services, logger, config["Seed:StaffEmail"], config["Seed:StaffPassword"], "Staff", Roles.Staff);
         await SeedUserAsync(services, logger, config["Seed:CustomerEmail"], config["Seed:CustomerPassword"], "Customer", Roles.Customer);
         await SeedCatalogAsync(db, ct);
         logger.LogInformation("Seed complete");
@@ -25,7 +26,7 @@ public static class DatabaseSeeder
     private static async Task SeedRolesAsync(IServiceProvider services)
     {
         var roles = services.GetRequiredService<RoleManager<AppRole>>();
-        foreach (var name in new[] { Roles.Customer, Roles.Admin })
+        foreach (var name in new[] { Roles.Customer, Roles.Staff, Roles.Admin })
         {
             if (!await roles.RoleExistsAsync(name))
             {
