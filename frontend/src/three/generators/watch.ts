@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { optionColor } from "@/lib/colors";
 import { glass, lume, matte, metal, strapMaterial } from "@/three/materials";
 import type { BuiltModel } from "@/three/types";
+import { addComplication, bezelRing, gmtHand } from "@/three/generators/complications";
 import { braceletLinks, filletProfile, mergeGeos, patternTexture, slab, strapSpine, stitchStrip, sweep, type StripFrame } from "@/three/generators/parts";
 
 type Opts = Record<string, string | undefined>;
@@ -113,13 +114,14 @@ function indexShapes(style: string, R: number, major: boolean): { w: number; h: 
 }
 
 /** Applied (raised, bevelled) indices; one merged geometry for the metal and one for the lume infill. */
-function indices(style: string, R: number): { metalGeo: THREE.BufferGeometry; lumeGeo: THREE.BufferGeometry } {
+function indices(style: string, R: number, skip: Set<number> = new Set()): { metalGeo: THREE.BufferGeometry; lumeGeo: THREE.BufferGeometry } {
   const m: THREE.BufferGeometry[] = [];
   const l: THREE.BufferGeometry[] = [];
   const r = R * 0.68;
   const mat = new THREE.Matrix4();
   const infill = new THREE.Matrix4();
   for (let i = 0; i < 12; i++) {
+    if (skip.has(i)) continue;
     const a = (i / 12) * Math.PI * 2;
     const major = i % 3 === 0;
     const shapes = indexShapes(style, R, major);
@@ -207,6 +209,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   const idx = String(params.indices ?? "baton");
   const dialColor = optionColor(options.dial, "#5b6672");
   const lightDial = LIGHT_DIALS.has(options.dial ?? "");
+  const comp = typeof params.complication === "string" ? params.complication : "";
   const finish = options.finish ?? "steel";
   const accent = finish === "black-pvd" ? "steel" : finish;
 
@@ -308,17 +311,21 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
     );
     const ceramic = new THREE.MeshPhysicalMaterial({ color: "#14171c", roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
     put(2.2, 0, new THREE.Mesh(insert, ceramic));
-    const count = bezel === "unidirectional-120" ? 60 : bezel === "bidirectional-24h" ? 24 : 48;
-    const tick = new THREE.InstancedMesh(new THREE.BoxGeometry(R * 0.02, R * 0.06, 0.006), matte("#e8e4c8", 0.5), count);
-    const m = new THREE.Matrix4();
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2;
-      const big = i % 5 === 0;
-      const sc = new THREE.Matrix4().makeScale(big ? 1.6 : 1, big ? 1.5 : 1, 1);
-      m.makeRotationZ(-a).setPosition(Math.sin(a) * R * 0.9, Math.cos(a) * R * 0.9, 0.2495).multiply(sc);
-      tick.setMatrixAt(i, m);
+    if (bezel === "tachymeter" || bezel === "bidirectional-24h") {
+      put(2.2, 0, bezelRing(bezel === "tachymeter" ? "tachymeter" : "gmt24", R, 0.2495));
+    } else {
+      const count = bezel === "unidirectional-120" ? 60 : 48;
+      const tick = new THREE.InstancedMesh(new THREE.BoxGeometry(R * 0.02, R * 0.06, 0.006), matte("#e8e4c8", 0.5), count);
+      const m = new THREE.Matrix4();
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const big = i % 5 === 0;
+        const sc = new THREE.Matrix4().makeScale(big ? 1.6 : 1, big ? 1.5 : 1, 1);
+        m.makeRotationZ(-a).setPosition(Math.sin(a) * R * 0.9, Math.cos(a) * R * 0.9, 0.2495).multiply(sc);
+        tick.setMatrixAt(i, m);
+      }
+      put(2.2, 0, tick);
     }
-    put(2.2, 0, tick);
   }
 
   // Dial with a soft sunburst vignette, minute track, applied indices.
@@ -338,7 +345,7 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   }
   tickGeo.dispose();
   put(0.4, 0, new THREE.Mesh(mergeGeos(track), markMat));
-  const { metalGeo, lumeGeo } = indices(idx, R);
+  const { metalGeo, lumeGeo } = indices(idx, R, comp === "date" ? new Set([3]) : new Set());
   const indexMat = metal(accent, "polished");
   put(0.4, 0, new THREE.Mesh(metalGeo, indexMat));
   put(0.4, 0, new THREE.Mesh(lumeGeo, lightDial ? matte("#1c1f25", 0.5) : lume()));
@@ -379,6 +386,10 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
   counter.position.y = -R * 0.2;
   second.add(counter);
   pivot.add(hour, minute, second);
+  const extra = addComplication(comp, { R, params, dialColor, lightDial, dialMat, polishedMat, handMat, pivot, put });
+  second.visible = !extra.hideSeconds;
+  const gmt = comp === "gmt" ? gmtHand(R) : null;
+  if (gmt) pivot.add(gmt.group);
   const cap = new THREE.Mesh(new THREE.SphereGeometry(R * 0.04, 24, 12), polishedMat);
   cap.scale.z = 0.7;
   cap.position.z = 0.062;
@@ -438,6 +449,8 @@ export function buildWatch(params: Record<string, unknown>, options: Opts): Buil
     second.rotation.z = -(s / 60) * Math.PI * 2;
     minute.rotation.z = -(m / 60) * Math.PI * 2;
     hour.rotation.z = -(h / 12) * Math.PI * 2;
+    gmt?.update(d);
+    extra.update(d);
   };
   setTime(new Date());
   return { group: root, setTime };
