@@ -139,3 +139,7 @@ export type ReviewSummary = { avg: number; count: number; distribution: Record<"
 export type ReviewReason = "not_signed_in" | "not_verified_buyer" | "review_exists" | null;
 export type ReviewsPage = Page<Review> & { summary: ReviewSummary; viewer: { canReview: boolean; reason: ReviewReason } };
 export type NewReview = { rating: ReviewRating; title: string; body: string };
+
+export type CollectionCard = { slug: string; title: string; dek: string; heroImage: Image | null; productCount: number };
+export type Collection = CollectionCard & { story: string[]; products: ProductCard[] };
+export type RelatedProducts = { sameCategory: ProductCard[]; fits: ProductCard[] };

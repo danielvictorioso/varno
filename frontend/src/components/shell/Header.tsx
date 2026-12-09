@@ -60,6 +60,7 @@ export function Header() {
               {c.name}
             </NavLink>
           ))}
+          <NavLink to="/collections">Collections</NavLink>
         </nav>
         <div className="header__tools">
           <button type="button" className="icon-btn" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/" onClick={() => setSearch(true)}>
@@ -86,6 +87,9 @@ export function Header() {
               {c.name}
             </Link>
           ))}
+          <Link to="/collections" onClick={() => setMenu(false)}>
+            Collections
+          </Link>
           <Link to={me.data ? "/account" : "/signin"} onClick={() => setMenu(false)}>
             {me.data ? "Account" : "Sign in"}
           </Link>

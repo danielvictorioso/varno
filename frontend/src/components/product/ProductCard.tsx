@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import type { ProductCard as Card } from "@/api/types";
+import { CompareToggle } from "@/components/catalog/CompareToggle";
 import { Icon } from "@/components/primitives/Icon";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { ProductImage } from "@/components/product/ProductImage";
@@ -38,6 +39,7 @@ export function ProductCardView({ product, index = 0, reveal = false, wide = fal
           </p>
         </div>
       </Link>
+      <CompareToggle product={product} className="card__compare" />
     </li>
   );
 }
