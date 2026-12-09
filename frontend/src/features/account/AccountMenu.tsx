@@ -29,18 +29,24 @@ export function AccountMenu({ user }: { user: User }) {
     setOpen(false);
     if (restore) button.current?.focus();
   };
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape" && open) {
-      e.stopPropagation();
-      close(true);
-    } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && open) {
-      e.preventDefault();
-      const list = items();
-      const at = list.indexOf(document.activeElement as HTMLElement);
-      const next = e.key === "ArrowDown" ? (at + 1) % list.length : (at - 1 + list.length) % list.length;
-      list[next]?.focus();
-    } else if (e.key === "Tab" && open) setOpen(false);
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setOpen(false);
+        button.current?.focus();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const list = items();
+        const at = list.indexOf(document.activeElement as HTMLElement);
+        const next = e.key === "ArrowDown" ? (at + 1) % list.length : (at - 1 + list.length) % list.length;
+        list[next]?.focus();
+      } else if (e.key === "Tab") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const toggle = () => {
     setOpen((o) => !o);
   };
@@ -50,7 +56,7 @@ export function AccountMenu({ user }: { user: User }) {
   }, [open]);
 
   return (
-    <div className="acmenu" ref={root} onKeyDown={onKeyDown}>
+    <div className="acmenu" ref={root}>
       <button ref={button} type="button" className="icon-btn" aria-label="Account menu" aria-haspopup="menu" aria-expanded={open} aria-controls={id} onClick={toggle}>
         <Icon name="user" size={24} />
       </button>
