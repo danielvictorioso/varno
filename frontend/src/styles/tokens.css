@@ -1,0 +1,93 @@
+:root {
+  /* Color (light, only theme in v1) */
+  --ground: #f2f3f1;
+  --surface: #ffffff;
+  --surface-sunk: #e7e9e6;
+  --stage: #1a1f27;
+  --ink: #151b26;
+  --ink-muted: #5a6270;
+  --ink-faint: #8a919c;
+  --rule: #d5d8d4;
+  --rule-strong: #b9beb8;
+  --signal: #e4571e;
+  --signal-ink: #b8410f;
+  --success: #2f6b4f;
+  --warning: #8a5a00;
+  --danger: #b3261e;
+  --info: #2c5a8c;
+  --focus: #2c5a8c;
+  --selection-bg: #d9e2ec;
+  --scrim: rgba(21, 27, 38, 0.42);
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --gutter: 16px;
+  --content-max: 1360px;
+  --measure: 64ch;
+
+  /* Shape */
+  --radius-control: 4px;
+  --radius-panel: 8px;
+  --radius-stage: 8px;
+  --radius-pill: 999px;
+
+  /* Elevation: borders, shadows only on overlays */
+  --border: 1px solid var(--rule);
+  --shadow-overlay: 0 24px 48px -12px rgba(21, 27, 38, 0.18), 0 2px 6px rgba(21, 27, 38, 0.06);
+
+  /* Motion */
+  --dur-press: 100ms;
+  --dur-lift: 180ms;
+  --dur-micro: 180ms;
+  --dur-route: 320ms;
+  --dur-sweep: 900ms;
+  --dur-reveal: 420ms;
+  --stagger-reveal: 40ms;
+  --ease-press: ease-out;
+  --ease-micro: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-route: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sweep: linear;
+
+  /* Type (fluid between 360 and 1280 viewport) */
+  --font: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --text-display: clamp(3.5rem, 2.326rem + 5.217vw, 6.5rem);
+  --text-h1: clamp(2.5rem, 2.109rem + 1.739vw, 3.5rem);
+  --text-h2: clamp(1.75rem, 1.554rem + 0.87vw, 2.25rem);
+  --text-h3: clamp(1.25rem, 1.152rem + 0.435vw, 1.5rem);
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-micro: 0.75rem;
+  --leading-display: 0.98;
+  --leading-body: 1.55;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.015em;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 40px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --gutter: 64px;
+  }
+}

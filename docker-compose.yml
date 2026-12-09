@@ -1,0 +1,74 @@
+name: varno
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-store}
+      POSTGRES_USER: ${POSTGRES_USER:-store}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "store"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: ./backend
+      target: migrate
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-store};Username=${POSTGRES_USER:-store};Password=${POSTGRES_PASSWORD:-change-me-local-only}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB:-store};Username=${POSTGRES_USER:-store};Password=${POSTGRES_PASSWORD:-change-me-local-only}
+      Payments__Provider: ${PAYMENTS__PROVIDER:-fake}
+      Stripe__SecretKey: ${STRIPE__SECRETKEY:-}
+      Stripe__PublishableKey: ${STRIPE__PUBLISHABLEKEY:-}
+      Stripe__WebhookSecret: ${STRIPE__WEBHOOKSECRET:-}
+      Seed__AdminEmail: ${SEED__ADMINEMAIL:-admin@varno.test}
+      Seed__AdminPassword: ${SEED__ADMINPASSWORD:-change-me-admin-local}
+      Seed__CustomerEmail: ${SEED__CUSTOMEREMAIL:-customer@varno.test}
+      Seed__CustomerPassword: ${SEED__CUSTOMERPASSWORD:-change-me-customer-local}
+      Web__Origin: ${WEB__ORIGIN:-http://localhost:8088}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  stripe:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    command: listen --api-key ${STRIPE__SECRETKEY:-} --forward-to http://api:8080/api/v1/webhooks/stripe
+    depends_on:
+      - api
+
+volumes:
+  db-data:

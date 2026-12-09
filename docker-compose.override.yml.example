@@ -1,0 +1,11 @@
+# Dev override: copy to docker-compose.override.yml for hot reload (it is gitignored).
+services:
+  db:
+    ports:
+      - "${DB_PORT:-5432}:5432"
+  api:
+    build:
+      target: dev
+    volumes:
+      - ./backend:/src
+    command: ["dotnet", "watch", "--project", "src/Store.Api", "run", "--no-launch-profile"]

@@ -1,0 +1,16 @@
+.env
+.env.local
+.claude/.notion-tracker.json
+node_modules/
+.claude/.notion-tracker.json.lock
+.taste-skill/
+# build output
+bin/
+obj/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.user
+.vs/
+docker-compose.override.yml

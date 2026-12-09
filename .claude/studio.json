@@ -1,0 +1,13 @@
+{
+  "gate": {
+    "commands": [
+      { "name": "backend build", "run": "docker run --rm -v \"${PWD}/backend:/src\" -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet build Store.slnx -warnaserror -nologo" },
+      { "name": "backend tests", "run": "docker run --rm -v \"${PWD}/backend:/src\" -v /var/run/docker.sock:/var/run/docker.sock -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet test Store.slnx -nologo" },
+      { "name": "frontend typecheck", "run": "cd frontend; npm run typecheck" },
+      { "name": "frontend lint", "run": "cd frontend; npm run lint" },
+      { "name": "frontend tests", "run": "cd frontend; npm test" },
+      { "name": "frontend build", "run": "cd frontend; npm run build" }
+    ],
+    "compose": { "service": "migrate", "migrate": "./efbundle", "healthUrl": "http://localhost:8080/health" }
+  }
+}
