@@ -176,6 +176,16 @@ describe("audit log", () => {
     expect(screen.getByText("staff")).toBeInTheDocument();
   });
 
+  it("strikes only the roles that were removed, never the ones that stayed", async () => {
+    const items = [entry("r", "2026-12-09T15:00:00", { entityType: "user", changes: { roles: [["customer", "staff"], ["customer"]] }, summary: "Removed staff from x.z" })];
+    fetchMock.mockImplementation(async () => json({ items, nextCursor: null }));
+    wrap(<AuditPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Show changes" }));
+    const table = screen.getByRole("table", { name: "Changes" });
+    const struck = Array.from(table.querySelectorAll("del")).map((d) => d.textContent);
+    expect(struck).toEqual(["staff"]);
+  });
+
   it("labels all three audit filters", async () => {
     fetchMock.mockImplementation(async () => json({ items: [], nextCursor: null }));
     wrap(<AuditPage />);
