@@ -29,12 +29,12 @@
       </div>
     </div>
     <div class="title" id="s01-title" style="left:90px;top:170px;width:900px;font-size:104px"><span class="w " id="s01-w0">You </span><span class="w " id="s01-w1">can't </span><span class="w " id="s01-w2">turn </span><span class="w " id="s01-w3">a </span><span class="w b" id="s01-w4">photo.</span></div>
-    <div class="cap clip" id="s01-c0" data-start="0.3" data-duration="2.373"><span id="s01-c0t">You can't turn a photo over in your hand.</span></div>
+    <div class="cap clip" id="s01-c0" data-start="0.3" data-duration="2.68"><span id="s01-c0t">You can't turn a photo over in your hand.</span></div>
 
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-tl.fromTo("#s01-panel",{opacity:0,rotationY:12,rotationX:5,y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);
+tl.fromTo("#s01-panel",{opacity:1,rotationY:12,rotationX:5,y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);
 tl.fromTo("#s01-zoom",{scale:1,transformOrigin:"50% 50%"},{scale:1.06,duration:3,ease:"none"},0);
 tl.fromTo("#s01-w0",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.25);
 tl.fromTo("#s01-w1",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.383);

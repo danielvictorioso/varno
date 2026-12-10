@@ -1,9 +1,9 @@
 1
-00:00:00,300 --> 00:00:02,673
+00:00:00,300 --> 00:00:02,980
 You can't turn a photo over in your hand.
 
 2
-00:00:03,300 --> 00:00:05,280
+00:00:03,300 --> 00:00:05,710
 So we built a watch store where you can.
 
 3
@@ -19,19 +19,19 @@ every dial,
 every strap renders live,
 
 6
-00:00:11,916 --> 00:00:13,315
+00:00:11,916 --> 00:00:13,745
 exactly as it ships.
 
 7
-00:00:15,300 --> 00:00:17,531
+00:00:15,300 --> 00:00:17,961
 Collections tell you why a piece exists,
 
 8
-00:00:22,300 --> 00:00:24,468
+00:00:22,300 --> 00:00:24,898
 compare puts three side by side,
 
 9
-00:00:28,300 --> 00:00:31,137
+00:00:28,300 --> 00:00:31,567
 and the strap guide only shows what fits your lugs.
 
 10
@@ -39,7 +39,7 @@ and the strap guide only shows what fits your lugs.
 Save it, add it, pay.
 
 11
-00:00:34,593 --> 00:00:36,854
+00:00:34,593 --> 00:00:37,284
 Your address is already there.
 
 12
@@ -51,7 +51,7 @@ Then follow it,
 checkpoint by checkpoint,
 
 14
-00:00:43,688 --> 00:00:45,244
+00:00:43,688 --> 00:00:45,674
 with an email at every step.
 
 15
@@ -59,7 +59,7 @@ with an email at every step.
 Returns take three steps,
 
 16
-00:00:50,930 --> 00:00:52,003
+00:00:50,930 --> 00:00:52,433
 not a support ticket.
 
 17
@@ -67,7 +67,7 @@ not a support ticket.
 Your account keeps addresses,
 
 18
-00:00:57,118 --> 00:00:59,517
+00:00:57,118 --> 00:00:59,947
 preferences and security in one place.
 
 19
@@ -75,7 +75,7 @@ preferences and security in one place.
 Behind the counter,
 
 20
-00:01:02,309 --> 00:01:04,375
+00:01:02,309 --> 00:01:04,805
 staff see the whole store at a glance,
 
 21
@@ -83,7 +83,7 @@ staff see the whole store at a glance,
 upload images,
 
 22
-00:01:11,450 --> 00:01:12,998
+00:01:11,450 --> 00:01:13,428
 curate collections and ship,
 
 23
@@ -91,7 +91,7 @@ curate collections and ship,
 while every refund and change
 
 24
-00:01:18,140 --> 00:01:19,585
+00:01:18,140 --> 00:01:19,980
 lands in an audit log.
 
 25
@@ -99,5 +99,5 @@ lands in an audit log.
 Varno.
 
 26
-00:01:20,891 --> 00:01:22,064
+00:01:20,891 --> 00:01:22,494
 Turn it, then buy it.
