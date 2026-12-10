@@ -167,7 +167,15 @@ public sealed class CartService(StoreDbContext db, IHttpContextAccessor accessor
     public async Task<CartDto> RemoveAsync(Guid lineId, CancellationToken ct = default)
     {
         var cart = await GetOrCreateAsync(ct);
-        await db.CartItems.Where(i => i.Id == lineId && i.CartId == cart.Id).ExecuteDeleteAsync(ct);
+
+        // Same per-cart lock as add and update, so a remove can never land between an update's read and its write.
+        await using (var tx = await db.Database.BeginTransactionAsync(ct))
+        {
+            await LockAsync(cart.Id, ct);
+            await db.CartItems.Where(i => i.Id == lineId && i.CartId == cart.Id).ExecuteDeleteAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+
         db.ChangeTracker.Clear();
         cart = await db.Carts.Include(c => c.Items).FirstAsync(c => c.Id == cart.Id, ct);
         return await BuildAsync(cart, ct);
