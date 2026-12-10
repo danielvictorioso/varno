@@ -423,6 +423,17 @@
 .adm-diff__after {
   color: var(--ink);
 }
+/* List fields: only the items that left are struck, and the items that arrived carry weight; unchanged items read plain. */
+.adm-diff__before--list {
+  text-decoration: none;
+}
+.adm-diff__before--list del {
+  text-decoration: line-through;
+}
+.adm-diff__after ins {
+  text-decoration: none;
+  font-weight: 500;
+}
 @media (max-width: 479px) {
   .adm-audit__row {
     grid-template-columns: minmax(0, 1fr);
