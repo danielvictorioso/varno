@@ -29,10 +29,13 @@ CMD ["./efbundle"]
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 WORKDIR /app
 RUN apk add --no-cache krb5-libs
-ENV ASPNETCORE_URLS=http://+:8080 DOTNET_EnableDiagnostics=0 Media__Root=/app/media
+# Debugger, profiler and diagnostic IPC stay off; a native crash still writes a report and minidump to /app/crash.
+ENV ASPNETCORE_URLS=http://+:8080 Media__Root=/app/media \
+    DOTNET_EnableDiagnostics_IPC=0 DOTNET_EnableDiagnostics_Debugger=0 DOTNET_EnableDiagnostics_Profiler=0 \
+    DOTNET_DbgEnableMiniDump=1 DOTNET_DbgMiniDumpType=1 DOTNET_EnableCrashReport=1 DOTNET_DbgMiniDumpName=/app/crash/core.%p
 COPY --from=build /out/api ./
 # the media-data volume mounts here; the app user owns it so uploads can be written
-RUN mkdir -p /app/media && chown $APP_UID:$APP_UID /app/media
+RUN mkdir -p /app/media /app/crash && chown $APP_UID:$APP_UID /app/media /app/crash
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Store.Api.dll"]
