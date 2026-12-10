@@ -10,9 +10,10 @@ const SR = 48000;
 const BPM = 96;
 const BEAT = 60 / BPM; // 0.625 s
 const BAR = BEAT * 4; // 2.5 s
-const LIFT = 20 * BAR; // 50 s
-const END = 136 * BEAT; // 85 s, the button
-const DUR = 90;
+const [OUT_NAME = "bed.wav", DUR_ARG = "90", LIFT_BAR = "20", END_BEAT = "136", CALM_AT = "80"] = process.argv.slice(2);
+const LIFT = +LIFT_BAR * BAR; // 50 s for the 16:9 film
+const END = +END_BEAT * BEAT; // 85 s, the button
+const DUR = +DUR_ARG;
 const N = Math.round(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -76,7 +77,7 @@ for (let b = 0; b * BEAT < END; b++) {
   const t = b * BEAT, bar = Math.floor(b / 4), inBar = b % 4;
   const lifted = t >= LIFT - 1e-6;
   const early = t < 2 * BAR; // an intro bar of ticks only
-  const calm = t >= 80 - 1e-6; // end card: pulse thins
+  const calm = t >= +CALM_AT - 1e-6; // end card: pulse thins
   const ch = chordAt(bar);
   // pulse: soft kick every beat after the first bar, ticks on every 8th
   if (!early || b >= 2) kick(t, calm ? 0.8 : lifted ? 1.15 : 0.85);
@@ -123,5 +124,5 @@ header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(
 header.writeUInt32LE(SR, 24); header.writeUInt32LE(SR * 4, 28); header.writeUInt16LE(4, 32); header.writeUInt16LE(16, 34);
 header.write("data", 36); header.writeUInt32LE(out.length, 40);
 mkdirSync(path.join(root, "assets/music"), { recursive: true });
-writeFileSync(path.join(root, "assets/music/bed.wav"), Buffer.concat([header, out]));
+writeFileSync(path.join(root, "assets/music", OUT_NAME), Buffer.concat([header, out]));
 console.log("wrote assets/music/bed.wav", DUR, "s");

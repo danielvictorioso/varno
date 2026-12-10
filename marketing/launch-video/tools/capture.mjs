@@ -488,10 +488,15 @@ const groups = {
     const dlg = r.page.getByRole("dialog");
     await r.until(() => dlg.isVisible(), "refund dialog");
     await r.hold(8, 20);
-    await r.type(dlg.getByLabel("Amount (USD)"), "1450.00", 1);
-    await r.type(dlg.getByLabel("Reason"), "Return approved, wrong size.", 4);
+    await r.glideTo(dlg.getByLabel("Amount (USD)"), 12);
+    await dlg.getByLabel("Amount (USD)").fill("1450.00");
+    await r.hold(6, 10);
+    await r.glideTo(dlg.getByLabel("Reason"), 10);
+    await dlg.getByLabel("Reason").fill("Return approved, wrong size.");
+    await r.hold(4, 10);
     await dlg.getByLabel("Link a return").selectOption({ index: 1 });
     await r.hold(8, 15);
+    console.log("DLG", (await dlg.innerText()).replace(/\n+/g, " | ").slice(0, 700));
     await r.click(dlg.getByRole("button", { name: /^Refund \$/ }), 14, 500);
     await r.hold(14, 40);
     await r.page.goto(BASE + "/admin/audit", { waitUntil: "domcontentloaded" });

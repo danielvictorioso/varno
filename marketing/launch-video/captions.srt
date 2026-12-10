@@ -1,0 +1,103 @@
+1
+00:00:00,300 --> 00:00:02,673
+You can't turn a photo over in your hand.
+
+2
+00:00:03,300 --> 00:00:05,280
+So we built a watch store where you can.
+
+3
+00:00:08,300 --> 00:00:09,265
+Every finish,
+
+4
+00:00:09,285 --> 00:00:10,174
+every dial,
+
+5
+00:00:10,194 --> 00:00:11,896
+every strap renders live,
+
+6
+00:00:11,916 --> 00:00:13,315
+exactly as it ships.
+
+7
+00:00:15,300 --> 00:00:17,531
+Collections tell you why a piece exists,
+
+8
+00:00:22,300 --> 00:00:24,468
+compare puts three side by side,
+
+9
+00:00:28,300 --> 00:00:31,137
+and the strap guide only shows what fits your lugs.
+
+10
+00:00:33,300 --> 00:00:34,573
+Save it, add it, pay.
+
+11
+00:00:34,593 --> 00:00:36,854
+Your address is already there.
+
+12
+00:00:41,300 --> 00:00:42,160
+Then follow it,
+
+13
+00:00:42,180 --> 00:00:43,668
+checkpoint by checkpoint,
+
+14
+00:00:43,688 --> 00:00:45,244
+with an email at every step.
+
+15
+00:00:49,300 --> 00:00:50,910
+Returns take three steps,
+
+16
+00:00:50,930 --> 00:00:52,003
+not a support ticket.
+
+17
+00:00:55,300 --> 00:00:57,098
+Your account keeps addresses,
+
+18
+00:00:57,118 --> 00:00:59,517
+preferences and security in one place.
+
+19
+00:01:01,300 --> 00:01:02,289
+Behind the counter,
+
+20
+00:01:02,309 --> 00:01:04,375
+staff see the whole store at a glance,
+
+21
+00:01:10,300 --> 00:01:11,430
+upload images,
+
+22
+00:01:11,450 --> 00:01:12,998
+curate collections and ship,
+
+23
+00:01:16,300 --> 00:01:18,120
+while every refund and change
+
+24
+00:01:18,140 --> 00:01:19,585
+lands in an audit log.
+
+25
+00:01:20,300 --> 00:01:20,871
+Varno.
+
+26
+00:01:20,891 --> 00:01:22,064
+Turn it, then buy it.
