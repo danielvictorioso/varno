@@ -81,9 +81,11 @@ if (P) { // retime multi-shot scenes for the cut
   byId.s02.clips = [{ src: "c02", at: 0, dur: 4, from: 0 }];
   byId.s03.clips = [{ src: "c03", at: 0, dur: 5.6, from: 0.4 }];
   byId.s03.zooms = []; byId.s03.push = null; byId.s02.push = null;
-  byId.s02.pc = { x: 300, w: 980 }; byId.s03.pc = { x: 300, w: 980 }; byId.s11.pc = { x: 128, w: 1152 }; byId.s08.pc = { x: 128, w: 1152 };
+  // Crops end on clean edges: below the store nav, past the admin sidebar, between rows. Never through a word.
+  byId.s02.pc = { x: 260, w: 1000, y: 108, h: 562 }; byId.s03.pc = { x: 260, w: 1000, y: 108, h: 562 };
+  byId.s11.pc = { x: 241, w: 1039, y: 0, h: 765 }; byId.s08.pc = { x: 280, w: 1000, y: 66, h: 584 };
   byId.s07.clips = [{ src: "c07", at: 0, dur: 8, from: 0 }];
-  byId.s08.clips = [{ src: "c08a", at: 0, dur: 3.5, from: 0.2 }, { src: "c08b", at: 3.5, dur: 3.5, from: 0 }];
+  byId.s08.clips = [{ src: "c08a", at: 0, dur: 3.5, from: 0.2 }, { src: "c08b", at: 3.5, dur: 3.5, from: 0, pc: { x: 220, w: 1060, y: 54, h: 619 } }];
   byId.s08.zooms = [];
   byId.s11.clips = [{ src: "c11", at: 0, dur: 7, from: 0.3 }];
 }
@@ -190,22 +192,26 @@ function sceneHtml(s, idx) {
     } else {
       const pc = s.pc ?? { x: 256, w: 768 };
       const sc = 960 / pc.w;
-      panel = { x: 60, y: 430, w: 960, h: Math.min(1060, Math.round(ch * sc)) };
+      const ph = Math.min(1060, Math.round((pc.h ?? ch) * sc));
+      // centred between the two-line title (ends near y 400) and the caption (starts near y 1570)
+      panel = { x: 60, y: Math.round(985 - ph / 2), w: 960, h: ph };
       titlePos = "left:90px;top:150px;width:900px";
-      vid = { sc, vx: -pc.x * sc, vy: 0 };
+      vid = { sc, vx: -pc.x * sc, vy: -(pc.y ?? 0) * sc };
     }
   }
+  const vidBase = vid;
   const pad = s.phone ? 7 : 0; // phone border
   const inner = { w: panel.w - 2 * pad, h: panel.h - 2 * pad };
 
   // ghost panel (blurred neighbour)
   const gw = P ? 700 : 760, gh = P ? 600 : 430;
   const ghostPos = P ? { x: -250 + (idx % 2) * 570, y: 1380 } : { x: idx % 2 ? 1330 : -230, y: idx % 2 ? 610 : 180 };
-  const hasGhost = s.ghost && !(s.phone && !P);
+  const hasGhost = s.ghost && !P && !s.phone; // 9:16: no ghost panels, they sat behind the captions
   const ghost = hasGhost ? `<div class="ghost" id="${s.id}-ghost" style="left:${ghostPos.x}px;top:${ghostPos.y}px;width:${gw}px;height:${gh}px"><img src="assets/captures/${s.ghost}-ghost.jpg"></div>` : "";
 
   const t = titleHtml(s, titlePos);
   const vids = s.clips.map((c, i) => {
+    const vid = c.pc && P ? { sc: panel.w / c.pc.w, vx: -c.pc.x * panel.w / c.pc.w, vy: -(c.pc.y ?? 0) * panel.w / c.pc.w } : vidBase;
     const vw = Math.round(cw * vid.sc * 1000) / 1000, vh = Math.round(ch * vid.sc * 1000) / 1000;
     return `<video id="${s.id}-v${i}" class="clip" data-start="${c.at}" data-duration="${c.dur}" data-media-start="${c.from}" src="assets/captures/${c.src}.mp4" muted playsinline style="left:${f2(vid.vx)}px;top:${f2(vid.vy)}px;width:${vw}px;height:${vh}px"></video>`;
   }).join("\n        ");
