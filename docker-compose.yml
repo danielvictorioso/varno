@@ -50,6 +50,9 @@ services:
       Email__Port: "1025"
       Email__From: ${EMAIL__FROM:-Varno <hello@varno.test>}
       ForwardedHeaders__TrustedProxyHosts__0: web
+      # Per client IP per minute. Only the isolated QA stack raises these, because its parallel browsers share one IP.
+      RateLimits__CartPerMinute: ${RATELIMITS__CARTPERMINUTE:-30}
+      RateLimits__AuthPerMinute: ${RATELIMITS__AUTHPERMINUTE:-10}
     volumes:
       - media-data:/app/media
       - api-crash:/app/crash

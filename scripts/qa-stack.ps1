@@ -10,6 +10,9 @@ $env:API_PORT = '18080'
 $env:WEB_PORT = '18088'
 $env:WEB__ORIGIN = 'http://localhost:18088'
 $env:MAILPIT_UI_PORT = '18025'
+# Parallel Playwright workers all reach the API from one IP; the per-IP limits stay at their defaults everywhere else.
+$env:RATELIMITS__CARTPERMINUTE = '6000'
+$env:RATELIMITS__AUTHPERMINUTE = '6000'
 $project = 'varno-qa'
 
 switch ($Action) {
