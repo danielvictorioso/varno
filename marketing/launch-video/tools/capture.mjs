@@ -61,6 +61,7 @@ class Rec {
   constructor(page, ctx) { this.page = page; this.ctx = ctx; this.dir = null; this.n = 0; this.mx = 640; this.my = 360; }
   async init() {
     this.cdp = await this.ctx.newCDPSession(this.page);
+    await this.cdp.send("Emulation.setDeviceMetricsOverride", { width: this.vw, height: this.vh, deviceScaleFactor: this.dsf, mobile: false });
     await this.page.clock.install({ time: Date.now() });
     await this.page.clock.pauseAt(Date.now() + 5000);
   }
@@ -84,7 +85,7 @@ class Rec {
     await this.sync();
     if (real) await sleep(real);
     if (this.n >= this.frames) { this.over = (this.over ?? 0) + 1; return; }
-    const r = await this.cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 90, optimizeForSpeed: true, clip: { x: 0, y: 0, width: this.vw, height: this.vh, scale: this.dsf } });
+    const r = await this.cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 90, optimizeForSpeed: true });
     writeFileSync(path.join(this.dir, String(this.n).padStart(5, "0") + ".jpg"), Buffer.from(r.data, "base64"));
     this.n++;
     if (PROBE && this.n >= 6) throw new Error("probe done");
@@ -342,13 +343,13 @@ const groups = {
   // scene 9 (6 s): return request, three steps
   async returns(b) {
     const r = await session(b, { w: 1280, h: 800, user: "maya" });
-    await r.go("/orders/VR-100044/return");
+    await r.go(`/orders/${process.env.RETURN_ORDER ?? "VR-100044"}/return`);
     await r.until(() => r.vis("h1:has-text('Return items')"), "return page");
     await r.warm(600, 300);
     r.begin("c09", 190);
     await r.page.mouse.move(900, 300); r.mx = 900; r.my = 300;
     await r.hold(14, 10);
-    await r.click(r.page.getByRole("button", { name: "Return more Meridian GMT" }), 20, 200);
+    await r.click(r.page.getByRole("button", { name: `Return more ${process.env.RETURN_ITEM ?? "Meridian GMT"}` }), 20, 200);
     await r.hold(10, 15);
     await r.scrollTo(null, 20);
     const reason = r.page.getByLabel("Reason");
@@ -477,9 +478,9 @@ const groups = {
     const r = await session(b, { w: 1280, h: 800, user: "admin" });
     await r.go("/admin/orders");
     await r.until(() => r.vis("input[placeholder='Order number or email']"), "orders list");
-    await r.page.getByPlaceholder("Order number or email").fill("VR-100044");
+    await r.page.getByPlaceholder("Order number or email").fill(process.env.REFUND_ORDER ?? "VR-100044");
     await r.warm(300, 200);
-    await r.page.getByRole("link", { name: "VR-100044" }).first().click();
+    await r.page.getByRole("link", { name: process.env.REFUND_ORDER ?? "VR-100044" }).first().click();
     await r.until(() => r.vis("button:has-text('Refund')"), "order detail");
     await r.warm(500, 300);
     r.begin("c13", 125);
@@ -490,7 +491,7 @@ const groups = {
     await r.until(() => dlg.isVisible(), "refund dialog");
     await r.hold(8, 20);
     await r.glideTo(dlg.getByLabel("Amount (USD)"), 12);
-    await dlg.getByLabel("Amount (USD)").fill("1450.00");
+    await dlg.getByLabel("Amount (USD)").fill(process.env.REFUND_AMOUNT ?? "1450.00");
     await r.hold(6, 10);
     await r.glideTo(dlg.getByLabel("Reason"), 10);
     await dlg.getByLabel("Reason").fill("Return approved, wrong size.");

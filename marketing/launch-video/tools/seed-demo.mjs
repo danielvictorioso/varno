@@ -61,7 +61,18 @@ async function fulfil(page, number, tracking, last) {
 }
 
 try {
-  if (step === "approve-return") {
+  if (step === "deliver") {
+    const page = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+    await signIn(page, "admin@varno.test", "change-me-admin-local");
+    await page.goto(BASE + "/admin/orders");
+    await page.getByPlaceholder("Order number or email").fill(process.argv[3]);
+    await page.getByRole("link", { name: process.argv[3] }).first().click();
+    await page.getByRole("button", { name: "Add event" }).waitFor();
+    await page.getByLabel("Status", { exact: true }).selectOption("delivered");
+    await page.getByRole("button", { name: "Add event" }).click();
+    await page.waitForTimeout(1200);
+    console.log("delivered", process.argv[3]);
+  } else if (step === "approve-return") {
     const page = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
     await signIn(page, "admin@varno.test", "change-me-admin-local");
     await page.goto(BASE + "/admin/returns");
