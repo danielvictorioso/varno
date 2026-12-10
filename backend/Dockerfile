@@ -20,7 +20,6 @@ RUN dotnet publish src/Store.Api/Store.Api.csproj -c Release --no-restore -o /ou
 
 # migrate: self-contained efbundle, reads ConnectionStrings__Default
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-alpine AS migrate
-RUN apk add --no-cache krb5-libs
 WORKDIR /app
 COPY --from=build /out/efbundle ./efbundle
 CMD ["./efbundle"]
@@ -28,7 +27,6 @@ CMD ["./efbundle"]
 # runtime: the API, non-root, port 8080
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 WORKDIR /app
-RUN apk add --no-cache krb5-libs
 # Debugger, profiler and diagnostic IPC stay off; a native crash still writes a report and minidump to /app/crash.
 ENV ASPNETCORE_URLS=http://+:8080 Media__Root=/app/media \
     DOTNET_EnableDiagnostics_IPC=0 DOTNET_EnableDiagnostics_Debugger=0 DOTNET_EnableDiagnostics_Profiler=0 \
