@@ -4,3 +4,4 @@ renders/
 assets/audio/
 assets/music/*.wav
 review/tmp/
+.hyperframes/
