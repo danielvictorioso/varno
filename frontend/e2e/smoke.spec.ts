@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 test("shell shows the wordmark and the catalog", async ({ page }) => {
@@ -7,7 +8,7 @@ test("shell shows the wordmark and the catalog", async ({ page }) => {
 });
 
 test("buy loop: browse, add to cart, register, checkout with a decline then a paid card, confirmation, orders", async ({ page }) => {
-  const email = `e2e-${Date.now()}@example.com`;
+  const email = `e2e-${randomUUID()}@example.com`;
   await page.goto("/c/watches");
   await page.getByRole("link", { name: /Harbor 39/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Harbor 39" })).toBeVisible();

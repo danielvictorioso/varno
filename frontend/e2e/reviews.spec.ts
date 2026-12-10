@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 test("anonymous visitors are asked to sign in and return to the product", async ({ page }) => {
@@ -17,10 +18,12 @@ async function register(page: Page, email: string) {
   await expect(page.getByRole("heading", { level: 1, name: "Harbor 39" })).toBeVisible();
 }
 
-const TITLE = `Easy to live with ${Date.now()}`;
+
 
 test("a signed-in non-buyer sees the buyers-only line, a buyer can post and see it", async ({ page }) => {
-  await register(page, `review-${Date.now()}@example.com`);
+  // Unique per test run: parallel workers and --repeat-each must never share a title or an email.
+  const TITLE = `Easy to live with ${randomUUID().slice(0, 8)}`;
+  await register(page, `review-${randomUUID()}@example.com`);
   const reviews = page.locator("#reviews");
   await expect(reviews.getByText("Reviews are open to customers who bought this piece")).toBeVisible();
   await expect(reviews.getByRole("button", { name: "Write a review" })).toHaveCount(0);
