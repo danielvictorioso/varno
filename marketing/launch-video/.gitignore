@@ -1,4 +1,7 @@
-captures/*/
+captures/
+portrait/assets
+renders/
+assets/audio/
+assets/music/*.wav
+review/tmp/
 .hyperframes/
-node_modules/
-captures/order.json
