@@ -65,3 +65,29 @@ Token split (Claude workers from `.git/studio/worker-usage.jsonl`; agy runs on i
 - Brain: not measured cumulatively; this session's context reached about 244k tokens at release, and earlier brain sessions were not metered.
 - No all-Opus baseline was run, so the saving versus the old setup is not measured; the ledger only shows where the work went.
 
+
+### Retro - v1.1.0 (2026-12-10)
+
+Shipped: account area (profile, security, addresses, preferences, delete), catalog depth (collections, compare, strap and size guide, wishlist), customer care (order tracking, returns, emails), staff admin (analytics, customers, collections, featured, refunds, team, audit log), a staff guide with a 15-screen admin tour, and an 88 s launch film with a 45 s vertical cut.
+Released `220a27f` tag `v1.1.0`; every Pre-Promotion gate passed, CI on staging and main green.
+The repo is public on GitHub, with history rewritten so no personal name or email is in it.
+
+What went well:
+- Splitting Wave 1 into small builders (at most 3 tickets each, four in worktrees) kept every builder under its turn limit except the film.
+- The isolated QA stack (`scripts/qa-stack.ps1`) kept every QA user, order and cart out of the dev database.
+- Wave 2 found 8 P1s; two fix rounds and a rerun cleared all of them, and the final QA passed with 2 P2s.
+- The voiceover was recorded once, line by line, so the film could be re-timed and re-rendered without new API calls.
+
+What broke:
+- "Flaky" 8-worker e2e runs hid four real faults: the api segfaulted when Npgsql's GSS probe loaded Kerberos on Alpine, cart remove raced quantity updates into a 500, all browsers shared one per-IP rate limit, and `Date.now()` test data collided (D-026).
+- The remaining 1-3 s stalls were the Docker VM itself: a static file through nginx stalled at the same instants as the api, and Postgres waited on WAL fsync.
+- The film builder hit the 120-turn limit once; the resume from its WIP state finished the job.
+- The first release run failed the fresh-DB check because the dev stack's Mailpit held port 8025; stopping the dev stack (keeping its volume) fixed it.
+- A builder pushed a `wip:` commit to dev, which also swept in the voice files; the content was right but the message is not.
+- The permission classifier blocked editing the global `studio-qa` skill from this session, so that change waits for the user.
+
+Open P2 and polish items: the 9:16 film cut crops the store nav at the left edge in two scenes and shows soft ghost panels behind the captions.
+
+Token split (Claude workers from `.git/studio/worker-usage.jsonl`; agy runs on its own quota):
+- Sprint 3: 21 worker runs, about 3.73M tokens: builders 3.16M (backend 0.75M, frontend 1.38M, fixes 0.66M, media 0.36M), qa-runner 0.47M, researcher 0.10M.
+- Brain: not metered; this session was compacted several times.

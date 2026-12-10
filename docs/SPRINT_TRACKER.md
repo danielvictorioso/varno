@@ -10,7 +10,7 @@ Done gate: mark a sprint `[x] DONE` only after `git log main -n 1` shows its rel
 | 0 | Baseline: branches, Docker, CI, first EF Core migration, skeletons | [x] DONE | - (74871e8) |
 | 1 | Core Engine & Design System Foundation | [x] DONE | v0.5.0 (5924425) |
 | 2 | Complete Feature Set, Edge Cases & Launch | [x] DONE | v1.0.0 (eac3c74) |
-| 3 | A True Store: accounts, catalog depth, customer care, staff admin | [ ] In progress | v1.1.0 |
+| 3 | A True Store: accounts, catalog depth, customer care, staff admin | [x] DONE | v1.1.0 |
 
 ## Sprint 1 - Core Engine & Design System Foundation (v0.5.0)
 
