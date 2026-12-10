@@ -46,7 +46,7 @@ function phrases(vo) {
     const near = tm.pauses.map(([a, b]) => ({ m: (a + b) / 2, a, b })).sort((x, y) => Math.abs(x.m - guess) - Math.abs(y.m - guess))[0];
     cuts.push(near && Math.abs(near.m - guess) < 0.45 ? near.b - 0.03 : guess);
   }
-  cuts.push(tm.speechEnd + 0.12);
+  cuts.push(tm.speechEnd + 0.55);
   return lines.map((text, i) => ({ text, a: cuts[i], b: i === lines.length - 1 ? cuts[i + 1] : cuts[i + 1] - 0.02 }));
 }
 
@@ -224,7 +224,7 @@ function sceneHtml(s, idx) {
   const ry = ry0 * tiltSign, rot = P ? 0 : 0;
   js += s.burst
     ? `tl.fromTo("#${s.id}-panel",{opacity:0,scale:0.97},{opacity:1,scale:1,duration:0.2,ease:"power3.out"},0);\n`
-    : `tl.fromTo("#${s.id}-panel",{opacity:0,rotationY:${ry},rotationX:${rx0},y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);\n`;
+    : `tl.fromTo("#${s.id}-panel",{opacity:${s.macro ? 1 : 0},rotationY:${ry},rotationX:${rx0},y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);\n`;
   if (s.ghost) js += `tl.fromTo("#${s.id}-ghost",{opacity:0},{opacity:0.42,duration:0.6,ease:"power1.out"},0.1);\n`;
   const origin = (x, y) => `${x}% ${y}%`;
   if (s.push) js += `tl.fromTo("#${s.id}-zoom",{scale:${s.push[0]},transformOrigin:"${origin(s.push[2], s.push[3])}"},{scale:${s.push[1]},duration:${s.d},ease:"none"},0);\n`;
@@ -277,12 +277,12 @@ function buildCard(s) {
   const body = `
     <div class="title" id="s15-title" style="left:${P ? 90 : 192}px;top:${P ? 640 : 300}px;width:${P ? 900 : 1500}px;font-size:${tsz}px"><span class="w" id="s15-w0">Built</span> <span class="w b" id="s15-w1">end</span> <span class="w b" id="s15-w2">to</span> <span class="w b" id="s15-w3">end</span></div>
     <div class="title" id="s15-l1" style="left:${P ? 90 : 192}px;top:${P ? 900 : 480}px;width:${P ? 900 : 1500}px;font-size:${P ? 46 : 36}px;font-weight:400;line-height:1.35">${l1}</div>
-    <div class="title" id="s15-l2" style="left:${P ? 90 : 192}px;top:${P ? 1120 : 580}px;width:${P ? 900 : 1500}px;font-size:${P ? 34 : 26}px;font-weight:300;line-height:1.4;color:rgba(242,243,241,.72)">${l2}</div>
+    <div class="title" id="s15-l2" style="left:${P ? 90 : 192}px;top:${P ? 1120 : 580}px;width:${P ? 900 : 1500}px;font-size:${P ? 34 : 28}px;font-weight:300;line-height:1.4;color:rgba(242,243,241,.72)">${l2}</div>
     <div id="s15-rule" style="position:absolute;left:${P ? 90 : 192}px;top:${P ? 860 : 450}px;width:${P ? 300 : 220}px;height:4px;background:#E4571E;transform-origin:0 50%"></div>`;
   let js = `tl.fromTo("#s15-rule",{scaleX:0},{scaleX:1,duration:0.7,ease:"expo.out"},0.1);\n`;
   for (let i = 0; i < 4; i++) js += `tl.fromTo("#s15-w${i}",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},${f2(0.2 + i * STAGGER)});\n`;
-  js += `tl.fromTo("#s15-l1",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.9);\n`;
-  js += `tl.fromTo("#s15-l2",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},1.3);\n`;
+  js += `tl.fromTo("#s15-l1",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.4);\n`;
+  js += `tl.fromTo("#s15-l2",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.8);\n`;
   return wrap(s, body, js);
 }
 

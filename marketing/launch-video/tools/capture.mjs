@@ -84,7 +84,7 @@ class Rec {
     await this.sync();
     if (real) await sleep(real);
     if (this.n >= this.frames) { this.over = (this.over ?? 0) + 1; return; }
-    const r = await this.cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 92, optimizeForSpeed: true });
+    const r = await this.cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 90, optimizeForSpeed: true, clip: { x: 0, y: 0, width: this.vw, height: this.vh, scale: this.dsf } });
     writeFileSync(path.join(this.dir, String(this.n).padStart(5, "0") + ".jpg"), Buffer.from(r.data, "base64"));
     this.n++;
     if (PROBE && this.n >= 6) throw new Error("probe done");
@@ -151,7 +151,7 @@ async function session(browser, { w, h, dsf = 2, user, cursor = true, tap = fals
   await ctx.addInitScript(INIT);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.error("page error:", e.message));
-  const rec = new Rec(page, ctx);
+  const rec = new Rec(page, ctx); rec.vw = w; rec.vh = h; rec.dsf = dsf;
   await rec.init();
   return rec;
 }
@@ -282,14 +282,15 @@ const groups = {
       await r.page.mouse.move(x, y); await r.hold(2);
       await r.page.mouse.down(); await r.frame(); await r.page.mouse.up(); await sleep(settle);
     };
-    await r.go("/p/harbor-39");
+    const PS = process.env.PHONE_SLUG ?? "harbor-39", PN = process.env.PHONE_NAME ?? "Harbor 39";
+    await r.go("/p/" + PS);
     await r.until(() => r.vis(".pdp__price"), "pdp");
     await r.stageReady();
     r.begin("c07", 250);
     await r.hold(6, 5);
     await r.scrollTo(".pdp__cta", 16);
     await r.hold(4, 10);
-    await tap(r.page.getByRole("button", { name: "Save Harbor 39 to wishlist" }), 250);
+    await tap(r.page.getByRole("button", { name: `Save ${PN} to wishlist` }), 250);
     await r.hold(16, 20);
     await tap(r.page.locator(".pdp__cta").getByRole("button", { name: "Add to cart" }), 300);
     const dlg = r.page.getByRole("dialog", { name: "Your cart" });
