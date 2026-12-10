@@ -1,3 +1,6 @@
 captures/
 portrait/assets
 renders/
+assets/audio/
+assets/music/*.wav
+review/tmp/
