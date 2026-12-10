@@ -80,10 +80,11 @@ if (P) { // retime multi-shot scenes for the cut
   const byId = Object.fromEntries(scenes.map((s) => [s.id, s]));
   byId.s02.clips = [{ src: "c02", at: 0, dur: 4, from: 0 }];
   byId.s03.clips = [{ src: "c03", at: 0, dur: 5.6, from: 0.4 }];
-  byId.s03.zooms = [[0.3, 1.0, 1.3, 58, 52], [4.8, 5.6, 1, 58, 52]];
+  byId.s03.zooms = []; byId.s03.push = null; byId.s02.push = null;
+  byId.s02.pc = { x: 300, w: 980 }; byId.s03.pc = { x: 300, w: 980 }; byId.s11.pc = { x: 128, w: 1152 }; byId.s08.pc = { x: 128, w: 1152 };
   byId.s07.clips = [{ src: "c07", at: 0, dur: 8, from: 0 }];
   byId.s08.clips = [{ src: "c08a", at: 0, dur: 3.5, from: 0.2 }, { src: "c08b", at: 3.5, dur: 3.5, from: 0 }];
-  byId.s08.zooms = [[0.4, 1.4, 1.12, 40, 60], [4.4, 5.4, 1.15, 50, 40]];
+  byId.s08.zooms = [];
   byId.s11.clips = [{ src: "c11", at: 0, dur: 7, from: 0.3 }];
 }
 
@@ -157,8 +158,8 @@ function sceneHtml(s, idx) {
   const [cw, ch] = s.sz;
   if (!P) {
     if (s.phone) {
-      const h = 676, w = Math.round(h * 390 / 844) + 14;
-      panel = { x: 1180, y: 170, w, h: h + 14 };
+      const h = 706, w = Math.round(h * 390 / 844) + 14;
+      panel = { x: 1240, y: 130, w, h: h + 14 };
       titlePos = "left:192px;top:380px;width:760px";
       vid = { sc: h / 844, vx: 0, vy: 0 };
     } else if (s.macro) {
@@ -168,10 +169,11 @@ function sceneHtml(s, idx) {
       const sc = panel.w / m.w;
       vid = { sc, vx: -m.x * sc, vy: -m.y * sc };
     } else {
-      panel = { x: 340, y: 205, w: 1240, h: 645 };
+      const sc = Math.min(1240 / cw, 645 / ch); // the whole capture fits the panel, nothing is cropped
+      const pw = Math.round(cw * sc), ph = Math.round(ch * sc);
+      panel = { x: Math.round((1920 - pw) / 2), y: 205 + Math.round((645 - ph) / 2), w: pw, h: ph };
       titlePos = "left:192px;top:104px;width:1536px";
-      const sc = panel.w / cw;
-      vid = { sc, vx: 0, vy: s.oy ?? 0 };
+      vid = { sc: pw / cw, vx: 0, vy: 0 };
     }
   } else {
     if (s.phone) {
@@ -199,7 +201,8 @@ function sceneHtml(s, idx) {
   // ghost panel (blurred neighbour)
   const gw = P ? 700 : 760, gh = P ? 600 : 430;
   const ghostPos = P ? { x: -250 + (idx % 2) * 570, y: 1380 } : { x: idx % 2 ? 1330 : -230, y: idx % 2 ? 610 : 180 };
-  const ghost = s.ghost ? `<div class="ghost" id="${s.id}-ghost" style="left:${ghostPos.x}px;top:${ghostPos.y}px;width:${gw}px;height:${gh}px"><img src="assets/captures/${s.ghost}-ghost.jpg"></div>` : "";
+  const hasGhost = s.ghost && !(s.phone && !P);
+  const ghost = hasGhost ? `<div class="ghost" id="${s.id}-ghost" style="left:${ghostPos.x}px;top:${ghostPos.y}px;width:${gw}px;height:${gh}px"><img src="assets/captures/${s.ghost}-ghost.jpg"></div>` : "";
 
   const t = titleHtml(s, titlePos);
   const vids = s.clips.map((c, i) => {
@@ -225,7 +228,7 @@ function sceneHtml(s, idx) {
   js += s.burst
     ? `tl.fromTo("#${s.id}-panel",{opacity:0,scale:0.97},{opacity:1,scale:1,duration:0.2,ease:"power3.out"},0);\n`
     : `tl.fromTo("#${s.id}-panel",{opacity:${s.macro ? 1 : 0},rotationY:${ry},rotationX:${rx0},y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);\n`;
-  if (s.ghost) js += `tl.fromTo("#${s.id}-ghost",{opacity:0},{opacity:0.42,duration:0.6,ease:"power1.out"},0.1);\n`;
+  if (hasGhost) js += `tl.fromTo("#${s.id}-ghost",{opacity:0},{opacity:0.42,duration:0.6,ease:"power1.out"},0.1);\n`;
   const origin = (x, y) => `${x}% ${y}%`;
   if (s.push) js += `tl.fromTo("#${s.id}-zoom",{scale:${s.push[0]},transformOrigin:"${origin(s.push[2], s.push[3])}"},{scale:${s.push[1]},duration:${s.d},ease:"none"},0);\n`;
   if (s.macro) js += `tl.fromTo("#${s.id}-zoom",{scale:1,transformOrigin:"50% 50%"},{scale:1.06,duration:${s.d},ease:"none"},0);\n`;
@@ -258,8 +261,8 @@ function endCard(s, cap) {
   const cx = P ? "left:0;right:0;text-align:center" : "left:0;right:0;text-align:center";
   const body = `
     <div class="glow" style="left:${P ? -100 : 360}px;top:${P ? 300 : -120}px;width:${P ? 1280 : 1200}px;height:${P ? 1280 : 1200}px"></div>
-    <div class="ghost" style="left:0;top:0;width:${W}px;height:${H}px;opacity:.16;border-radius:0"><img src="assets/captures/c13-ghost.jpg"></div>
-    <img id="s14-watch" src="assets/captures/watch-end.jpg" style="position:absolute;left:${P ? 90 : 700}px;top:${P ? 260 : 70}px;width:${P ? 900 : 520}px;opacity:0;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)">
+    <div class="ghost" style="left:0;top:0;width:${W}px;height:${H}px;opacity:.07;border-radius:0"><img src="assets/captures/c13-ghost.jpg"></div>
+    <img id="s14-watch" src="assets/captures/watch-end.jpg" style="position:absolute;left:${P ? 90 : 700}px;top:${P ? 260 : 70}px;width:${P ? 900 : 520}px;opacity:0;-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent 100%);mask-image:radial-gradient(closest-side,#000 35%,transparent 100%)">
     <div class="title" id="s14-wm" style="${cx};top:${P ? 1060 : 560}px;font-size:${wm}px;font-weight:600;letter-spacing:-0.03em"><span class="w" id="s14-a0">Varno</span></div>
     <div class="title" id="s14-title" style="${cx};top:${P ? 1330 : 740}px;font-size:${sub}px"><span class="w" id="s14-w0">Turn</span> <span class="w" id="s14-w1">it.</span> <span class="w" id="s14-w2">Then</span> <span class="w b" id="s14-w3">buy</span> <span class="w b" id="s14-w4">it.</span></div>
     ${cap.html}`;
@@ -275,10 +278,10 @@ function buildCard(s) {
   const l2 = "Sample store. Procedural models. Test-mode payments. Voice: ElevenLabs.";
   const tsz = P ? 104 : 72;
   const body = `
-    <div class="title" id="s15-title" style="left:${P ? 90 : 192}px;top:${P ? 640 : 300}px;width:${P ? 900 : 1500}px;font-size:${tsz}px"><span class="w" id="s15-w0">Built</span> <span class="w b" id="s15-w1">end</span> <span class="w b" id="s15-w2">to</span> <span class="w b" id="s15-w3">end</span></div>
-    <div class="title" id="s15-l1" style="left:${P ? 90 : 192}px;top:${P ? 900 : 480}px;width:${P ? 900 : 1500}px;font-size:${P ? 46 : 36}px;font-weight:400;line-height:1.35">${l1}</div>
-    <div class="title" id="s15-l2" style="left:${P ? 90 : 192}px;top:${P ? 1120 : 580}px;width:${P ? 900 : 1500}px;font-size:${P ? 34 : 28}px;font-weight:300;line-height:1.4;color:rgba(242,243,241,.72)">${l2}</div>
-    <div id="s15-rule" style="position:absolute;left:${P ? 90 : 192}px;top:${P ? 860 : 450}px;width:${P ? 300 : 220}px;height:4px;background:#E4571E;transform-origin:0 50%"></div>`;
+    <div class="title" id="s15-title" style="left:${P ? 90 : 192}px;top:${P ? 640 : 380}px;width:${P ? 900 : 1500}px;font-size:${tsz}px"><span class="w" id="s15-w0">Built</span> <span class="w b" id="s15-w1">end</span> <span class="w b" id="s15-w2">to</span> <span class="w b" id="s15-w3">end</span></div>
+    <div class="title" id="s15-l1" style="left:${P ? 90 : 192}px;top:${P ? 900 : 560}px;width:${P ? 900 : 1500}px;font-size:${P ? 46 : 36}px;font-weight:400;line-height:1.35">${l1}</div>
+    <div class="title" id="s15-l2" style="left:${P ? 90 : 192}px;top:${P ? 1120 : 660}px;width:${P ? 900 : 1500}px;font-size:${P ? 34 : 28}px;font-weight:300;line-height:1.4;color:rgba(242,243,241,.72)">${l2}</div>
+    <div id="s15-rule" style="position:absolute;left:${P ? 90 : 192}px;top:${P ? 860 : 530}px;width:${P ? 300 : 220}px;height:4px;background:#E4571E;transform-origin:0 50%"></div>`;
   let js = `tl.fromTo("#s15-rule",{scaleX:0},{scaleX:1,duration:0.7,ease:"expo.out"},0.1);\n`;
   for (let i = 0; i < 4; i++) js += `tl.fromTo("#s15-w${i}",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},${f2(0.2 + i * STAGGER)});\n`;
   js += `tl.fromTo("#s15-l1",{opacity:0,y:12},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.4);\n`;

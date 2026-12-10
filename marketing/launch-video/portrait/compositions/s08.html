@@ -22,10 +22,10 @@
     <div class="persp">
       
       <div class="ghost" id="s08-ghost" style="left:-250px;top:1380px;width:700px;height:600px"><img src="assets/captures/c07-ghost.jpg"></div>
-      <div class="panel " id="s08-panel" style="left:60px;top:430px;width:960px;height:1000px">
-        <div class="crop" style="inset:0px"><div class="zoom" id="s08-zoom" style="width:960px;height:1000px">
-        <video id="s08-v0" class="clip" data-start="0" data-duration="3.5" data-media-start="0.2" src="assets/captures/c08a.mp4" muted playsinline style="left:-320px;top:0px;width:1600px;height:1000px"></video>
-        <video id="s08-v1" class="clip" data-start="3.5" data-duration="3.5" data-media-start="0" src="assets/captures/c08b.mp4" muted playsinline style="left:-320px;top:0px;width:1600px;height:1000px"></video>
+      <div class="panel " id="s08-panel" style="left:60px;top:430px;width:960px;height:667px">
+        <div class="crop" style="inset:0px"><div class="zoom" id="s08-zoom" style="width:960px;height:667px">
+        <video id="s08-v0" class="clip" data-start="0" data-duration="3.5" data-media-start="0.2" src="assets/captures/c08a.mp4" muted playsinline style="left:-106.667px;top:0px;width:1066.667px;height:666.667px"></video>
+        <video id="s08-v1" class="clip" data-start="3.5" data-duration="3.5" data-media-start="0" src="assets/captures/c08b.mp4" muted playsinline style="left:-106.667px;top:0px;width:1066.667px;height:666.667px"></video>
         </div></div>
       </div>
     </div>
@@ -39,8 +39,6 @@
     const tl = gsap.timeline({ paused: true });
 tl.fromTo("#s08-panel",{opacity:0,rotationY:-10,rotationX:5,y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);
 tl.fromTo("#s08-ghost",{opacity:0},{opacity:0.42,duration:0.6,ease:"power1.out"},0.1);
-tl.to("#s08-zoom",{scale:1.12,transformOrigin:"40% 60%",duration:1,ease:"power2.inOut"},0.4);
-tl.to("#s08-zoom",{scale:1.15,transformOrigin:"50% 40%",duration:1,ease:"power2.inOut"},4.4);
 tl.fromTo("#s08-w0",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.25);
 tl.fromTo("#s08-w1",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.383);
 tl.fromTo("#s08-w2",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.517);

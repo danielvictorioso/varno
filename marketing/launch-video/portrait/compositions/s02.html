@@ -22,9 +22,9 @@
     <div class="persp">
       
       <div class="ghost" id="s02-ghost" style="left:320px;top:1380px;width:700px;height:600px"><img src="assets/captures/c01-ghost.jpg"></div>
-      <div class="panel " id="s02-panel" style="left:60px;top:430px;width:960px;height:900px">
-        <div class="crop" style="inset:0px"><div class="zoom" id="s02-zoom" style="width:960px;height:900px">
-        <video id="s02-v0" class="clip" data-start="0" data-duration="4" data-media-start="0" src="assets/captures/c02.mp4" muted playsinline style="left:-320px;top:0px;width:1600px;height:900px"></video>
+      <div class="panel " id="s02-panel" style="left:60px;top:430px;width:960px;height:705px">
+        <div class="crop" style="inset:0px"><div class="zoom" id="s02-zoom" style="width:960px;height:705px">
+        <video id="s02-v0" class="clip" data-start="0" data-duration="4" data-media-start="0" src="assets/captures/c02.mp4" muted playsinline style="left:-293.878px;top:0px;width:1253.878px;height:705.306px"></video>
         </div></div>
       </div>
     </div>
@@ -36,7 +36,6 @@
     const tl = gsap.timeline({ paused: true });
 tl.fromTo("#s02-panel",{opacity:0,rotationY:10,rotationX:5,y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);
 tl.fromTo("#s02-ghost",{opacity:0},{opacity:0.42,duration:0.6,ease:"power1.out"},0.1);
-tl.fromTo("#s02-zoom",{scale:1,transformOrigin:"40% 50%"},{scale:1.06,duration:4,ease:"none"},0);
 tl.fromTo("#s02-w0",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.25);
 tl.fromTo("#s02-w1",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.383);
 tl.fromTo("#s02-w2",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.517);
