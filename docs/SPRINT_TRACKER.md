@@ -148,7 +148,7 @@ Contract: docs/02-system-design.md section 6.4 and section 7.7.
 
 - [x] `[GTM]` GTM-3.1 `docs/ADMIN.md` and a README "Store admin" section: reaching `/admin`, seeded credentials from `.env` `SEED__*`, roles, promoting with the CLI or the Team page, a screenshot tour
 - [x] `[GTM]` GTM-3.2 Launch film script and storyboard (`marketing/launch-video/SCRIPT.md`): 3-second hook, 60-90 s, 16:9 master and 9:16 cut, music bed, captions, ElevenLabs voice
-- [ ] `[GTM]` GTM-3.3 Launch film render with real captured screens of the QA-passed build
+- [x] `[GTM]` GTM-3.3 Launch film render with real captured screens of the QA-passed build
 
 ### Sprint audit (`[QA]`, Wave 2)
 
