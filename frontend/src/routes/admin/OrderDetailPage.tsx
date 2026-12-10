@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useParams } from "react-router";
 import { allowedTransitions, useAdminOrder, useOrderStatus } from "@/api/admin";
+import type { AdminOrderFull } from "@/api/adminCare";
 import { isApiError } from "@/api/errors";
 import type { Order, OrderStatus } from "@/api/types";
+import { RefundDialog, RefundsCard, ShipmentCard, canRefund } from "@/components/admin/OrderCare";
+import { AdminOnly } from "@/components/admin/role";
 import { GuardedLink } from "@/components/admin/guard";
 import { ConfirmDialog, ErrorState, StatusTag, scrollRegion } from "@/components/admin/parts";
 import { Button } from "@/components/primitives/Button";
@@ -33,13 +36,16 @@ function Address({ a }: { a: Order["shippingAddress"] }) {
   );
 }
 
-function Detail({ order }: { order: Order }) {
+function Detail({ order }: { order: AdminOrderFull }) {
   const move = useOrderStatus(order.id);
   const toast = useToast();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [refunding, setRefunding] = useState(false);
   const moves = allowedTransitions(order.status);
-  const forward = moves.filter((s) => s !== "cancelled");
+  /* Shipping goes through the shipment form; a shipment is marked delivered with a tracking event. */
+  const forward = moves.filter((s) => s !== "cancelled" && s !== "shipped" && !(s === "delivered" && order.shipment));
   const canCancel = moves.includes("cancelled");
+  const refundable = canRefund(order);
 
   const run = (status: OrderStatus, note?: string) => {
     move.mutate(
@@ -66,13 +72,20 @@ function Detail({ order }: { order: Order }) {
             Placed {formatDateTime(order.createdAt)} by <span className="adm-cell-wrap">{order.email}</span>
           </span>
         </div>
-        {moves.length > 0 ? (
-          <div className="adm-orderhead__actions" role="group" aria-label="Move order">
+        {forward.length > 0 || canCancel || refundable ? (
+          <div className="adm-orderhead__actions" role="group" aria-label="Order actions">
             {forward.map((s, i) => (
               <Button key={s} variant={i === 0 ? "primary" : "secondary"} loading={move.isPending && move.variables?.status === s} disabled={move.isPending} onClick={() => run(s)}>
                 {MOVE_LABEL[s] ?? STATUS_LABEL[s]}
               </Button>
             ))}
+            <AdminOnly>
+              {refundable ? (
+                <Button variant="secondary" onClick={() => setRefunding(true)}>
+                  Refund
+                </Button>
+              ) : null}
+            </AdminOnly>
             {canCancel ? (
               <Button variant="destructive" disabled={move.isPending} onClick={() => setConfirmCancel(true)}>
                 {MOVE_LABEL.cancelled}
@@ -80,7 +93,7 @@ function Detail({ order }: { order: Order }) {
             ) : null}
           </div>
         ) : (
-          <p className="adm-muted">No further moves from this status.</p>
+          <p className="adm-muted">{moves.length > 0 ? "Ship this order from the Shipment card." : "No further moves from this status."}</p>
         )}
       </div>
 
@@ -143,6 +156,25 @@ function Detail({ order }: { order: Order }) {
         </section>
 
         <div className="adm-stack">
+          <ShipmentCard order={order} />
+          <AdminOnly>
+            <RefundsCard order={order} />
+          </AdminOnly>
+          {order.returns && order.returns.length > 0 ? (
+            <section className="adm-card" aria-labelledby="orr-h">
+              <h2 className="adm-h2" id="orr-h">
+                Returns
+              </h2>
+              <ul className="adm-list adm-list--rows">
+                {order.returns.map((r) => (
+                  <li key={r.number}>
+                    <span className="tabular">{r.number}</span>
+                    <StatusTag status={r.status} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <section className="adm-card" aria-labelledby="oa-h">
             <h2 className="adm-h2" id="oa-h">
               Ship to
@@ -154,7 +186,7 @@ function Detail({ order }: { order: Order }) {
               Timeline
             </h2>
             <ol className="adm-timeline">
-              {[...order.events].reverse().map((e, i) => (
+              {order.events.map((e, i) => (
                 <li key={`${e.createdAt}-${i}`}>
                   <span className="adm-timeline__dot" aria-hidden="true" />
                   <div>
@@ -169,6 +201,9 @@ function Detail({ order }: { order: Order }) {
         </div>
       </div>
 
+      <AdminOnly>
+        <RefundDialog order={order} open={refunding} onClose={() => setRefunding(false)} />
+      </AdminOnly>
       <ConfirmDialog
         open={confirmCancel}
         title={`Cancel order ${order.number}?`}

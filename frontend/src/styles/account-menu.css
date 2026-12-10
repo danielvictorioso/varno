@@ -1,0 +1,43 @@
+/* Header account menu (signed in) */
+.acmenu {
+  position: relative;
+}
+.acmenu__panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  min-width: 220px;
+  padding: var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+.acmenu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.acmenu__item:hover {
+  background: var(--surface-sunk);
+}
+.acmenu__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.acmenu__item--rule {
+  margin-top: var(--space-1);
+  border-top: var(--border);
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+}

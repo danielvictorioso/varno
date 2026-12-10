@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import type { Category, ListingFilters, NewReview, Order, OrderSummary, Page, PaymentsConfig, ProductCard, ProductDetail, ProductsPage, Review, ReviewSort, ReviewsPage, User } from "@/api/types";
 import { toApiQuery } from "@/lib/listingParams";
+import type { Collection, CollectionCard, RelatedProducts } from "@/api/types";
 
 export const PAGE_SIZE = 12;
 
@@ -56,7 +57,7 @@ const SESSION_FLAG = "varno.session";
 function hasSession(): boolean {
   return localStorage.getItem(SESSION_FLAG) === "1";
 }
-function markSession(on: boolean) {
+export function markSession(on: boolean) {
   if (on) localStorage.setItem(SESSION_FLAG, "1");
   else localStorage.removeItem(SESSION_FLAG);
 }
@@ -104,6 +105,9 @@ export function useAuthActions() {
       qc.setQueryData(["me"], null);
       qc.removeQueries({ queryKey: ["orders"] });
       qc.removeQueries({ queryKey: ["order"] });
+      qc.removeQueries({ queryKey: ["wishlist"] });
+      qc.removeQueries({ queryKey: ["returns"] });
+      qc.removeQueries({ queryKey: ["return"] });
       void qc.invalidateQueries({ queryKey: ["cart"] });
     },
   });
@@ -172,5 +176,36 @@ export function useCreateReview(slug: string, sort: ReviewSort, authorName: stri
         void qc.invalidateQueries({ queryKey: ["products"] });
       }
     },
+  });
+}
+
+// Catalog depth (collections, related, compare). The imports below sit with the hooks that use them.
+export function useCollections() {
+  return useQuery({ queryKey: ["collections"], queryFn: () => api<CollectionCard[]>("/collections"), staleTime: 5 * 60_000 });
+}
+
+export function useCollection(slug: string) {
+  return useQuery({
+    queryKey: ["collection", slug],
+    queryFn: () => api<Collection>(`/collections/${encodeURIComponent(slug)}`),
+    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,
+  });
+}
+
+export function useRelated(slug: string) {
+  return useQuery({
+    queryKey: ["related", slug],
+    queryFn: () => api<RelatedProducts>(`/products/${encodeURIComponent(slug)}/related`),
+    staleTime: 60_000,
+  });
+}
+
+/** 2 or 3 slugs, returned in the order given. Fewer than two slugs sends nothing. */
+export function useCompare(slugs: string[]) {
+  return useQuery({
+    queryKey: ["compare", slugs],
+    enabled: slugs.length >= 2,
+    queryFn: () => api<ProductDetail[]>("/products/compare", { query: { slugs: slugs.join(",") } }),
+    retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 1,
   });
 }

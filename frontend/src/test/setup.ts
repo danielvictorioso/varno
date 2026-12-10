@@ -14,3 +14,10 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 HTMLCanvasElement.prototype.getContext = (() => null) as HTMLCanvasElement["getContext"];
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+}

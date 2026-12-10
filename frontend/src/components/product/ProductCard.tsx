@@ -2,11 +2,14 @@ import { motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import type { ProductCard as Card } from "@/api/types";
+import { CompareToggle } from "@/components/catalog/CompareToggle";
 import { Icon } from "@/components/primitives/Icon";
 import { Skeleton } from "@/components/primitives/Skeleton";
+import { ProductImage } from "@/components/product/ProductImage";
+import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { formatMoney } from "@/lib/format";
 
-export function ProductCardView({ product, index = 0, reveal = false, wide = false }: { product: Card; index?: number; reveal?: boolean; wide?: boolean }) {
+export function ProductCardView({ product, index = 0, reveal = false, wide = false, heart = true, footer }: { product: Card; index?: number; reveal?: boolean; wide?: boolean; heart?: boolean; footer?: React.ReactNode }) {
   // A CSS animation, not a motion `initial`: the route-level AnimatePresence (initial={false}) switches every descendant motion `initial` off.
   const shouldReveal = reveal && index < 8;
   const rated = product.ratingCount > 0;
@@ -16,7 +19,7 @@ export function ProductCardView({ product, index = 0, reveal = false, wide = fal
     <li className={`card${wide ? " card--wide" : ""}${shouldReveal ? " card--reveal" : ""}`} style={shouldReveal ? ({ "--i": index } as CSSProperties) : undefined}>
       <Link to={`/p/${product.slug}`} className="card__link" aria-label={`${product.name}, from ${formatMoney(product.fromPriceCents)}${ratedLabel}`}>
         <motion.div className="card__media" layoutId={`media-${product.slug}`} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
-          <img src={product.image.url} alt={product.image.alt} width={800} height={1000} loading={index < 4 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
+          <ProductImage src={product.image?.url} alt={product.image?.alt ?? product.name} kind={product.kind} name={product.name} width={800} height={1000} loading={index < 4 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
           {!product.inStock ? <span className="card__flag">Sold out</span> : null}
         </motion.div>
         <div className="card__text">
@@ -37,6 +40,9 @@ export function ProductCardView({ product, index = 0, reveal = false, wide = fal
           </p>
         </div>
       </Link>
+      {heart ? <WishlistHeart productId={product.id} name={product.name} className="card__heart" /> : null}
+      <CompareToggle product={product} className="card__compare" />
+      {footer}
     </li>
   );
 }

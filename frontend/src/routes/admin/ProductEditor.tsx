@@ -14,7 +14,8 @@ import { Input, Select } from "@/components/primitives/Field";
 import { Skeleton } from "@/components/primitives/Skeleton";
 import { useToast } from "@/components/primitives/Toast";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
-import { MediaSection, ModelSection, Section, SpecsSection, TextArea, VariantsSection } from "@/routes/admin/EditorSections";
+import { ModelSection, Section, SpecsSection, TextArea, VariantsSection } from "@/routes/admin/EditorSections";
+import { MediaSection } from "@/routes/admin/MediaSection";
 import {
   emptyForm,
   fieldError,

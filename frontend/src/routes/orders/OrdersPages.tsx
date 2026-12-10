@@ -1,10 +1,17 @@
-import { Link, Navigate, useParams, useSearchParams } from "react-router";
+import { ProductImage } from "@/components/product/ProductImage";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useMe, useOrder, useOrders } from "@/api/hooks";
+import { AccountLayout } from "@/features/account/AccountLayout";
+import { SectionHead } from "@/features/account/parts";
+import { RETURN_STATUS_LABEL } from "@/features/care/api";
+import { isReturnOpen, orderSteps } from "@/features/care/steps";
+import { Timeline } from "@/features/care/Timeline";
+import { TrackingPanel } from "@/features/care/TrackingPanel";
 import { ApiError } from "@/api/errors";
 import type { Order, OrderStatus } from "@/api/types";
 import { Button } from "@/components/primitives/Button";
 import { Skeleton } from "@/components/primitives/Skeleton";
-import { countryName, formatDate, formatDateTime, formatMoney, STATUS_LABEL } from "@/lib/format";
+import { countryName, formatDate, formatDateTime, formatDayMonth, formatMoney, STATUS_LABEL } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { NotFoundPage } from "@/routes/NotFoundPage";
 
@@ -12,15 +19,15 @@ export function StatusPill({ status }: { status: OrderStatus }) {
   return <span className={`pill pill--${status}`}>{STATUS_LABEL[status] ?? status}</span>;
 }
 
+/** The orders list; rendered inside the account layout, which handles the signed-out redirect. */
 export function OrdersListPage() {
   useDocumentTitle("Orders");
   const me = useMe();
   const q = useOrders(!!me.data);
-  if (me.isSuccess && !me.data) return <Navigate to="/signin?next=/account/orders" replace />;
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   return (
-    <div className="container page page--narrow">
-      <h1 className="page__title">Orders</h1>
+    <>
+      <SectionHead title="Orders" />
       {me.isPending || q.isPending ? (
         <ul className="rows" aria-hidden="true">
           {[0, 1, 2].map((i) => (
@@ -71,38 +78,41 @@ export function OrdersListPage() {
           ) : null}
         </>
       )}
-    </div>
+    </>
   );
 }
 
 export function OrderBody({ order }: { order: Order }) {
   const a = order.shippingAddress;
+  const me = useMe();
+  const steps = orderSteps(order);
+  const canReturn = !!me.data && isReturnOpen(order);
+  const unshipped = !order.shipment && (order.status === "paid" || order.status === "fulfilled");
   return (
     <>
       <div className="orderhead">
         <p className="tabular orderhead__num">{order.number}</p>
         <StatusPill status={order.status} />
       </div>
-      <p className="muted">Placed {formatDateTime(order.createdAt)} - {order.email}</p>
-      <h2 className="pdp__h2">Timeline</h2>
-      <ol className="timeline">
-        {order.events.map((e, i) => (
-          <li key={i} className={`timeline__item${i === order.events.length - 1 ? " timeline__item--now" : ""}`}>
-            <span className="timeline__dot" aria-hidden="true" />
-            <span>
-              <strong>{STATUS_LABEL[e.status] ?? e.status}</strong>
-              {e.note ? <span className="muted"> - {e.note}</span> : null}
-              <span className="timeline__time">{formatDateTime(e.createdAt)}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
+      <p className="muted orderhead__meta">Placed {formatDateTime(order.createdAt)} - {order.email}</p>
+      {canReturn && order.returnableUntil ? (
+        <div className="orderhead__return">
+          <Link to={`/orders/${order.number}/return`} className="btn btn--secondary">
+            <span className="btn__label">Request a return</span>
+          </Link>
+          <span className="muted">Returnable until {formatDayMonth(order.returnableUntil)}</span>
+        </div>
+      ) : null}
+      <h2 className="pdp__h2">{order.shipment ? "Tracking" : "Timeline"}</h2>
+      {unshipped ? <p className="muted trk__note">Not shipped yet. We'll email you the tracking number when it leaves.</p> : null}
+      {order.shipment ? <TrackingPanel shipment={order.shipment} /> : null}
+      <Timeline steps={steps} label="Order progress" />
       <h2 className="pdp__h2">Items</h2>
       <ul className="lines">
         {order.items.map((it) => (
           <li key={it.sku} className="line line--static">
             <Link to={`/p/${it.productSlug}`} className="line__img">
-              <img src={it.image.url} alt={it.image.alt} width={72} height={90} loading="lazy" />
+              <ProductImage src={it.image?.url} alt={it.image?.alt ?? it.productName} name={it.productName} width={72} height={90} loading="lazy" />
             </Link>
             <div className="line__body">
               <p className="line__name clamp-2" title={it.productName}>
@@ -130,7 +140,35 @@ export function OrderBody({ order }: { order: Order }) {
           <dt>Total</dt>
           <dd className="tabular">{formatMoney(order.totalCents)}</dd>
         </div>
+        {order.refundedCents > 0 ? (
+          <div className="totals__refund">
+            <dt>Refunded</dt>
+            <dd className="tabular">-{formatMoney(order.refundedCents)}</dd>
+          </div>
+        ) : null}
       </dl>
+      {order.returns.length > 0 ? (
+        <>
+          <h2 className="pdp__h2">Returns</h2>
+          <ul className="rows">
+            {order.returns.map((r) => (
+              <li key={r.number}>
+                {me.data ? (
+                  <Link to={`/account/returns/${r.number}`} className="row row--link row--return">
+                    <strong className="tabular">{r.number}</strong>
+                    <span className="row__status">{RETURN_STATUS_LABEL[r.status] ?? r.status}</span>
+                  </Link>
+                ) : (
+                  <span className="row row--return">
+                    <strong className="tabular">{r.number}</strong>
+                    <span className="row__status">{RETURN_STATUS_LABEL[r.status] ?? r.status}</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       <h2 className="pdp__h2">Ships to</h2>
       <address className="address">
         {a.fullName}
@@ -151,32 +189,50 @@ export function OrderBody({ order }: { order: Order }) {
   );
 }
 
+function OrderLoadError({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  return (
+    <div className="state" role="alert">
+      <p>{error.message}</p>
+      <Button variant="secondary" onClick={onRetry}>
+        Try again
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * A signed-in customer reading their own order sits inside the account layout; a guest with an access token
+ * (`?t=`) gets the standalone page.
+ */
 export function OrderDetailPage() {
   const { number = "" } = useParams();
   const [params] = useSearchParams();
   const token = params.get("t");
   useDocumentTitle(`Order ${number}`);
+  const me = useMe();
   const q = useOrder(number, token);
-  if (q.isPending)
+  const inAccount = !token && !!me.data;
+  if (q.isPending || (!token && me.isPending))
     return (
       <div className="container page page--narrow">
         <Skeleton width="40%" height={40} />
         <Skeleton width="100%" height={200} style={{ marginTop: 24 }} />
       </div>
     );
-  if (q.isError) {
-    if (q.error instanceof ApiError && (q.error.status === 404 || q.error.status === 401)) return <NotFoundPage />;
+  if (q.isError && q.error instanceof ApiError && (q.error.status === 404 || q.error.status === 401)) return <NotFoundPage />;
+  if (inAccount)
+    return (
+      <AccountLayout>
+        <SectionHead title="Order" back={{ to: "/account/orders", label: "Orders" }} />
+        {q.isError ? <OrderLoadError error={q.error} onRetry={() => void q.refetch()} /> : <OrderBody order={q.data} />}
+      </AccountLayout>
+    );
+  if (q.isError)
     return (
       <div className="container page page--narrow">
-        <div className="state" role="alert">
-          <p>{q.error.message}</p>
-          <Button variant="secondary" onClick={() => void q.refetch()}>
-            Try again
-          </Button>
-        </div>
+        <OrderLoadError error={q.error} onRetry={() => void q.refetch()} />
       </div>
     );
-  }
   return (
     <div className="container page page--narrow">
       <h1 className="page__title">Order</h1>

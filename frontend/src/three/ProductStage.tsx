@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Image, ModelParams, VariantOptions } from "@/api/types";
 import { SweepLoader } from "@/components/primitives/SweepLoader";
@@ -32,12 +33,13 @@ function useReducedMotion(): boolean {
 export type ProductStageProps = {
   model: ModelParams;
   options: VariantOptions;
-  still: Image;
+  still: Image | null;
+  kind?: string;
   name: string;
   onFallback?: () => void;
 };
 
-export function ProductStage({ model, options, still, name, onFallback }: ProductStageProps) {
+export function ProductStage({ model, options, still, kind, name, onFallback }: ProductStageProps) {
   const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -82,7 +84,7 @@ export function ProductStage({ model, options, still, name, onFallback }: Produc
         aria-label={failed ? undefined : `${name} 3D viewer`}
         aria-describedby="stage-desc"
       >
-        <img className="stage__still" src={still.url} alt={still.alt} width={800} height={1000} />
+        <ProductImage className="stage__still" src={still?.url} alt={still?.alt ?? name} kind={kind} name={name} width={800} height={1000} />
         {!failed && mounted ? (
           <ErrorGate onError={() => setFailed(true)}>
             <Suspense fallback={null}>

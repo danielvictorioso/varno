@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/product/ProductImage";
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import type { ProductDetail } from "@/api/types";
@@ -51,7 +52,7 @@ export function HeroStage({
     <div className="herostage">
       <div className={`herostage__frame${ready ? " herostage__frame--live" : ""}`}>
         {product ? (
-          <img className="herostage__still" src={product.image.url} alt={product.image.alt} width={800} height={1000} fetchPriority="high" />
+          <ProductImage className="herostage__still" src={product.image?.url} alt={product.image?.alt ?? product.name} kind={product.kind} name={product.name} width={800} height={1000} fetchPriority="high" />
         ) : error ? (
           <div className="herostage__error state" role="alert">
             <p>The featured watch didn&rsquo;t load.</p>

@@ -13,7 +13,7 @@ public interface IAdminReviewService
     Task<AdminReviewDto> SetStatusAsync(Guid id, ReviewStatusRequest request, CancellationToken ct);
 }
 
-public sealed class AdminReviewService(StoreDbContext db) : IAdminReviewService
+public sealed class AdminReviewService(StoreDbContext db, IAuditLog audit) : IAdminReviewService
 {
     private static readonly string[] Statuses = ["published", "hidden"];
 
@@ -59,14 +59,18 @@ public sealed class AdminReviewService(StoreDbContext db) : IAdminReviewService
     public async Task<AdminReviewDto> SetStatusAsync(Guid id, ReviewStatusRequest request, CancellationToken ct)
     {
         new Validator().Require(request.Status is not null && Statuses.Contains(request.Status), "status", "must be published or hidden").ThrowIfInvalid();
-        var productId = await db.Reviews.AsNoTracking().Where(r => r.Id == id).Select(r => (Guid?)r.ProductId).FirstOrDefaultAsync(ct)
+        var found = await db.Reviews.AsNoTracking().Where(r => r.Id == id).Select(r => new { r.ProductId, r.Status }).FirstOrDefaultAsync(ct)
             ?? throw new ApiException(ProblemCodes.NotFound, "That review does not exist.");
+        var productId = found.ProductId;
+        var oldStatus = found.Status;
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await ReviewAggregates.LockProductAsync(db, productId, ct);
         var status = request.Status!;
         await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE reviews SET status = {status} WHERE id = {id}", ct);
         await ReviewAggregates.RecomputeAsync(db, productId, ct);
+        await audit.WriteAsync("review.moderate", "review", id.ToString(), $"Review set to {status} (was {oldStatus})",
+            new Dictionary<string, object?[]> { ["status"] = [oldStatus, status] }, ct);
         await tx.CommitAsync(ct);
 
         return await db.Reviews.AsNoTracking().Where(r => r.Id == id)

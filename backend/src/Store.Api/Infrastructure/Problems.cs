@@ -37,6 +37,16 @@ public static class ProblemCodes
     public const string PaymentsUnavailable = "payments_unavailable";
     public const string MethodNotAllowed = "method_not_allowed";
     public const string UnsupportedMediaType = "unsupported_media_type";
+    public const string ReauthFailed = "reauth_failed";
+    public const string TokenInvalid = "token_invalid";
+    public const string AddressLimit = "address_limit";
+    public const string WishlistLimit = "wishlist_limit";
+    public const string ReturnNotAllowed = "return_not_allowed";
+    public const string RefundExceeds = "refund_exceeds";
+    public const string RefundFailed = "refund_failed";
+    public const string LastAdmin = "last_admin";
+    public const string UnsupportedMedia = "unsupported_media";
+    public const string PayloadTooLarge = "payload_too_large";
     public const string InternalError = "internal_error";
 
     public static readonly IReadOnlyDictionary<string, (int Status, string Title)> Catalog =
@@ -66,6 +76,16 @@ public static class ProblemCodes
             [PaymentsUnavailable] = (503, "Payments are unavailable"),
             [MethodNotAllowed] = (405, "Method not allowed"),
             [UnsupportedMediaType] = (415, "Unsupported media type"),
+            [ReauthFailed] = (403, "Current password is incorrect"),
+            [TokenInvalid] = (400, "That link is invalid or expired"),
+            [AddressLimit] = (422, "Address limit reached"),
+            [WishlistLimit] = (422, "Wishlist limit reached"),
+            [ReturnNotAllowed] = (409, "A return is not allowed"),
+            [RefundExceeds] = (409, "Refund is above what is left to refund"),
+            [RefundFailed] = (502, "The payment provider refused the refund"),
+            [LastAdmin] = (409, "There must be at least one admin"),
+            [UnsupportedMedia] = (415, "Unsupported image"),
+            [PayloadTooLarge] = (413, "Upload is too large"),
             [InternalError] = (500, "Something went wrong"),
         };
 
@@ -77,6 +97,7 @@ public static class ProblemCodes
         404 => NotFound,
         405 => MethodNotAllowed,
         415 => UnsupportedMediaType,
+        413 => PayloadTooLarge,
         429 => RateLimited,
         >= 500 => InternalError,
         _ => ValidationFailed,
@@ -166,7 +187,12 @@ public sealed class ProblemMiddleware(RequestDelegate next, ILogger<ProblemMiddl
                     await ProblemFactory.WriteAsync(http, api.Code, api.Message, api.Errors, api.Status);
                     break;
                 case BadHttpRequestException bad:
-                    var code = bad.StatusCode == 415 ? ProblemCodes.UnsupportedMediaType : ProblemCodes.ValidationFailed;
+                    var code = bad.StatusCode switch
+                    {
+                        415 => ProblemCodes.UnsupportedMediaType,
+                        413 => ProblemCodes.PayloadTooLarge,
+                        _ => ProblemCodes.ValidationFailed,
+                    };
                     await ProblemFactory.WriteAsync(http, code, "The request body or parameters could not be read.",
                         [new ProblemError("body", "is missing or not valid JSON")]);
                     break;

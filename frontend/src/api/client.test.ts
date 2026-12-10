@@ -59,6 +59,7 @@ describe("friendlyMessage", () => {
   it("hides internal limits and capitalises", async () => {
     const { friendlyMessage } = await import("@/api/errors");
     expect(friendlyMessage("is required (up to 120 characters)")).toBe("This field is required.");
+    expect(friendlyMessage("must be 160 characters or fewer")).toBe("Keep this to 160 characters or fewer.");
     expect(friendlyMessage("must be at most 30 characters")).toBe("This is too long.");
     expect(friendlyMessage("must be 12-128 characters")).toBe("Must be 12-128 characters.");
   });

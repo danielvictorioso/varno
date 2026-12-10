@@ -67,3 +67,32 @@ export function segmentShares(counts: Record<string, number>, order: string[]): 
     .filter((k) => (counts[k] ?? 0) > 0)
     .map((k) => ({ key: k, count: counts[k] ?? 0, pct: ((counts[k] ?? 0) / total) * 100 }));
 }
+
+/** Axis tick values from zero to `max`: three for money, whole numbers only for counts (so a max of 3 reads 0 1 2 3, never 1.5). */
+export function tickValues(max: number, integer: boolean): number[] {
+  if (!integer) return [0, max / 2, max];
+  if (max <= 4) return Array.from({ length: max + 1 }, (_, i) => i);
+  return [0, max / 2, max].map(Math.round);
+}
+
+/** `count` evenly spread indexes into a series of `n`, always including the first and last, without repeats. */
+export function spreadIndexes(n: number, count: number): number[] {
+  if (n <= 0) return [];
+  if (n === 1 || count <= 1) return [0];
+  const c = Math.min(count, n);
+  const out = new Set<number>();
+  for (let i = 0; i < c; i++) out.add(Math.round((i / (c - 1)) * (n - 1)));
+  return [...out];
+}
+
+function trim(n: number): string {
+  return String(Math.round(n * 10) / 10);
+}
+
+/** Dollars on an axis, kept short: 120000 cents -> "$1.2k", 80000 -> "$800". */
+export function compactMoney(cents: number): string {
+  const d = cents / 100;
+  if (d >= 1_000_000) return `$${trim(d / 1_000_000)}M`;
+  if (d >= 1000) return `$${trim(d / 1000)}k`;
+  return `$${trim(d)}`;
+}

@@ -9,7 +9,8 @@ Done gate: mark a sprint `[x] DONE` only after `git log main -n 1` shows its rel
 | --- | --- | --- | --- |
 | 0 | Baseline: branches, Docker, CI, first EF Core migration, skeletons | [x] DONE | - (74871e8) |
 | 1 | Core Engine & Design System Foundation | [x] DONE | v0.5.0 (5924425) |
-| 2 | Complete Feature Set, Edge Cases & Launch | [ ] TODO | v1.0.0 |
+| 2 | Complete Feature Set, Edge Cases & Launch | [x] DONE | v1.0.0 (eac3c74) |
+| 3 | A True Store: accounts, catalog depth, customer care, staff admin | [ ] In progress | v1.1.0 |
 
 ## Sprint 1 - Core Engine & Design System Foundation (v0.5.0)
 
@@ -60,7 +61,7 @@ Scope: full schema, auth, the buy loop end to end (catalog, product page with 3D
 
 ## Sprint 2 - Complete Feature Set, Edge Cases & Launch (v1.0.0)
 
-Status: [ ] TODO
+Status: [x] DONE
 Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full motion polish; edge-case hardening; launch assets.
 
 ### User flows to verify (QA, desktop 1280px + mobile 360px)
@@ -99,5 +100,66 @@ Scope: search, filters and sort; reviews; admin dashboard; home 3D hero; full mo
 
 ### Acceptance criteria
 
-- [ ] 100% of the features in `docs/02-system-design.md` work end to end, with no regression in the Sprint 1 loop.
-- [ ] Zero open P0/P1 audit findings; P2 items logged in `docs/DECISIONS.md`.
+- [x] 100% of the features in `docs/02-system-design.md` work end to end, with no regression in the Sprint 1 loop.
+- [x] Zero open P0/P1 audit findings; P2 items logged in `docs/DECISIONS.md`.
+
+## Sprint 3 - A True Store: Accounts, Catalog Depth, Customer Care, Staff Admin (v1.1.0)
+
+Status: [ ] In progress
+Scope: the owner's review of v1.0.0 (too simple, QA data in the catalog, broken stills, wrong facets, cramped account heading, clipped rail), plus profile and settings, catalog depth, customer depth, admin depth, staff admin docs and a voiced launch film.
+Contract: docs/02-system-design.md section 6.4 and section 7.7.
+
+### Pre-plan fixes (from the owner's screenshots)
+
+- [x] `[QA]` FIX-0 Dev database cleaned of QA data (backup in `.git/studio/`), QA moved to the isolated `varno-qa` compose project (D-018)
+- [x] `[FE]` FIX-1 Designed image fallback everywhere a product still can be missing
+- [x] `[BE]` FIX-2 Facets: case size only for watches; admin rejects `caseSizeMm` on non-watches
+- [x] `[FE]` FIX-3 Account greeting: h1 scale, first name, normal case, graceful wrap
+- [x] `[FE]` FIX-4 Home rails: snap, hidden scrollbar, prev/next controls, edge fades, full last card
+
+### User flows to verify (QA, desktop 1280px + mobile 360px, isolated stack)
+
+- UF-09 Profile and settings: edit name, change email (confirm link in Mailpit), change password, sign out everywhere, address book with default, preferences, delete account.
+- UF-10 Catalog depth: collections and story pages, compare up to 3, strap and size guide, recently viewed, related and "fits this watch".
+- UF-11 Customer care: wishlist, tracking timeline, return request and its emails, cancel a return.
+- UF-12 Staff admin: sign in as staff (no refunds, team or audit), as admin (all); upload an image, build a collection, reorder featured, ship with tracking, approve and receive a return, refund (Fake), analytics ranges, audit trail, grant and revoke staff, CLI promote.
+
+### Backend tickets (`[BE]`, Wave 1)
+
+- [x] `[BE]` BE-3.1 `Sprint3` migration (every 6.4.2 table and column), `staff` role, `StaffOrAdmin` and `AdminOnly` policies, audit log writer, `users` CLI, team endpoints
+- [x] `[BE]` BE-3.2 Account: profile, preferences, email change with confirm, password change, revoke sessions, soft delete, address book; checkout uses the default address
+- [x] `[BE]` BE-3.3 Email: `mailpit` service, outbox table dispatcher with MailKit, the ten templates
+- [x] `[BE]` BE-3.5 Media: uploads with WebP re-encode, `media-data` volume, `/media` serving and nginx proxy
+- [x] `[BE]` BE-3.4 Catalog: 32-product seed with `lugWidthMm`/`widthMm`, collections (public and admin), related and compare endpoints, featured merchandising
+- [x] `[BE]` BE-3.6 Customer care: wishlist, shipments and events, returns, refunds (Fake and Stripe), order DTO additions
+- [x] `[BE]` BE-3.7 Admin data: customers list and detail, analytics, audit endpoint; seeded demo history for the customer
+
+### Frontend tickets (`[FE]`, Wave 1)
+
+- [x] `[FE]` FE-3.1 Account area redesign: layout with section nav, profile, email, password, sessions, addresses, preferences, delete account; account menu shows "Store admin" for staff and admins
+- [x] `[FE]` FE-3.2 Catalog depth: collections index and story pages, compare tray and page, strap and size guide, recently viewed rail, related and "fits" rails, home sections reworked with rails
+- [x] `[FE]` FE-3.3 Stills for every variant from the render pipeline (all 32 products), reviewed at 1280 and 360
+- [x] `[FE]` FE-3.7 Watch complications in the 3D generator (chronograph registers and pushers, GMT hand, moonphase, small seconds, date) and re-rendered stills, so every watch matches its name
+- [x] `[FE]` FE-3.4 Customer care: wishlist hearts and page, order tracking timeline, return request flow and returns list, checkout address picker
+- [x] `[FE]` FE-3.5 Admin: role-aware sidebar, image upload in the product editor, collections editor, featured order, customers, shipments and returns, refunds dialog
+- [x] `[FE]` FE-3.6 Admin: analytics dashboard (range switch, revenue, orders, AOV, top products, category mix), audit log, team page
+
+### Docs and launch (`[GTM]`)
+
+- [x] `[GTM]` GTM-3.1 `docs/ADMIN.md` and a README "Store admin" section: reaching `/admin`, seeded credentials from `.env` `SEED__*`, roles, promoting with the CLI or the Team page, a screenshot tour
+- [x] `[GTM]` GTM-3.2 Launch film script and storyboard (`marketing/launch-video/SCRIPT.md`): 3-second hook, 60-90 s, 16:9 master and 9:16 cut, music bed, captions, ElevenLabs voice
+- [ ] `[GTM]` GTM-3.3 Launch film render with real captured screens of the QA-passed build
+
+### Sprint audit (`[QA]`, Wave 2)
+
+- [x] `[QA]` QA-3.1 Gemini security, edge-case and ux audits; Playwright UF-01 to UF-12 at 1280 and 360 on the isolated stack
+- [x] `[QA]` QA-3.2 Fix every FAIL, P0 and P1; rerun the failed checks
+- [x] [QA] QA-3.2a backend fixes for Wave 2 P1-2, P1-3, P1-6 (API), P1-8 and backend P2s
+
+### Acceptance criteria
+
+- Zero QA data in the dev database after QA; every product card and line shows a still or the designed fallback.
+- Staff can reach `/admin` from the account menu and the docs explain how; staff cannot refund, manage the team or read the audit log.
+- All ten emails arrive in Mailpit and render on desktop and mobile widths.
+- The launch film is 60-90 s with a natural voiceover, captions and a 9:16 cut.
+- `v1.1.0` tag on `main` after `promote.ps1` passes every gate.

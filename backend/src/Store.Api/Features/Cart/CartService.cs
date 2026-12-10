@@ -167,7 +167,15 @@ public sealed class CartService(StoreDbContext db, IHttpContextAccessor accessor
     public async Task<CartDto> RemoveAsync(Guid lineId, CancellationToken ct = default)
     {
         var cart = await GetOrCreateAsync(ct);
-        await db.CartItems.Where(i => i.Id == lineId && i.CartId == cart.Id).ExecuteDeleteAsync(ct);
+
+        // Same per-cart lock as add and update, so a remove can never land between an update's read and its write.
+        await using (var tx = await db.Database.BeginTransactionAsync(ct))
+        {
+            await LockAsync(cart.Id, ct);
+            await db.CartItems.Where(i => i.Id == lineId && i.CartId == cart.Id).ExecuteDeleteAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+
         db.ChangeTracker.Clear();
         cart = await db.Carts.Include(c => c.Items).FirstAsync(c => c.Id == cart.Id, ct);
         return await BuildAsync(cart, ct);
@@ -270,7 +278,7 @@ public sealed class CartService(StoreDbContext db, IHttpContextAccessor accessor
 
         var lines = items.Select(i => new CartLineDto(
             i.Id, i.VariantId, i.ProductSlug, i.ProductName, i.VariantName,
-            i.Image is null ? new ImageDto(string.Empty, i.ProductName, null) : new ImageDto(i.Image.Url, i.Image.Alt, i.Image.VariantId),
+            i.Image is null ? null : new ImageDto(i.Image.Url, i.Image.Alt, i.Image.VariantId),
             i.UnitPriceCents, i.Current, i.Quantity, Math.Max(0, i.Available), i.UnitPriceCents * i.Quantity)).ToList();
         return new CartDto(cart.Id, lines, lines.Sum(l => l.Quantity), lines.Sum(l => l.LineTotalCents), FreeShippingThresholdCents);
     }
