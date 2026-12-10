@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Store.Api.Data;
+using Store.Api.Infrastructure.Email;
 using Testcontainers.PostgreSql;
 
 namespace Store.Tests;
@@ -12,6 +14,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string WebhookSecret = "whsec_test_secret";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
+
+    public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), "varno-media-" + Guid.NewGuid().ToString("N"));
 
     public string ConnectionString => _postgres.GetConnectionString();
 
@@ -37,15 +41,25 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("Seed:AdminEmail", "admin@test.local");
         builder.UseSetting("Seed:AdminPassword", "test-admin-password");
+        builder.UseSetting("Seed:StaffEmail", "staff@test.local");
+        builder.UseSetting("Seed:StaffPassword", "test-staff-password");
+        builder.UseSetting("Email:DispatcherEnabled", "false");
         builder.UseSetting("Seed:CustomerEmail", "customer@test.local");
         builder.UseSetting("Seed:CustomerPassword", "test-customer-password");
+        builder.UseSetting("Seed:DemoHistory", "false");
         builder.UseSetting("Payments:Provider", "fake");
         builder.UseSetting("Stripe:WebhookSecret", WebhookSecret);
+        builder.UseSetting("Media:Root", MediaRoot);
         builder.UseSetting("Web:Origin", "http://localhost:8088");
         builder.UseSetting("RateLimits:AuthPerMinute", "100000");
         builder.UseSetting("RateLimits:CartPerMinute", "100000");
         builder.UseSetting("Sweepers:ReservationIntervalSeconds", "100000");
         builder.UseSetting("Sweepers:IdempotencyIntervalMinutes", "100000");
+        builder.ConfigureServices(services =>
+        {
+            services.AddSingleton<FakeEmailSender>();
+            services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<FakeEmailSender>());
+        });
     }
 }
 

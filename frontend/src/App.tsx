@@ -6,6 +6,7 @@ import { Header } from "@/components/shell/Header";
 import { CartDrawer } from "@/features/cart/CartDrawer";
 import { AuthPage } from "@/routes/auth/AuthForm";
 import { CartPage } from "@/routes/cart/CartPage";
+import { CompareTray } from "@/components/catalog/CompareTray";
 import { CategoryPage } from "@/routes/category/CategoryPage";
 import { HomePage } from "@/routes/home/HomePage";
 import { NotFoundPage } from "@/routes/NotFoundPage";
@@ -13,11 +14,16 @@ import { SearchPage } from "@/routes/search/SearchPage";
 import { ProductPage } from "@/routes/product/ProductPage";
 
 // Routes after the browse loop are split out so the entry bundle (and LCP on /, /search and product pages) stays small.
-const AccountPage = lazy(() => import("@/routes/account/AccountPage").then((m) => ({ default: m.AccountPage })));
+const AccountRoutes = lazy(() => import("@/routes/account/AccountRoutes").then((m) => ({ default: m.AccountRoutes })));
 const CheckoutPage = lazy(() => import("@/routes/checkout/CheckoutPage").then((m) => ({ default: m.CheckoutPage })));
 const ConfirmationPage = lazy(() => import("@/routes/checkout/ConfirmationPage").then((m) => ({ default: m.ConfirmationPage })));
-const OrdersListPage = lazy(() => import("@/routes/orders/OrdersPages").then((m) => ({ default: m.OrdersListPage })));
+const ReturnFlowPage = lazy(() => import("@/routes/orders/ReturnFlowPage").then((m) => ({ default: m.ReturnFlowPage })));
 const OrderDetailPage = lazy(() => import("@/routes/orders/OrdersPages").then((m) => ({ default: m.OrderDetailPage })));
+
+const CollectionsPage = lazy(() => import("@/routes/collections/CollectionsPage").then((m) => ({ default: m.CollectionsPage })));
+const CollectionPage = lazy(() => import("@/routes/collections/CollectionPage").then((m) => ({ default: m.CollectionPage })));
+const ComparePage = lazy(() => import("@/routes/compare/ComparePage").then((m) => ({ default: m.ComparePage })));
+const SizingGuidePage = lazy(() => import("@/routes/guide/SizingGuidePage").then((m) => ({ default: m.SizingGuidePage })));
 
 const RenderRoute = lazy(() => import("@/three/RenderRoute").then((m) => ({ default: m.RenderRoute })));
 
@@ -59,6 +65,10 @@ export function App() {
               <Routes location={location}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/c/:slug" element={<CategoryPage />} />
+                <Route path="/collections" element={<CollectionsPage />} />
+                <Route path="/collections/:slug" element={<CollectionPage />} />
+                <Route path="/compare" element={<ComparePage />} />
+                <Route path="/guide/straps-and-sizing" element={<SizingGuidePage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/p/:slug" element={<ProductPage />} />
                 <Route path="/cart" element={<CartPage />} />
@@ -66,9 +76,9 @@ export function App() {
                 <Route path="/checkout/confirmation/:number" element={<ConfirmationPage />} />
                 <Route path="/signin" element={<AuthPage mode="signin" />} />
                 <Route path="/register" element={<AuthPage mode="register" />} />
-                <Route path="/account" element={<AccountPage />} />
-                <Route path="/account/orders" element={<OrdersListPage />} />
+                <Route path="/account/*" element={<AccountRoutes />} />
                 <Route path="/orders/:number" element={<OrderDetailPage />} />
+                <Route path="/orders/:number/return" element={<ReturnFlowPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
@@ -76,6 +86,7 @@ export function App() {
         </AnimatePresence>
       </main>
       <Footer />
+      <CompareTray />
       <CartDrawer />
     </div>
   );

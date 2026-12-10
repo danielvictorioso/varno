@@ -172,19 +172,78 @@
   font-weight: 500;
   text-underline-offset: 3px;
 }
-.collection__row {
+.collection__side {
   display: flex;
-  gap: var(--gutter);
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Rail: scroll-snap track whose first and last cards sit on the page gutter */
+.rail {
+  --rail-gap: var(--space-4);
+  --rail-n: 1.2;
+  --rail-gaps: 1;
+  container-type: inline-size;
   margin: var(--space-5) calc(-1 * var(--gutter)) 0;
+}
+@media (min-width: 640px) {
+  .rail {
+    --rail-n: 2.3;
+    --rail-gaps: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .rail {
+    --rail-n: 4;
+    --rail-gaps: 3;
+  }
+}
+.rail__track {
+  display: flex;
+  gap: var(--rail-gap);
+  margin: 0;
   padding: 0 var(--gutter) var(--space-3);
   list-style: none;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
 }
-.collection__row > .card {
-  flex: 0 0 min(68vw, 272px);
+.rail__track::-webkit-scrollbar {
+  display: none;
+}
+.rail__track > .card {
+  flex: 0 0 calc((100cqw - 2 * var(--gutter) - var(--rail-gaps) * var(--rail-gap)) / var(--rail-n));
   scroll-snap-align: start;
+}
+.rail[data-fade="end"] .rail__track {
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+.rail[data-fade="start"] .rail__track {
+  mask-image: linear-gradient(to right, transparent, #000 48px);
+}
+.rail[data-fade="both"] .rail__track {
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+.rail__controls {
+  display: none;
+  gap: var(--space-2);
+}
+@media (min-width: 768px) {
+  .rail__controls:not([hidden]) {
+    display: flex;
+  }
+}
+.rail__btn.btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.rail__btn .btn__label {
+  display: inline-flex;
 }
 
 /* Listing: search and category pages */
@@ -615,21 +674,6 @@
   min-height: 56px;
   padding: 0 var(--space-6);
 }
-.header__admin {
-  display: none;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  font-size: var(--text-small);
-  font-weight: 500;
-  text-underline-offset: 3px;
-}
-@media (min-width: 768px) {
-  .header__admin {
-    display: inline-flex;
-  }
-}
-
 /* Product page: description and reviews */
 .pdp__rating {
   display: inline-flex;

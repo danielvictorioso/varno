@@ -133,7 +133,7 @@ public sealed class ProductSearch(StoreDbContext db)
                 EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.is_active AND v.stock_on_hand - v.stock_reserved > 0) AS in_stock,
                 p.specs->>'material' AS material_raw,
                 lower(p.specs->>'material') AS material,
-                CASE WHEN p.specs->>'caseSizeMm' ~ '^[0-9]+$' THEN (p.specs->>'caseSizeMm')::int END AS case_size,
+                CASE WHEN p.kind = 'watch' AND p.specs->>'caseSizeMm' ~ '^[0-9]+$' THEN (p.specs->>'caseSizeMm')::int END AS case_size,
                 {rankExpr} AS text_rank
               FROM products p WHERE {where}
             ), f AS (
@@ -182,7 +182,7 @@ public sealed class ProductSearch(StoreDbContext db)
 
         var items = rows.Take(take).Select(r => new ProductCardDto(
             r.Id, r.Slug, r.Name, r.Tagline, r.Kind, r.Category, r.FromPriceCents, r.CompareAtCents,
-            r.Image ?? new ImageDto(string.Empty, r.Name, null), r.RatingAvg, r.RatingCount, r.InStock)).ToList();
+            r.Image, r.RatingAvg, r.RatingCount, r.InStock)).ToList();
 
         string? next = null;
         if (rows.Count > take)

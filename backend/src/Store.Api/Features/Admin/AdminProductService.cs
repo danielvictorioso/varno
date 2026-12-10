@@ -24,7 +24,7 @@ public interface IAdminProductService
     Task<AdminVariantDto> SetStockAsync(Guid variantId, StockRequest request, CancellationToken ct);
 }
 
-public sealed partial class AdminProductService(StoreDbContext db) : IAdminProductService
+public sealed partial class AdminProductService(StoreDbContext db, IAuditLog audit) : IAdminProductService
 {
     private const int JsonLimitBytes = 8 * 1024;
     private static readonly string[] Kinds = ["watch", "strap", "case", "leather"];
@@ -69,7 +69,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         var rows = await query.OrderByDescending(p => p.UpdatedAt).ThenBy(p => p.Id).Take(take + 1)
             .Select(p => new
             {
-                p.Id, p.Slug, p.Name, p.Tagline, p.Kind, p.Status, p.RatingAvg, p.RatingCount, p.UpdatedAt,
+                p.Id, p.Slug, p.Name, p.Tagline, p.Kind, p.Status, p.FeaturedRank, p.RatingAvg, p.RatingCount, p.UpdatedAt,
                 CategoryId = p.Category.Id, CategorySlug = p.Category.Slug, CategoryName = p.Category.Name,
                 FromPrice = p.Variants.Where(v => v.IsActive).Min(v => (int?)v.PriceCents),
                 CompareAt = p.Variants.Where(v => v.IsActive).OrderBy(v => v.PriceCents).ThenBy(v => v.Position).Select(v => v.CompareAtCents).FirstOrDefault(),
@@ -82,8 +82,8 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         var items = rows.Take(take).Select(r => new AdminProductCardDto(
             r.Id, r.Slug, r.Name, r.Tagline, r.Kind, new CategoryDto(r.CategoryId, r.CategorySlug, r.CategoryName),
             r.FromPrice ?? 0, r.CompareAt,
-            r.Image is null ? new ImageDto(string.Empty, r.Name, null) : new ImageDto(r.Image.Url, r.Image.Alt, r.Image.VariantId),
-            r.RatingAvg, r.RatingCount, r.InStock, r.Status, r.VariantCount, r.StockTotal)).ToList();
+            r.Image is null ? null : new ImageDto(r.Image.Url, r.Image.Alt, r.Image.VariantId),
+            r.RatingAvg, r.RatingCount, r.InStock, r.Status, r.VariantCount, r.StockTotal, r.FeaturedRank)).ToList();
         string? next = null;
         if (rows.Count > take)
         {
@@ -123,7 +123,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         return new AdminProductDetailDto(
             p.Id, p.Slug, p.Name, p.Tagline, p.Kind, new CategoryDto(p.Category.Id, p.Category.Slug, p.Category.Name),
             cheapest?.PriceCents ?? 0, cheapest?.CompareAtCents,
-            images.Count > 0 ? new ImageDto(images[0].Url, images[0].Alt, images[0].VariantId) : new ImageDto(string.Empty, p.Name, null),
+            images.Count > 0 ? new ImageDto(images[0].Url, images[0].Alt, images[0].VariantId) : null,
             p.RatingAvg, p.RatingCount, active.Any(v => v.StockOnHand - v.StockReserved > 0),
             p.Description, JsonDocs.Parse(p.Specs), JsonDocs.Parse(p.Model), variants, images, p.Status, p.FeaturedRank);
     }
@@ -143,8 +143,12 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
 
         ReplaceImages(product, request, variantsBySku);
         await CheckDuplicatesAsync(request, null, ct);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
         db.Products.Add(product);
         await SaveAsync(request, ct);
+        await audit.WriteAsync("product.create", "product", product.Id.ToString(), $"Created product {product.Name} ({product.Slug}) with {product.Variants.Count} variant(s)",
+            AuditDiff.Between(new Dictionary<string, object?>(), Snapshot(product)), ct);
+        await tx.CommitAsync(ct);
         return await GetAsync(product.Id, ct);
     }
 
@@ -181,6 +185,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
 
         var product = await db.Products.Include(p => p.Variants).Include(p => p.Images).FirstAsync(p => p.Id == id, ct);
         await CheckDuplicatesAsync(request, id, ct);
+        var before = Snapshot(product);
         Apply(product, request);
 
         var bySku = product.Variants.ToDictionary(v => v.Sku, StringComparer.Ordinal);
@@ -232,6 +237,8 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         try
         {
             await SaveAsync(request, ct);
+            await audit.WriteAsync("product.update", "product", id.ToString(), $"Updated product {product.Name} ({product.Slug})",
+                AuditDiff.Between(before, Snapshot(product)), ct);
             await tx.CommitAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
@@ -248,6 +255,7 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         new Validator().Require(request.StockOnHand is >= 0, "stockOnHand", "must be zero or more").ThrowIfInvalid();
         var n = request.StockOnHand!.Value;
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var old = await db.ProductVariants.AsNoTracking().Where(x => x.Id == variantId).Select(x => new { x.Sku, x.StockOnHand }).FirstOrDefaultAsync(ct);
         var rows = await db.Database.ExecuteSqlInterpolatedAsync(
             $"UPDATE product_variants SET stock_on_hand = {n} WHERE id = {variantId} AND stock_reserved <= {n}", ct);
         if (rows == 0)
@@ -261,6 +269,8 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         // Bumps the product row so an editor holding an older ETag gets concurrent_edit instead of overwriting this stock.
         await db.Database.ExecuteSqlInterpolatedAsync(
             $"UPDATE products SET updated_at = now() WHERE id = (SELECT product_id FROM product_variants WHERE id = {variantId})", ct);
+        await audit.WriteAsync("stock.set", "variant", variantId.ToString(), $"Set stock of {old!.Sku} to {n} (was {old.StockOnHand})",
+            new Dictionary<string, object?[]> { ["stockOnHand"] = [old.StockOnHand, n] }, ct);
         await tx.CommitAsync(ct);
         var v = await db.ProductVariants.AsNoTracking().FirstAsync(x => x.Id == variantId, ct);
         return new AdminVariantDto(
@@ -279,6 +289,32 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
         Position = r.Position ?? 0,
         IsActive = r.IsActive ?? true,
     };
+
+    private static Dictionary<string, object?> Snapshot(Product p)
+    {
+        var s = new Dictionary<string, object?>
+        {
+            ["slug"] = p.Slug,
+            ["name"] = p.Name,
+            ["tagline"] = p.Tagline,
+            ["description"] = p.Description,
+            ["categoryId"] = p.CategoryId.ToString(),
+            ["kind"] = p.Kind,
+            ["status"] = p.Status,
+            ["featuredRank"] = p.FeaturedRank,
+            ["images"] = p.Images.Count,
+        };
+        foreach (var v in p.Variants)
+        {
+            s[$"variant {v.Sku}.name"] = v.Name;
+            s[$"variant {v.Sku}.priceCents"] = v.PriceCents;
+            s[$"variant {v.Sku}.compareAtCents"] = v.CompareAtCents;
+            s[$"variant {v.Sku}.stockOnHand"] = v.StockOnHand;
+            s[$"variant {v.Sku}.isActive"] = v.IsActive;
+        }
+
+        return s;
+    }
 
     private static void Apply(Product p, AdminProductRequest r)
     {
@@ -376,6 +412,10 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
 
         CheckJsonObject(v, r.Specs, "specs");
         CheckJsonObject(v, r.Model, "model");
+        if (r.Specs is { ValueKind: JsonValueKind.Object } specs && specs.TryGetProperty("caseSizeMm", out _))
+        {
+            v.Require(r.Kind == "watch", "specs.caseSizeMm", "is only allowed on watches");
+        }
         if (r.Model is { ValueKind: JsonValueKind.Object } model && r.Kind is not null)
         {
             var type = model.TryGetProperty("type", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
@@ -396,7 +436,8 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
 
             var p = $"variants[{i}]";
             var sku = x.Sku?.Trim();
-            v.Require(sku is { Length: >= 1 and <= 40 }, $"{p}.sku", "is required (up to 40 characters)")
+            v.Require(!string.IsNullOrEmpty(sku), $"{p}.sku", "is required")
+                .Require(sku is null or { Length: <= 40 }, $"{p}.sku", "must be 40 characters or fewer")
                 .Require(sku is null || seen.Add(sku), $"{p}.sku", "appears twice in this request")
                 .Text(x.Name, $"{p}.name", 1, 120)
                 .Require(x.PriceCents is > 0, $"{p}.priceCents", "must be greater than zero")
@@ -420,8 +461,8 @@ public sealed partial class AdminProductService(StoreDbContext db) : IAdminProdu
             }
 
             var url = images[i].Url?.Trim();
-            v.Require(url is { Length: > 0 and <= 400 } && (url.StartsWith("/renders/", StringComparison.Ordinal) || url.StartsWith("https://", StringComparison.Ordinal)),
-                    $"images[{i}].url", "must start with /renders/ or https:// (up to 400 characters)")
+            v.Require(url is { Length: > 0 and <= 400 } && (url.StartsWith("/renders/", StringComparison.Ordinal) || url.StartsWith("/media/", StringComparison.Ordinal) || url.StartsWith("https://", StringComparison.Ordinal)),
+                    $"images[{i}].url", "must start with /renders/, /media/ or https:// (up to 400 characters)")
                 .Require((images[i].Alt?.Length ?? 0) <= 200, $"images[{i}].alt", "must be at most 200 characters")
                 .Require(images[i].VariantSku is null or "" || seen.Contains(images[i].VariantSku!.Trim()), $"images[{i}].variantSku", "must match a variant sku in this request");
         }

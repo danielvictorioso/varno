@@ -1,31 +1,48 @@
 <template>
   <style>
 @font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-style:normal;}
-
-#root{position:absolute;inset:0;background:#1A1F27;font-family:'Archivo',sans-serif;overflow:hidden}
-#wrap{position:absolute;inset:0}
-.frame{position:absolute;top:36px;height:880px;border-radius:14px;overflow:hidden;background:#F2F3F1;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cap{position:absolute;left:96px;right:96px;top:949px;height:72px;display:flex;align-items:center;justify-content:center;color:#F2F3F1;font-size:60px;line-height:72px;font-weight:600;letter-spacing:-0.012em;white-space:nowrap}
-.track{position:absolute;top:928px;height:4px;background:rgba(242,243,241,.14);border-radius:2px;overflow:hidden}
-.track i{position:absolute;inset:0;background:#E4571E;transform-origin:0 50%;transform:scaleX(0)}
-
-  </style>
+#root{position:absolute;inset:0;background:#1A1F27;font-family:'Archivo',sans-serif;overflow:hidden;color:#F2F3F1}
+.persp{position:absolute;inset:0;perspective:1800px}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(228,87,30,.20),rgba(228,87,30,0))}
+.ghost{position:absolute;opacity:.42;border-radius:8px;overflow:hidden}
+.ghost img{display:block;width:100%;height:100%;object-fit:cover}
+.panel{position:absolute;border-radius:8px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.4);background:#F2F3F1;transform-origin:50% 50%}
+.crop{position:absolute;inset:0;overflow:hidden;border-radius:8px}
+.zoom{position:absolute;left:0;top:0}
+.zoom video,.zoom img{position:absolute;display:block}
+.phone{border-radius:46px;background:#10141A;border:7px solid #3A4352;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.phone .crop{border-radius:38px}
+.title{position:absolute;font-weight:300;line-height:1.06;letter-spacing:-0.015em;color:#F2F3F1}
+.title .w{display:inline-block;white-space:pre}
+.title .b{font-weight:600}
+.cap{position:absolute;left:0;right:0;bottom:108px;display:flex;justify-content:center;pointer-events:none}
+.cap span{display:block;font-size:32px;line-height:1.28;font-weight:600;text-align:center;white-space:pre;color:#F2F3F1;background:rgba(26,31,39,.6);padding:10px 24px;border-radius:6px}
+</style>
   <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
-    <div id="wrap">
-      <div class="frame" style="left:178px;width:1564px">
-        <video id="s01-v" class="clip" data-start="0" data-duration="4" src="assets/captures/b01.mp4" muted playsinline></video>
+    <div class="persp">
+      <div class="glow" style="left:760px;top:60px;width:1100px;height:1000px"></div>
+      
+      <div class="panel " id="s01-panel" style="left:900px;top:200px;width:720px;height:640px">
+        <div class="crop" style="inset:0px"><div class="zoom" id="s01-zoom" style="width:720px;height:640px">
+        <video id="s01-v0" class="clip" data-start="0" data-duration="3" data-media-start="0" src="assets/captures/c01.mp4" muted playsinline style="left:-1332px;top:-360px;width:2304px;height:1296px"></video>
+        </div></div>
       </div>
-      <div class="track" style="left:178px;width:1564px"><i id="s01-bar"></i></div>
-      <div id="s01-cap" class="cap">Flat photos hide the watch.</div>
     </div>
+    <div class="title" id="s01-title" style="left:192px;top:330px;width:640px;font-size:92px;font-size:72px"><span class="w " id="s01-w0">You </span><span class="w " id="s01-w1">can't </span><span class="w " id="s01-w2">turn </span><span class="w " id="s01-w3">a </span><span class="w b" id="s01-w4">photo.</span></div>
+    <div class="cap clip" id="s01-c0" data-start="0.3" data-duration="2.68"><span id="s01-c0t">You can't turn a photo over in your hand.</span></div>
+
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    
-    tl.fromTo("#s01-cap",{opacity:0,y:24},{opacity:1,y:0,duration:0.18,ease:"power3.out"},0.5);
-    
-    tl.fromTo("#s01-bar",{scaleX:0},{scaleX:1,duration:3.9,ease:"none"},0.05);
+tl.fromTo("#s01-panel",{opacity:1,rotationY:12,rotationX:5,y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);
+tl.fromTo("#s01-zoom",{scale:1,transformOrigin:"50% 50%"},{scale:1.06,duration:3,ease:"none"},0);
+tl.fromTo("#s01-w0",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.25);
+tl.fromTo("#s01-w1",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.383);
+tl.fromTo("#s01-w2",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.517);
+tl.fromTo("#s01-w3",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.65);
+tl.fromTo("#s01-w4",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.783);
+tl.to("#s01-title",{opacity:0,duration:0.267,ease:"power2.in"},2.683);
+tl.fromTo("#s01-c0t",{opacity:0},{opacity:1,duration:0.13,ease:"power1.out"},0.3);
     window.__timelines["s01"] = tl;
   </script>
 </template>

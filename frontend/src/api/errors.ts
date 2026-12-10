@@ -33,9 +33,16 @@ export class ApiError extends Error {
 /** Rewrites terse server wording into plain sentences without leaking internal limits. */
 export function friendlyMessage(raw: string): string {
   if (/^is required/i.test(raw)) return "This field is required.";
+  const fewer = /^must be (\d+) characters or fewer/i.exec(raw);
+  if (fewer) return `Keep this to ${fewer[1]} characters or fewer.`;
   if (/^must be at most \d+ characters/i.test(raw)) return "This is too long.";
   const s = raw.charAt(0).toUpperCase() + raw.slice(1);
   return /[.!?]$/.test(s) ? s : `${s}.`;
+}
+
+/** User-facing text for any failure: the ProblemDetail detail or title, never a raw `Error.message`. */
+export function describeError(e: unknown, fallback = "Something went wrong. Try again."): string {
+  return e instanceof ApiError ? (e.detail ?? e.title) : fallback;
 }
 
 export function isApiError(e: unknown): e is ApiError {

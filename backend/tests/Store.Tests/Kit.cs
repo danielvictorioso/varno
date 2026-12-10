@@ -76,6 +76,18 @@ public sealed class Client
         return new Reply(response.StatusCode, json, response);
     }
 
+    public async Task<Reply> PostFile(string url, string fileName, byte[] content, string contentType = "application/octet-stream")
+    {
+        using var form = new MultipartFormDataContent();
+        var part = new ByteArrayContent(content);
+        part.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        form.Add(part, "file", fileName);
+        var response = await _http.PostAsync(url, form);
+        var text = await response.Content.ReadAsStringAsync();
+        var json = string.IsNullOrWhiteSpace(text) ? default : JsonDocument.Parse(text).RootElement.Clone();
+        return new Reply(response.StatusCode, json, response);
+    }
+
     public Task<Reply> Get(string url) => Send(HttpMethod.Get, url);
 
     public Task<Reply> Put(string url, object body, Dictionary<string, string>? headers = null) => Send(HttpMethod.Put, url, body, null, headers);

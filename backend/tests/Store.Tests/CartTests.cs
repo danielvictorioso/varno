@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Store.Tests;
 
@@ -148,6 +149,58 @@ public sealed class CartTests(ApiFactory f)
         var reply = await client.Delete($"/api/v1/cart/items/{lineId}");
         reply.AssertStatus(HttpStatusCode.OK);
         Assert.Equal(0, reply["itemCount"].GetInt32());
+    }
+
+    [Fact]
+    public async Task A_quantity_change_racing_a_remove_is_404_never_500()
+    {
+        // Deterministic race: a test transaction holds the line's row lock, so the DELETE queues on it first,
+        // then the PATCH reads the line and queues its UPDATE behind the DELETE. Without the cart lock on remove,
+        // the UPDATE then finds the row gone and EF throws DbUpdateConcurrencyException (a 500).
+        var client = new Client(f);
+        var v = await f.NewVariant(20);
+        var lineId = (await client.AddToCart(v, 1))["lines"][0].GetProperty("id").GetGuid();
+        var url = $"/api/v1/cart/items/{lineId}";
+
+        await using var holder = new NpgsqlConnection(f.ConnectionString);
+        await holder.OpenAsync();
+        await using var tx = await holder.BeginTransactionAsync();
+        await using (var hold = new NpgsqlCommand("SELECT 1 FROM cart_items WHERE id = @id FOR UPDATE", holder, tx))
+        {
+            hold.Parameters.AddWithValue("id", lineId);
+            await hold.ExecuteNonQueryAsync();
+        }
+
+        var delete = client.Delete(url);
+        await WaitForLockWaiters(f.ConnectionString, 1);
+        var patch = client.Patch(url, new { quantity = 2 });
+        await WaitForLockWaiters(f.ConnectionString, 2);
+        await tx.CommitAsync();
+
+        (await delete).AssertStatus(HttpStatusCode.OK);
+        (await patch).AssertProblem(HttpStatusCode.NotFound, "not_found");
+        Assert.Equal(0, await f.Db(db => db.CartItems.CountAsync(i => i.Id == lineId)));
+    }
+
+    private static async Task WaitForLockWaiters(string connectionString, int count)
+    {
+        // Its own connection: inside a transaction pg_stat_activity is a frozen snapshot.
+        await using var probe = new NpgsqlConnection(connectionString);
+        await probe.OpenAsync();
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < deadline)
+        {
+            await using var cmd = new NpgsqlCommand(
+                "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()", probe);
+            if ((long)(await cmd.ExecuteScalarAsync())! >= count)
+            {
+                return;
+            }
+
+            await Task.Delay(20);
+        }
+
+        throw new TimeoutException($"expected {count} request(s) waiting on a lock");
     }
 
     [Fact]

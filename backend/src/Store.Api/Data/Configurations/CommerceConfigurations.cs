@@ -42,7 +42,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         b.ToTable("orders", t =>
         {
             t.HasCheckConstraint("ck_orders_status",
-                "status in ('pending_payment','paid','fulfilled','shipped','delivered','cancelled','expired')");
+                "status in ('pending_payment','paid','fulfilled','shipped','delivered','cancelled','expired','refunded')");
+            t.HasCheckConstraint("ck_orders_refunded", "refunded_cents >= 0 and refunded_cents <= total_cents");
             t.HasCheckConstraint("ck_orders_shipping_method", "shipping_method in ('standard','express')");
         });
         b.HasKey(o => o.Id);
@@ -53,6 +54,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         b.Property(o => o.Status).HasMaxLength(20).HasDefaultValue(OrderStatus.PendingPayment).IsRequired();
         b.Property(o => o.ShippingMethod).HasMaxLength(10).IsRequired();
         b.Property(o => o.ShippingAddress).HasColumnType("jsonb").IsRequired();
+        b.Property(o => o.RefundedCents).HasDefaultValue(0);
         b.Property(o => o.Currency).HasColumnType("char(3)").HasDefaultValue("USD").IsRequired();
         b.Property(o => o.PaymentProvider).HasMaxLength(10).IsRequired();
         b.Property(o => o.PaymentIntentId).HasMaxLength(80);

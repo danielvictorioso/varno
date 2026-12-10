@@ -27,6 +27,9 @@
 - Default: 2 full-spec vertical sprints - Sprint 1 `v0.5.0` (core engine and design system, live on `main`), Sprint 2 `v1.0.0` (100% of the spec, polish, edge cases, launch assets).
   Approved features are rescheduled, never dropped.
 - Each sprint: Wave 1 build (backend, then frontend, plus launch copy in the final sprint); Wave 2 `studio-qa` (Gemini audits + Playwright at 1280px and 360px); fix every FAIL, P0 and P1; then `studio-release` releases without pausing for approval.
+- QA never touches the dev stack or its database.
+  Every `studio-qa-runner` brief starts an isolated compose project with `pwsh -NoProfile -File scripts/qa-stack.ps1 up` (project `varno-qa`, its own volume, web http://localhost:18088, api http://localhost:18080) and ends with `scripts/qa-stack.ps1 down`, which removes that volume.
+  Playwright runs with `E2E_BASE_URL=http://localhost:18088`; QA-created users, products and orders must never reach the dev volume `varno_db-data`.
 - A sprint is `[x] DONE` only when `git log main -n 1` shows its release merge and its tag exists.
 - Updating `docs/SPRINT_TRACKER.md` syncs the Notion board through the `PostToolUse` hook; every Sprint Receipt includes the URL from `.claude/.notion-tracker.json`.
 

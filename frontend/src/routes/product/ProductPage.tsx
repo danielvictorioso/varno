@@ -1,9 +1,16 @@
+import { ProductImage } from "@/components/product/ProductImage";
+import { WishlistHeart } from "@/components/product/WishlistHeart";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import { useProduct, useProducts } from "@/api/hooks";
+import { useProduct, useProducts, useRelated } from "@/api/hooks";
 import { ApiError } from "@/api/errors";
 import type { ProductDetail, Variant } from "@/api/types";
+import { CompareToggle } from "@/components/catalog/CompareToggle";
+import { ProductRail } from "@/components/catalog/ProductRail";
+import { RecentlyViewedRail } from "@/components/catalog/RecentlyViewedRail";
+import { recentlyViewed } from "@/features/catalog/recentlyViewed";
+import { specLabelValue } from "@/lib/catalogSpecs";
 import { ProductCardView, ProductGrid } from "@/components/product/ProductCard";
 import { Button } from "@/components/primitives/Button";
 import { Select } from "@/components/primitives/Field";
@@ -18,7 +25,7 @@ import { useCartActions } from "@/features/cart/useCart";
 import { formatMoney, optionLabel } from "@/lib/format";
 import { optionColor } from "@/lib/colors";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
-import { formatSpecValue, humanizeSpec, optionGroups, pickVariant } from "@/routes/product/variants";
+import { optionGroups, pickVariant } from "@/routes/product/variants";
 import { ProductStage } from "@/three/ProductStage";
 
 function Price({ v }: { v: Variant }) {
@@ -51,7 +58,7 @@ function AddButton({ variant, product, onTick }: { variant: Variant; product: Pr
       {
         onSuccess: () => {
           setTick(true);
-          flyToCart(img.url, rect);
+          if (img) flyToCart(img.url, rect);
           onTick?.();
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           window.setTimeout(openDrawer, reduce ? 0 : 640);
@@ -87,6 +94,18 @@ function StockLabel({ v }: { v: Variant }) {
   if (v.available <= 0) return <p className="pdp__stock pdp__stock--out">Sold out in this configuration.</p>;
   if (v.available <= 3) return <p className="pdp__stock pdp__stock--low">Only {v.available} left.</p>;
   return <p className="pdp__stock">In stock</p>;
+}
+
+function ProductRails({ product }: { product: ProductDetail }) {
+  const related = useRelated(product.slug);
+  const isWatch = product.kind === "watch";
+  return (
+    <div className="pdp__rails">
+      {related.data?.fits.length ? <ProductRail title={isWatch ? "Fits this watch" : "Fits these watches"} products={related.data.fits} /> : null}
+      {related.isPending ? <ProductRail title="More like this" products={undefined} /> : related.data?.sameCategory.length ? <ProductRail title="More like this" products={related.data.sameCategory} /> : null}
+      <RecentlyViewedRail excludeSlug={product.slug} />
+    </div>
+  );
 }
 
 function Loaded({ product }: { product: ProductDetail }) {
@@ -125,6 +144,10 @@ function Loaded({ product }: { product: ProductDetail }) {
     };
   }, [barVisible]);
 
+  useEffect(() => {
+    recentlyViewed.record(product);
+  }, [product]);
+
   const options = variant.options as Record<string, string | undefined>;
   return (
     <div className="container pdp">
@@ -136,14 +159,14 @@ function Loaded({ product }: { product: ProductDetail }) {
       <div className="pdp__grid">
         <div className="pdp__stage">
           <motion.div layoutId={`media-${product.slug}`} className="pdp__stagewrap" transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
-            <ProductStage model={product.model} options={variant.options} still={still} name={product.name} onFallback={onFallback} />
+            <ProductStage model={product.model} options={variant.options} still={still} kind={product.kind} name={product.name} onFallback={onFallback} />
           </motion.div>
           {product.images.length > 1 ? (
             <ul className="thumbs" aria-label="Variant images">
               {product.images.map((img) => (
                 <li key={img.url}>
                   <button type="button" className={`thumb${img.variantId === variant.id ? " thumb--on" : ""}`} aria-label={`Show ${img.alt}`} aria-pressed={img.variantId === variant.id} onClick={() => img.variantId && setVariantId(img.variantId)}>
-                    <img src={img.url} alt="" width={64} height={80} loading="lazy" />
+                    <ProductImage src={img.url} alt="" kind={product.kind} width={64} height={80} loading="lazy" />
                   </button>
                 </li>
               ))}
@@ -210,17 +233,22 @@ function Loaded({ product }: { product: ProductDetail }) {
           </div>
           <div ref={mainBtn} className="pdp__cta">
             <AddButton variant={variant} product={product} />
+            <WishlistHeart productId={product.id} name={product.name} className="pdp__heart" />
           </div>
           <StockLabel v={variant} />
+          <CompareToggle product={product} className="pdp__compare" />
           <p className="pdp__ship">Free standard shipping over $250. Ships within two business days.</p>
           <h2 className="pdp__h2">Specifications</h2>
           <dl className="specs">
-            {Object.entries(product.specs).map(([k, v]) => (
-              <div key={k} className="specs__row">
-                <dt>{humanizeSpec(k)}</dt>
-                <dd className="tabular">{formatSpecValue(v)}</dd>
-              </div>
-            ))}
+            {Object.entries(product.specs).map(([k, v]) => {
+              const row = specLabelValue(k, v);
+              return (
+                <div key={k} className="specs__row">
+                  <dt>{row.label}</dt>
+                  <dd className="tabular">{row.value}</dd>
+                </div>
+              );
+            })}
             <div className="specs__row">
               <dt>SKU</dt>
               <dd className="tabular">{variant.sku}</dd>
@@ -237,6 +265,7 @@ function Loaded({ product }: { product: ProductDetail }) {
         </section>
         <Reviews slug={product.slug} />
       </div>
+      <ProductRails product={product} />
       <div ref={bar} className={`stickybar${barVisible ? " stickybar--on" : ""}`} aria-hidden={!barVisible}>
         <div className="stickybar__text">
           <span className="clamp-1">{product.name}</span>

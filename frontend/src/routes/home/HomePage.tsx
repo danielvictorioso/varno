@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { useProduct, useProducts } from "@/api/hooks";
+import { RecentlyViewedRail } from "@/components/catalog/RecentlyViewedRail";
+import { CollectionsSection, NewInRail } from "@/components/home/CollectionsSection";
 import { Collections } from "@/components/home/Collections";
 import { HeroStage } from "@/components/home/HeroStage";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
@@ -32,7 +34,12 @@ export function HomePage() {
           />
         </div>
       </section>
+      <CollectionsSection />
+      <NewInRail />
       <Collections />
+      <div className="container home-recent">
+        <RecentlyViewedRail />
+      </div>
     </>
   );
 }

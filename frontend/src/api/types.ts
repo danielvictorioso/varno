@@ -1,5 +1,6 @@
 export type Money = number;
-export type User = { id: string; email: string; displayName: string; roles: ("customer" | "admin")[] };
+export type Role = "customer" | "staff" | "admin";
+export type User = { id: string; email: string; displayName: string; roles: Role[] };
 export type Category = { id: string; slug: string; name: string };
 export type VariantOptions = { finish?: string; dial?: string; strap?: string; color?: string; size?: string };
 export type Variant = {
@@ -23,7 +24,7 @@ export type ProductCard = {
   category: Category;
   fromPriceCents: Money;
   compareAtCents: Money | null;
-  image: Image;
+  image: Image | null;
   ratingAvg: number;
   ratingCount: number;
   inStock: boolean;
@@ -41,7 +42,7 @@ export type CartLine = {
   productSlug: string;
   productName: string;
   variantName: string;
-  image: Image;
+  image: Image | null;
   unitPriceCents: Money;
   currentPriceCents: Money;
   quantity: number;
@@ -59,14 +60,21 @@ export type ShippingAddress = {
   country: string;
   phone?: string;
 };
+export type Address = ShippingAddress & { id: string; label: string | null; isDefaultShipping: boolean };
+export type AddressInput = ShippingAddress & { label?: string; isDefaultShipping?: boolean };
+export type Preferences = { newsletter: boolean; newArrivals: boolean; reviewReminders: boolean };
+export type Profile = User & { createdAt: string; preferences: Preferences; pendingEmail: string | null };
 export type ShippingMethod = "standard" | "express";
 export type OrderStatus = "pending_payment" | "paid" | "fulfilled" | "shipped" | "delivered" | "cancelled" | "expired";
 export type OrderItem = {
+  id: string;
+  /** How many of this line can still be returned. */
+  returnableQuantity: number;
   productSlug: string;
   productName: string;
   variantName: string;
   sku: string;
-  image: Image;
+  image: Image | null;
   unitPriceCents: Money;
   quantity: number;
   lineTotalCents: Money;
@@ -84,6 +92,11 @@ export type Order = OrderSummary & {
   events: OrderEvent[];
   reservationExpiresAt: string | null;
   paidAt: string | null;
+  refundedCents: Money;
+  shipment: Shipment | null;
+  returns: { number: string; status: ReturnStatus }[];
+  /** ISO time the return window closes; null when the order cannot be returned. */
+  returnableUntil: string | null;
 };
 export type Page<T> = { items: T[]; nextCursor: string | null; total?: number };
 export type CheckoutResponse = {
@@ -134,3 +147,28 @@ export type ReviewSummary = { avg: number; count: number; distribution: Record<"
 export type ReviewReason = "not_signed_in" | "not_verified_buyer" | "review_exists" | null;
 export type ReviewsPage = Page<Review> & { summary: ReviewSummary; viewer: { canReview: boolean; reason: ReviewReason } };
 export type NewReview = { rating: ReviewRating; title: string; body: string };
+
+export type CollectionCard = { slug: string; title: string; dek: string; heroImage: Image | null; productCount: number };
+export type Collection = CollectionCard & { story: string[]; products: ProductCard[] };
+export type RelatedProducts = { sameCategory: ProductCard[]; fits: ProductCard[] };
+
+export type ShipmentEventStatus = "label_created" | "in_transit" | "out_for_delivery" | "delivered" | "exception";
+export type ShipmentEvent = { status: ShipmentEventStatus; location: string | null; note: string | null; occurredAt: string };
+export type Carrier = "ups" | "fedex" | "usps" | "dhl";
+export type Shipment = { carrier: Carrier; trackingNumber: string; trackingUrl: string; estimatedDelivery: string | null; events: ShipmentEvent[] };
+export type ReturnStatus = "requested" | "approved" | "rejected" | "received" | "refunded" | "cancelled";
+export type ReturnReason = "changed_mind" | "wrong_size" | "not_as_described" | "damaged" | "other";
+export type ReturnRequest = {
+  id: string;
+  number: string;
+  orderNumber: string;
+  status: ReturnStatus;
+  reason: ReturnReason;
+  note: string | null;
+  resolutionNote: string | null;
+  items: { orderItemId: string; productName: string; variantName: string; image: Image | null; quantity: number; unitPriceCents: Money }[];
+  refundCents: Money;
+  createdAt: string;
+  updatedAt: string;
+};
+export type NewReturn = { reason: ReturnReason; note?: string; items: { orderItemId: string; quantity: number }[] };

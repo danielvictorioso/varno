@@ -20,7 +20,6 @@ RUN dotnet publish src/Store.Api/Store.Api.csproj -c Release --no-restore -o /ou
 
 # migrate: self-contained efbundle, reads ConnectionStrings__Default
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-alpine AS migrate
-RUN apk add --no-cache krb5-libs
 WORKDIR /app
 COPY --from=build /out/efbundle ./efbundle
 CMD ["./efbundle"]
@@ -28,9 +27,13 @@ CMD ["./efbundle"]
 # runtime: the API, non-root, port 8080
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 WORKDIR /app
-RUN apk add --no-cache krb5-libs
-ENV ASPNETCORE_URLS=http://+:8080 DOTNET_EnableDiagnostics=0
+# Debugger, profiler and diagnostic IPC stay off; a native crash still writes a report and minidump to /app/crash.
+ENV ASPNETCORE_URLS=http://+:8080 Media__Root=/app/media \
+    DOTNET_EnableDiagnostics_IPC=0 DOTNET_EnableDiagnostics_Debugger=0 DOTNET_EnableDiagnostics_Profiler=0 \
+    DOTNET_DbgEnableMiniDump=1 DOTNET_DbgMiniDumpType=1 DOTNET_EnableCrashReport=1 DOTNET_DbgMiniDumpName=/app/crash/core.%p
 COPY --from=build /out/api ./
+# the media-data volume mounts here; the app user owns it so uploads can be written
+RUN mkdir -p /app/media /app/crash && chown $APP_UID:$APP_UID /app/media /app/crash
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Store.Api.dll"]

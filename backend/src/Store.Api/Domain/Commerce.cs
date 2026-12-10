@@ -49,6 +49,7 @@ public class Order
     public int ShippingCents { get; set; }
     public int TaxCents { get; set; }
     public int TotalCents { get; set; }
+    public int RefundedCents { get; set; }
     public string Currency { get; set; } = "USD";
     public string PaymentProvider { get; set; } = string.Empty;
     public string? PaymentIntentId { get; set; }
@@ -68,6 +69,7 @@ public static class OrderStatus
     public const string Shipped = "shipped";
     public const string Delivered = "delivered";
     public const string Cancelled = "cancelled";
+    public const string Refunded = "refunded";
     public const string Expired = "expired";
 }
 

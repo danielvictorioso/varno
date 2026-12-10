@@ -13,8 +13,8 @@ public sealed record AdminSummaryDto(
 
 public sealed record AdminProductCardDto(
     Guid Id, string Slug, string Name, string Tagline, string Kind, CategoryDto Category,
-    int FromPriceCents, int? CompareAtCents, ImageDto Image, decimal RatingAvg, int RatingCount, bool InStock,
-    string Status, int VariantCount, int StockTotal);
+    int FromPriceCents, int? CompareAtCents, ImageDto? Image, decimal RatingAvg, int RatingCount, bool InStock,
+    string Status, int VariantCount, int StockTotal, int? FeaturedRank);
 
 public sealed record AdminVariantDto(
     Guid Id, string Sku, string Name, JsonElement Options, int PriceCents, int? CompareAtCents, int Available, bool IsActive,
@@ -24,7 +24,7 @@ public sealed record AdminImageDto(string Url, string Alt, Guid? VariantId, stri
 
 public sealed record AdminProductDetailDto(
     Guid Id, string Slug, string Name, string Tagline, string Kind, CategoryDto Category,
-    int FromPriceCents, int? CompareAtCents, ImageDto Image, decimal RatingAvg, int RatingCount, bool InStock,
+    int FromPriceCents, int? CompareAtCents, ImageDto? Image, decimal RatingAvg, int RatingCount, bool InStock,
     string Description, JsonElement Specs, JsonElement Model, IReadOnlyList<AdminVariantDto> Variants, IReadOnlyList<AdminImageDto> Images,
     string Status, int? FeaturedRank);
 

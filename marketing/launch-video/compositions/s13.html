@@ -2,28 +2,49 @@
   <style>
 @font-face{font-family:'Archivo';src:url('assets/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-style:normal;}
 #root{position:absolute;inset:0;background:#1A1F27;font-family:'Archivo',sans-serif;overflow:hidden;color:#F2F3F1}
-#wrap{position:absolute;inset:0}
-#s13-mark{position:absolute;left:0;right:0;top:230px;text-align:center;font-size:56px;font-weight:700;letter-spacing:-0.02em;color:#F2F3F1}
-#s13-head{position:absolute;left:160px;right:160px;top:330px;text-align:center;font-size:128px;line-height:1.04;font-weight:600;letter-spacing:-0.03em}
-#s13-btn{position:absolute;left:760px;top:710px;width:400px;height:104px;border-radius:8px;background:#F2F3F1;color:#151B26;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:600;overflow:hidden}
-#s13-tick{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#E4571E;transform-origin:0 50%;transform:scaleX(0)}
-#s13-note{position:absolute;left:0;right:0;top:912px;text-align:center;font-size:36px;font-weight:400;color:rgba(242,243,241,.72)}
-  </style>
+.persp{position:absolute;inset:0;perspective:1800px}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(228,87,30,.20),rgba(228,87,30,0))}
+.ghost{position:absolute;opacity:.42;border-radius:8px;overflow:hidden}
+.ghost img{display:block;width:100%;height:100%;object-fit:cover}
+.panel{position:absolute;border-radius:8px;box-shadow:0 40px 90px rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.4);background:#F2F3F1;transform-origin:50% 50%}
+.crop{position:absolute;inset:0;overflow:hidden;border-radius:8px}
+.zoom{position:absolute;left:0;top:0}
+.zoom video,.zoom img{position:absolute;display:block}
+.phone{border-radius:46px;background:#10141A;border:7px solid #3A4352;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.phone .crop{border-radius:38px}
+.title{position:absolute;font-weight:300;line-height:1.06;letter-spacing:-0.015em;color:#F2F3F1}
+.title .w{display:inline-block;white-space:pre}
+.title .b{font-weight:600}
+.cap{position:absolute;left:0;right:0;bottom:108px;display:flex;justify-content:center;pointer-events:none}
+.cap span{display:block;font-size:32px;line-height:1.28;font-weight:600;text-align:center;white-space:pre;color:#F2F3F1;background:rgba(26,31,39,.6);padding:10px 24px;border-radius:6px}
+</style>
   <div id="root" data-composition-id="s13" data-width="1920" data-height="1080">
-    <div id="wrap">
-      <div id="s13-mark">Varno</div>
-      <h1 id="s13-head">See the exact watch you are buying.</h1>
-      <div id="s13-btn">Shop watches<i id="s13-tick"></i></div>
-      <p id="s13-note">Sample store. Models are procedural stand-ins.</p>
+    <div class="persp">
+      
+      <div class="ghost" id="s13-ghost" style="left:-230px;top:180px;width:760px;height:430px"><img src="assets/captures/c12c-ghost.jpg"></div>
+      <div class="panel " id="s13-panel" style="left:444px;top:205px;width:1032px;height:645px">
+        <div class="crop" style="inset:0px"><div class="zoom" id="s13-zoom" style="width:1032px;height:645px">
+        <video id="s13-v0" class="clip" data-start="0" data-duration="4" data-media-start="0" src="assets/captures/c13.mp4" muted playsinline style="left:0px;top:0px;width:1032px;height:645px"></video>
+        </div></div>
+      </div>
     </div>
+    <div class="title" id="s13-title" style="left:192px;top:104px;width:1536px;font-size:72px"><span class="w " id="s13-w0">Every </span><span class="w " id="s13-w1">change </span><span class="w " id="s13-w2">on </span><span class="w b" id="s13-w3">record</span></div>
+    <div class="cap clip" id="s13-c0" data-start="0.3" data-duration="1.82"><span id="s13-c0t">while every refund and change</span></div>
+<div class="cap clip" id="s13-c1" data-start="2.14" data-duration="1.84"><span id="s13-c1t">lands in an audit log.</span></div>
+
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#wrap",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},0);
-    tl.fromTo("#s13-head",{opacity:0,y:24},{opacity:1,y:0,duration:0.18,ease:"power3.out"},0.5);
-    tl.fromTo("#s13-btn",{opacity:0,y:24},{opacity:1,y:0,duration:0.18,ease:"power3.out"},1.0);
-    tl.fromTo("#s13-tick",{scaleX:0},{scaleX:1,duration:1.6,ease:"power2.inOut"},1.4);
-    tl.fromTo("#s13-note",{opacity:0},{opacity:1,duration:0.3,ease:"power2.out"},1.8);
+tl.fromTo("#s13-panel",{opacity:0,rotationY:-10,rotationX:5,y:36,scale:0.96},{opacity:1,rotationY:0,rotationX:0,y:0,scale:1,duration:0.75,ease:"expo.out"},0);
+tl.fromTo("#s13-ghost",{opacity:0},{opacity:0.42,duration:0.6,ease:"power1.out"},0.1);
+tl.fromTo("#s13-zoom",{scale:1,transformOrigin:"50% 40%"},{scale:1.04,duration:4,ease:"none"},0);
+tl.fromTo("#s13-w0",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.25);
+tl.fromTo("#s13-w1",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.383);
+tl.fromTo("#s13-w2",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.517);
+tl.fromTo("#s13-w3",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power3.out"},0.65);
+tl.to("#s13-title",{opacity:0,duration:0.267,ease:"power2.in"},3.683);
+tl.fromTo("#s13-c0t",{opacity:0},{opacity:1,duration:0.13,ease:"power1.out"},0.3);
+tl.fromTo("#s13-c1t",{opacity:0},{opacity:1,duration:0.13,ease:"power1.out"},2.14);
     window.__timelines["s13"] = tl;
   </script>
 </template>

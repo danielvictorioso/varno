@@ -62,7 +62,7 @@ public sealed class AdminSummaryTests(ApiFactory f) : IClassFixture<ApiFactory>
         empty.AssertStatus(HttpStatusCode.OK);
         Assert.Equal(0, empty["revenue30dCents"].GetInt64());
         Assert.Equal(0, empty["orders30d"].GetInt32());
-        Assert.Equal(new[] { "pending_payment", "paid", "fulfilled", "shipped", "delivered", "cancelled", "expired" }.Order(),
+        Assert.Equal(new[] { "pending_payment", "paid", "fulfilled", "shipped", "delivered", "cancelled", "expired", "refunded" }.Order(),
             empty["ordersByStatus"].EnumerateObject().Select(p => p.Name).Order());
         Assert.All(empty["ordersByStatus"].EnumerateObject(), p => Assert.Equal(0, p.Value.GetInt32()));
         var days = empty["revenueByDay"].EnumerateArray().Select(d => d.GetProperty("date").GetString()!).ToList();

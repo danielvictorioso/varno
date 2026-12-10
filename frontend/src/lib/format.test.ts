@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countryName, optionLabel, truncateWords } from "@/lib/format";
+import { countryName, displayCase, firstName, optionLabel, truncateWords } from "@/lib/format";
 
 describe("format helpers", () => {
   it("formats option labels the same everywhere", () => {
@@ -14,5 +14,16 @@ describe("format helpers", () => {
     expect(out.endsWith("…")).toBe(true);
     expect(out.length).toBeLessThanOrEqual(33);
     expect(truncateWords("Short name")).toBe("Short name");
+  });
+});
+
+describe("name display", () => {
+  it("title-cases an all-uppercase name and leaves mixed case alone", () => {
+    expect(displayCase("MARISOL QUINTANA")).toBe("Marisol Quintana");
+    expect(displayCase("Marisol McAllen")).toBe("Marisol McAllen");
+  });
+  it("greets by first name", () => {
+    expect(firstName("MARISOL QUINTANA DE LA VEGA")).toBe("Marisol");
+    expect(firstName("  ada lovelace")).toBe("ada");
   });
 });
